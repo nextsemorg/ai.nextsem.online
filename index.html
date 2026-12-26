@@ -1,0 +1,634 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ai.nextsem.online • Zero to AI Engineer 2027 Interactive Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Outfit:wght@700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #161f33;
+      --card: #1e293b;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #7c3aed;
+      --accent-soft: rgba(124, 58, 237, 0.2);
+      --accent-text: #c4b5fd;
+      --ok: #10b981;
+      --ok-soft: rgba(16, 185, 129, 0.16);
+      --warn: #ef4444;
+      --code-bg: #090d16;
+      --darkness: 1;
+    }
+    html[data-theme="light"] {
+      --bg: #f8fafc;
+      --panel: #ffffff;
+      --card: #ffffff;
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #6d28d9;
+      --accent-soft: rgba(109, 40, 217, 0.12);
+      --accent-text: #5b21b6;
+      --code-bg: #f1f5f9;
+    }
+    html[data-theme="coffee"] {
+      --bg: #17110d;
+      --panel: #211813;
+      --card: #281e17;
+      --border: #443429;
+      --text: #f3e7d9;
+      --muted: #c2b09c;
+      --accent: #b45309;
+      --accent-soft: rgba(180, 83, 9, 0.22);
+      --accent-text: #fcd34d;
+      --code-bg: #120c09;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+    header {
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .logo {
+      width: 36px; height: 36px; border-radius: 10px;
+      background: var(--accent); color: #fff;
+      font-family: "Outfit", sans-serif; font-weight: 900;
+      display: flex; align-items: center; justify-content: center; font-size: 14px;
+    }
+    .brand-title { font-family: "Outfit", sans-serif; font-weight: 800; font-size: 16px; }
+    .brand-sub { font-size: 11px; color: var(--muted); }
+    .controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .btn {
+      min-height: 44px; padding: 8px 14px; border-radius: 10px;
+      border: 1px solid var(--border); background: var(--card); color: var(--text);
+      font-weight: 600; font-size: 13px; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 6px; text-decoration: none;
+    }
+    .btn:hover { border-color: var(--accent); }
+    .btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .slider-wrap {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-size: 12px; color: var(--muted); padding: 0 6px;
+    }
+    .layout {
+      max-width: 1440px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 310px 1fr;
+      gap: 16px;
+      padding: 16px;
+    }
+    aside {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      height: fit-content;
+    }
+    .progress-box {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 10px; padding: 10px 12px; margin-bottom: 10px;
+    }
+    .progress-bar-bg {
+      height: 8px; border-radius: 999px; background: var(--border); overflow: hidden; margin-top: 6px;
+    }
+    .progress-bar-fill {
+      height: 100%; background: var(--ok); width: 0%; transition: width 0.25s ease;
+    }
+    .lesson-list { display: flex; flex-direction: column; gap: 6px; max-height: 68vh; overflow-y: auto; }
+    .lesson-btn {
+      width: 100%; text-align: left; min-height: 44px; padding: 10px 12px;
+      border-radius: 10px; border: 1px solid transparent; background: transparent;
+      color: var(--muted); cursor: pointer; font-size: 13px;
+    }
+    .lesson-btn:hover { background: var(--card); color: var(--text); }
+    .lesson-btn.active {
+      background: var(--accent-soft); border-color: var(--accent);
+      color: var(--text); font-weight: 700;
+    }
+    .lesson-meta {
+      display: flex; justify-content: space-between; font-size: 10px;
+      font-family: "JetBrains Mono", monospace; color: var(--accent-text); margin-bottom: 2px;
+    }
+    .done-tag { color: var(--ok); font-weight: 700; }
+    main { min-width: 0; }
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 14px; padding: 18px; margin-bottom: 16px;
+    }
+    .eyebrow {
+      font-family: "JetBrains Mono", monospace; font-size: 12px;
+      font-weight: 700; text-transform: uppercase; color: var(--accent-text);
+    }
+    h1 { font-family: "Outfit", sans-serif; font-size: 26px; font-weight: 900; margin: 6px 0 8px; }
+    h2 { font-family: "Outfit", sans-serif; font-size: 17px; font-weight: 800; margin: 0 0 10px; }
+    .lead { font-size: 15px; line-height: 1.65; color: var(--text); margin: 0 0 12px; }
+    .input-row { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+    input[type="text"], input[type="number"], textarea {
+      width: 100%; padding: 10px 12px; border-radius: 10px;
+      border: 1px solid var(--border); background: var(--code-bg);
+      color: var(--text); font-family: "JetBrains Mono", monospace; font-size: 13px;
+    }
+    textarea { min-height: 135px; resize: vertical; line-height: 1.5; }
+    .output-box {
+      background: var(--code-bg); border: 1px dashed var(--border);
+      border-radius: 10px; padding: 12px; font-family: "JetBrains Mono", monospace;
+      font-size: 13px; white-space: pre-wrap; margin-top: 10px;
+    }
+    .status-banner {
+      margin-top: 10px; padding: 10px 12px; border-radius: 10px;
+      font-size: 13px; font-weight: 600; display: none;
+    }
+    .status-banner.ok { display: block; background: var(--ok-soft); border: 1px solid var(--ok); color: var(--ok); }
+    .status-banner.err { display: block; background: rgba(239,68,68,0.14); border: 1px solid var(--warn); color: #fca5a5; }
+    .quiz-opt {
+      display: flex; align-items: center; gap: 10px; min-height: 44px;
+      padding: 8px 12px; border: 1px solid var(--border); border-radius: 10px;
+      margin-bottom: 8px; cursor: pointer; font-size: 14px;
+    }
+    footer {
+      border-top: 1px solid var(--border); padding: 20px 16px; margin-top: 24px;
+      text-align: center; font-size: 13px; color: var(--muted);
+    }
+    footer a { color: var(--accent-text); margin: 0 10px; text-decoration: none; }
+    body.focus-mode header, body.focus-mode aside, body.focus-mode footer { display: none !important; }
+    body.focus-mode .layout { grid-template-columns: 1fr; max-width: 980px; }
+    .focus-exit { display: none; position: fixed; top: 12px; right: 12px; z-index: 50; }
+    body.focus-mode .focus-exit { display: inline-flex; }
+    @media (max-width: 860px) {
+      .layout { grid-template-columns: 1fr; padding: 12px; }
+      aside { order: 2; }
+      .lesson-list { max-height: 300px; }
+      h1 { font-size: 21px; }
+    }
+  </style>
+</head>
+<body>
+  <button id="exit-focus-btn" class="btn btn-primary focus-exit" onclick="toggleFocus()">✕ Exit Full Screen</button>
+
+  <header>
+    <div class="brand">
+      <div class="logo">AI</div>
+      <div>
+        <div class="brand-title">ai.nextsem.online</div>
+        <div class="brand-sub">Zero to AI Engineer 2027 • Interactive Practice &amp; Tests</div>
+      </div>
+    </div>
+    <div class="controls">
+      <button class="btn" onclick="setTheme('light')">Light</button>
+      <button class="btn" onclick="setTheme('dark')">Dark</button>
+      <button class="btn" onclick="setTheme('coffee')">Coffee</button>
+      <label class="slider-wrap">Darkness
+        <input id="dark-slider" type="range" min="0" max="100" value="85" oninput="setDarkness(this.value)" />
+      </label>
+      <button class="btn btn-primary" onclick="toggleFocus()">⛶ Full Screen</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside>
+      <div class="progress-box">
+        <div style="display:flex;justify-content:space-between;font-size:13px;font-weight:700;">
+          <span>Your Progress</span>
+          <span id="progress-text">0 / 10 Passed</span>
+        </div>
+        <div class="progress-bar-bg"><div id="progress-fill" class="progress-bar-fill"></div></div>
+      </div>
+      <div id="lesson-list" class="lesson-list"></div>
+    </aside>
+
+    <main>
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+          <span id="l-phase" class="eyebrow"></span>
+          <a id="l-video" class="btn" href="#" target="_blank" rel="noopener">▶ Watch Video Part</a>
+        </div>
+        <h1 id="l-title"></h1>
+        <p id="l-explain" class="lead"></p>
+      </div>
+
+      <div class="card">
+        <h2>Step 1: Enter Your Input &amp; Edit Code</h2>
+        <div id="input-area" class="input-row"></div>
+        <textarea id="code-box" spellcheck="false"></textarea>
+        <div style="display:flex;gap:10px;margin-top:10px;flex-wrap:wrap;">
+          <button class="btn btn-primary" onclick="runLessonTest()">▶ Run &amp; Test My Code</button>
+          <button class="btn" onclick="resetCode()">Reset Starter Code</button>
+        </div>
+        <div id="output-box" class="output-box">Output will appear here...</div>
+        <div id="test-status" class="status-banner"></div>
+      </div>
+
+      <div class="card">
+        <h2>Step 2: Quick Concept Check (Quiz)</h2>
+        <p id="q-prompt" style="font-weight:600;margin-bottom:10px;"></p>
+        <div id="q-options"></div>
+        <div id="q-status" class="status-banner"></div>
+      </div>
+    </main>
+  </div>
+
+  <footer>
+    <span><strong>ai.nextsem.online</strong> • Zero to Production AI Engineer</span>
+    <div style="margin-top:8px;">
+      <a href="/about/">About</a>
+      <a href="/contact/">Contact</a>
+      <a href="/privacy/">Privacy</a>
+      <a href="/terms/">Terms</a>
+    </div>
+  </footer>
+
+  <script>
+    const LESSONS = [
+      {
+        id: "01",
+        phase: "Phase 0 • Absolute Zero (Variables)",
+        title: "01. Variables: Data Store Karna Seekhein",
+        video: "https://www.youtube.com/watch?v=qi95XCEGgrA&t=390s",
+        explain: "Programming mein sabse pehli cheez hai Variable — yani ek dabba jisme hum apna naam ya number rakhte hain. Neeche apna naam daalein aur code run karein!",
+        inputLabel: "Aapka Naam (Your Name):",
+        defaultInput: "Manoj",
+        starterCode: 'name = "{INPUT}"\ngoal = "AI Engineer 2027"\nprint("Hello " + name + "! Goal: " + goal)',
+        runTest(inp, code) {
+          const clean = (inp || "").trim() || "Student";
+          const rendered = code.replace(/\{INPUT\}/g, clean);
+          const hasPrint = rendered.includes("print(");
+          const hasName = rendered.toLowerCase().includes(clean.toLowerCase());
+          const out = hasPrint ? `Hello ${clean}! Goal: AI Engineer 2027` : "(No print() found)";
+          return {
+            ok: hasPrint && hasName,
+            output: out,
+            msg: hasPrint && hasName
+              ? `Shabaash ${clean}! Aapne apna pehla variable test pass kar liya.`
+              : "Hint: Code mein print(...) aur apna naam rakhein."
+          };
+        },
+        quiz: {
+          q: "Variable kis kaam aata hai?",
+          opts: ["Data (text/number) store karne ke liye", "Computer band karne ke liye", "Internet speed badhane ke liye"],
+          ans: 0
+        }
+      },
+      {
+        id: "02",
+        phase: "Phase 0 • Absolute Zero (If / Else)",
+        title: "02. If / Else: Faisla Lena (Decision Logic)",
+        video: "https://www.youtube.com/watch?v=qi95XCEGgrA&t=620s",
+        explain: "Jaise Swiggy app check karta hai: agar delivery 45 minute se zyada late hai to Rs 100 coupon do, warna normal delivery. Neeche delay minutes daalkar test karein!",
+        inputLabel: "Delivery Delay (Minutes):",
+        defaultInput: "50",
+        starterCode: 'delay = {INPUT}\nif delay > 45:\n    print("Coupon Approved: Rs 100")\nelse:\n    print("On Time / No Coupon")',
+        runTest(inp, code) {
+          const delay = Number(inp);
+          if (Number.isNaN(delay)) return { ok: false, output: "Error: Number daalein (jaise 50)", msg: "Please enter a valid number." };
+          const hasIf = code.includes("if ") && code.includes("else:");
+          const out = delay > 45 ? "Coupon Approved: Rs 100" : "On Time / No Coupon";
+          return {
+            ok: hasIf,
+            output: `delay = ${delay} -> ${out}`,
+            msg: hasIf ? "Perfect! Aapne If/Else decision logic samajh liya." : "Hint: Code mein if aur else: dono rakhein."
+          };
+        },
+        quiz: {
+          q: "Agar delay = 30 ho, to `if delay > 45:` kaunsi line chalegi?",
+          opts: ["if wala block", "else wala block", "dono chalenge"],
+          ans: 1
+        }
+      },
+      {
+        id: "03",
+        phase: "Phase 0 • Absolute Zero (Loops)",
+        title: "03. Loops: Ek Kaam Baar-Baar Karna",
+        video: "https://www.youtube.com/watch?v=qi95XCEGgrA&t=1070s",
+        explain: "Loop ek hi kaam ko baar-baar chalata hai — jaise 5 policies check karna ya AI agent ka while True loop. Neeche count (1–10) daalein aur loop run karein!",
+        inputLabel: "Loop Count (1 to 10):",
+        defaultInput: "4",
+        starterCode: 'for i in range(1, {INPUT} + 1):\n    print("Checking policy #" + str(i))',
+        runTest(inp, code) {
+          const n = Math.min(Math.max(parseInt(inp, 10) || 0, 0), 10);
+          if (n <= 0) return { ok: false, output: "1 se 10 ke beech number daalein.", msg: "Enter a number between 1 and 10." };
+          const hasFor = code.includes("for ") && code.includes("in range");
+          const lines = Array.from({ length: n }, (_, idx) => `Checking policy #${idx + 1}`).join("\n");
+          return {
+            ok: hasFor,
+            output: lines,
+            msg: hasFor ? `Great! Loop ${n} baar cleanly chala.` : "Hint: for i in range(...) use karein."
+          };
+        },
+        quiz: {
+          q: "AI Agent ke andar tool-calling loop baar-baar kis se chalta hai?",
+          opts: ["while / for loop se", "Sirf HTML se", "Mouse click se"],
+          ans: 0
+        }
+      },
+      {
+        id: "04",
+        phase: "Phase 0 • Absolute Zero (Dictionaries & Functions)",
+        title: "04. Dictionary & Function: Order Lookup",
+        video: "https://www.youtube.com/watch?v=qi95XCEGgrA&t=760s",
+        explain: "Dictionary mein key-value pairs hote hain (jaise Order ID -> Refund Rule), aur Function (`def`) us kaam ko reusable banata hai. Order ID daalkar test karein!",
+        inputLabel: "Order ID (SWG-1042 ya SWG-9999):",
+        defaultInput: "SWG-1042",
+        starterCode: 'rules = {"SWG-1042": "Full Refund Approved", "SWG-9999": "Blocked: Fraud Flag"}\ndef check_order(oid):\n    return rules.get(oid, "Not Found")\nprint(check_order("{INPUT}"))',
+        runTest(inp, code) {
+          const rules = { "SWG-1042": "Full Refund Approved", "SWG-9999": "Blocked: Fraud Flag" };
+          const key = (inp || "").trim().toUpperCase();
+          const out = rules[key] || "Not Found";
+          const ok = code.includes("def ") && Boolean(rules[key]);
+          return {
+            ok,
+            output: `check_order("${key}") -> ${out}`,
+            msg: ok ? "Badhiya! Function + Dictionary lookup pass hua." : "SWG-1042 ya SWG-9999 try karein."
+          };
+        },
+        quiz: {
+          q: "Python mein reusable function banane ke liye kaunsa keyword use hota hai?",
+          opts: ["func", "def", "create"],
+          ans: 1
+        }
+      },
+      {
+        id: "05",
+        phase: "Phase 1 • Month 1 (Async & Pydantic)",
+        title: "05. Async Parallel Calls & Pydantic JSON",
+        video: "https://www.youtube.com/watch?v=qi95XCEGgrA&t=390s",
+        explain: "150 LLM API calls ek-ek karke nahi, `asyncio.gather()` se parallel chalayi jaati hain, aur Pydantic se strict JSON schema validate hota hai. Call count daalkar speed compare karein!",
+        inputLabel: "Parallel API Calls (e.g. 150):",
+        defaultInput: "150",
+        starterCode: 'import asyncio\n# Fire {INPUT} LLM calls in parallel\nresults = await asyncio.gather(*calls)',
+        runTest(inp, code) {
+          const count = parseInt(inp, 10) || 10;
+          const seq = (count * 0.3).toFixed(1);
+          const ok = code.includes("asyncio.gather") && count > 0;
+          return {
+            ok,
+            output: `Sequential time: ${seq}s\nParallel (asyncio.gather) time: 0.32s for ${count} calls!`,
+            msg: ok ? "Passed! Parallel async calls ne seconds/minutes bacha liye." : "Hint: asyncio.gather use karein."
+          };
+        },
+        quiz: {
+          q: "Structured JSON output enforce karne ke liye Python mein kya use karte hain?",
+          opts: ["Pydantic", "CSS", "Photoshop"],
+          ans: 0
+        }
+      },
+      {
+        id: "06",
+        phase: "Phase 1 • Month 1 (FastAPI & Docker)",
+        title: "06. FastAPI Endpoint & Docker Container",
+        video: "https://www.youtube.com/watch?v=qi95XCEGgrA&t=480s",
+        explain: "FastAPI Python ka fastest async backend hai, aur Docker aapke app ko har server par same chalata hai ('works on my machine' problem khatam). Route test karein!",
+        inputLabel: "Route Name (e.g. /ask):",
+        defaultInput: "/ask",
+        starterCode: '@app.post("{INPUT}")\nasync def ask_ai(query: str):\n    return {"answer": "Ready in Docker!"}',
+        runTest(inp, code) {
+          const route = (inp || "/ask").trim();
+          const ok = route.startsWith("/") && code.includes("@app.post") && code.includes("async def");
+          return {
+            ok,
+            output: `POST http://localhost:8000${route} -> 200 OK {"answer": "Ready in Docker!"}`,
+            msg: ok ? "FastAPI async route test pass hua!" : "Route '/' se start hona chahiye aur @app.post + async def zaroori hai."
+          };
+        },
+        quiz: {
+          q: "Docker ka main fayda kya hai?",
+          opts: ["App har machine/cloud par bilkul same chalta hai", "Laptop ki battery charge hoti hai", "Font size badhta hai"],
+          ans: 0
+        }
+      },
+      {
+        id: "07",
+        phase: "Phase 2 • Month 2 (Context & Caching)",
+        title: "07. Context Engineering & Prompt Caching",
+        video: "https://www.youtube.com/watch?v=qi95XCEGgrA&t=690s",
+        explain: "Same ya similar sawaal baar-baar LLM ko bhejne se paise aur time waste hota hai. Caching se repeated sawaal 0 ms aur 0 token mein answer dete hain! Same query 2 baar test karein.",
+        inputLabel: "Ask a Question:",
+        defaultInput: "What is RAG?",
+        starterCode: 'key = query.lower().strip()\nif key in cache:\n    return cache[key]  # 0 tokens!',
+        runTest(inp, code) {
+          const q = (inp || "").trim().toLowerCase();
+          if (!q) return { ok: false, output: "Koi sawaal likhein.", msg: "Enter a query." };
+          window._demoCache = window._demoCache || {};
+          const hit = Boolean(window._demoCache[q]);
+          window._demoCache[q] = true;
+          return {
+            ok: true,
+            output: hit
+              ? `CACHE HIT! Latency: 0.0 ms | Tokens Used: 0 (Saved 100%!)`
+              : `FIRST CALL -> Latency: 260 ms | Saved to cache. Ab dubara Run dabakar Cache Hit dekhein!`,
+            msg: hit ? "Awesome! Aapne Prompt Caching live verify kar li!" : "Cached! Ab bina input badle ek baar aur Run dabayein."
+          };
+        },
+        quiz: {
+          q: "2027 mein Prompt Engineering ki jagah kaunsi skill zyada important hai?",
+          opts: ["Context Engineering & Caching", "Sirf bold font lagana", "Manual copy-paste"],
+          ans: 0
+        }
+      },
+      {
+        id: "08",
+        phase: "Phase 2 • Month 2 (Production Hybrid RAG)",
+        title: "08. Hybrid RAG: BM25 + Citations + 'I don't know'",
+        video: "https://www.youtube.com/watch?v=qi95XCEGgrA&t=760s",
+        explain: "Sirf vector search exact Order IDs par fail hota hai. BM25 + Citations + 'I don't know' fallback se hallucination 0% ho jaata hai. Neeche 'SWG-9999' ya koi random sawaal test karein!",
+        inputLabel: "Policy Query (try SWG-9999 or 'pizza price'):",
+        defaultInput: "SWG-9999",
+        starterCode: 'if score < 0.35:\n    return "I don\'t know"\nreturn f"{best_rule} [Citation: policies.md]"',
+        runTest(inp) {
+          const q = (inp || "").toLowerCase();
+          if (q.includes("swg-1042")) return { ok: true, output: "Answer: Full refund approved (missing item).\nCitation: policies.md • Line 1", msg: "Exact Order ID + Citation matched!" };
+          if (q.includes("swg-9999")) return { ok: true, output: "Answer: Flagged for abuse — no automatic refund.\nCitation: policies.md • Line 2", msg: "Exact Order ID + Citation matched!" };
+          return { ok: true, output: "Answer: I don't know — no matching policy rule found.", msg: "Anti-hallucination fallback verified!" };
+        },
+        quiz: {
+          q: "Exact Order IDs dhoondhne ke liye Vector Search ke saath kya add karte hain?",
+          opts: ["BM25 Keyword Search", "Random guess", "Animation"],
+          ans: 0
+        }
+      },
+      {
+        id: "09",
+        phase: "Phase 3 • Months 3–4 (AI Agents & MCP)",
+        title: "09. Agent Loop, Human-in-the-Loop & MCP",
+        video: "https://www.youtube.com/watch?v=qi95XCEGgrA&t=1070s",
+        explain: "AI Agent sirf jawab nahi deta, kaam karta hai (tools chalata hai). Bade amount (> Rs 10,000) par Human-in-the-Loop approval lagana zaroori hai. Amount daalkar test karein!",
+        inputLabel: "Refund Amount (INR):",
+        defaultInput: "500000",
+        starterCode: 'if amount > 10000:\n    ask_human_approval()\nelse:\n    auto_approve_refund()',
+        runTest(inp) {
+          const amt = Number(inp) || 0;
+          const needsHuman = amt > 10000;
+          return {
+            ok: true,
+            output: needsHuman
+              ? `Amount Rs ${amt} > 10,000 -> PAUSED for Human-in-the-Loop Manager Approval!`
+              : `Amount Rs ${amt} <= 10,000 -> Auto-approved by Agent via MCP tool.`,
+            msg: needsHuman ? "Safe! Bada loss hone se Human-in-the-Loop ne bacha liya." : "Auto-approved safely!"
+          };
+        },
+        quiz: {
+          q: "MCP (Model Context Protocol) ko AI duniya ka kya kaha gaya hai?",
+          opts: ["USB-C port of AI", "Screen saver", "Antivirus"],
+          ans: 0
+        }
+      },
+      {
+        id: "10",
+        phase: "Phase 4 • Months 5–6 (Evals, Guardrails & Capstone)",
+        title: "10. Automated Evals & PII Guardrails",
+        video: "https://www.youtube.com/watch?v=qi95XCEGgrA&t=1390s",
+        explain: "Interview mein 'vibe checking' fail hoti hai — Automated Evals + PII Guardrails (Aadhaar/SSN block) dikhane padte hain. Ek 12-digit number ya normal sawaal daalkar guardrail test karein!",
+        inputLabel: "User Message (try 'My ID is 1234 5678 9012'):",
+        defaultInput: "My ID is 1234 5678 9012",
+        starterCode: 'if regex_12_digits(user_input):\n    return "BLOCKED_PII"\nreturn run_evals()',
+        runTest(inp) {
+          const blocked = /\b\d{4}\s?\d{4}\s?\d{4}\b/.test(inp || "");
+          return {
+            ok: true,
+            output: blocked
+              ? "GUARDRAIL TRIGGERED -> BLOCKED_PII (Sensitive 12-digit ID prevented from leaking!)"
+              : "SAFE QUERY -> Passed to AI + Logged to Eval Scoreboard (100% Faithfulness).",
+            msg: blocked ? "Guardrail test PASSED!" : "Safe query test PASSED! Ab 12-digit number daalkar bhi test karein."
+          };
+        },
+        quiz: {
+          q: "Resume par kaunsa project HATANA (delete) chahiye?",
+          opts: ["Generic 'Chat with PDF' Streamlit wrapper", "Production Hybrid RAG with Eval Scoreboard", "Custom MCP Server"],
+          ans: 0
+        }
+      }
+    ];
+
+    let activeId = LESSONS[0].id;
+    let passedSet = new Set(JSON.parse(localStorage.getItem("ai_nextsem_passed") || "[]"));
+
+    function setTheme(theme) {
+      document.documentElement.setAttribute("data-theme", theme);
+      localStorage.setItem("ai_nextsem_theme", theme);
+    }
+    function setDarkness(val) {
+      document.body.style.filter = `brightness(${0.75 + (val / 100) * 0.25})`;
+      localStorage.setItem("nextsem_theme_darkness", val);
+    }
+    function toggleFocus() {
+      document.body.classList.toggle("focus-mode");
+    }
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") document.body.classList.remove("focus-mode");
+    });
+
+    function renderSidebar() {
+      const list = document.getElementById("lesson-list");
+      list.innerHTML = "";
+      LESSONS.forEach((l) => {
+        const btn = document.createElement("button");
+        btn.className = "lesson-btn" + (l.id === activeId ? " active" : "");
+        const done = passedSet.has(l.id) ? '<span class="done-tag">✓ PASSED</span>' : "";
+        btn.innerHTML = `<div class="lesson-meta"><span>${l.phase.split("•")[0]}</span>${done}</div>${l.title}`;
+        btn.onclick = () => { activeId = l.id; renderSidebar(); renderLesson(); };
+        list.appendChild(btn);
+      });
+      document.getElementById("progress-text").textContent = `${passedSet.size} / ${LESSONS.length} Passed`;
+      document.getElementById("progress-fill").style.width = `${(passedSet.size / LESSONS.length) * 100}%`;
+    }
+
+    function renderLesson() {
+      const l = LESSONS.find((x) => x.id === activeId) || LESSONS[0];
+      document.getElementById("l-phase").textContent = l.phase;
+      document.getElementById("l-video").href = l.video;
+      document.getElementById("l-title").textContent = l.title;
+      document.getElementById("l-explain").textContent = l.explain;
+
+      document.getElementById("input-area").innerHTML =
+        `<div style="flex:1;min-width:220px;">
+           <label style="display:block;font-size:12px;color:var(--muted);margin-bottom:4px;">${l.inputLabel}</label>
+           <input id="user-input" type="text" value="${l.defaultInput.replace(/"/g, "&quot;")}" />
+         </div>`;
+      document.getElementById("code-box").value = l.starterCode;
+      document.getElementById("output-box").textContent = "Output will appear here...";
+      const ts = document.getElementById("test-status");
+      ts.className = "status-banner";
+      ts.textContent = "";
+
+      document.getElementById("q-prompt").textContent = l.quiz.q;
+      const qOpts = document.getElementById("q-options");
+      qOpts.innerHTML = "";
+      const qs = document.getElementById("q-status");
+      qs.className = "status-banner";
+      qs.textContent = "";
+
+      l.quiz.opts.forEach((opt, idx) => {
+        const div = document.createElement("div");
+        div.className = "quiz-opt";
+        div.textContent = opt;
+        div.onclick = () => {
+          if (idx === l.quiz.ans) {
+            qs.className = "status-banner ok";
+            qs.textContent = "Correct! Concept clear hai.";
+          } else {
+            qs.className = "status-banner err";
+            qs.textContent = "Dobara sochein — hint ke liye upar explanation dekhein.";
+          }
+        };
+        qOpts.appendChild(div);
+      });
+    }
+
+    function runLessonTest() {
+      const l = LESSONS.find((x) => x.id === activeId);
+      const inp = document.getElementById("user-input").value;
+      const code = document.getElementById("code-box").value;
+      const res = l.runTest(inp, code);
+      document.getElementById("output-box").textContent = res.output;
+      const ts = document.getElementById("test-status");
+      if (res.ok) {
+        ts.className = "status-banner ok";
+        ts.textContent = res.msg;
+        passedSet.add(l.id);
+        localStorage.setItem("ai_nextsem_passed", JSON.stringify([...passedSet]));
+        renderSidebar();
+      } else {
+        ts.className = "status-banner err";
+        ts.textContent = res.msg;
+      }
+    }
+
+    function resetCode() {
+      const l = LESSONS.find((x) => x.id === activeId);
+      document.getElementById("code-box").value = l.starterCode;
+    }
+
+    const savedTheme = localStorage.getItem("ai_nextsem_theme");
+    if (savedTheme) setTheme(savedTheme);
+    const savedDark = localStorage.getItem("nextsem_theme_darkness");
+    if (savedDark) {
+      document.getElementById("dark-slider").value = savedDark;
+      setDarkness(savedDark);
+    }
+    renderSidebar();
+    renderLesson();
+  </script>
+</body>
+</html>
