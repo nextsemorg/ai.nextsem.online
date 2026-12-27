@@ -7,14 +7,14 @@ plugins {
 
 android {
     namespace = "online.nextsem.ai"
-    compileSdk = 35
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "online.nextsem.ai"
         minSdk = 24
-        targetSdk = 35
-        versionCode = 6
-        versionName = "2.0.0"
+        targetSdk = 36
+        versionCode = 7
+        versionName = "2.0.1"
     }
 
     signingConfigs {
