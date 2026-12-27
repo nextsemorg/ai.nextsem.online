@@ -378,10 +378,52 @@
         if (uidSaved.photo) setPhotoPreview(uidSaved.photo);
         if (typeof uidSaved.showPhoto === "boolean") document.getElementById("f-show-photo").checked = uidSaved.showPhoto;
       } else {
-        document.getElementById("f-name").value = user.displayName || SAMPLE.name;
+        let stu = {};
+        try {
+          const snap = await getDoc(doc(db, "students", user.uid));
+          if (snap.exists()) stu = snap.data();
+        } catch {}
+        const passed = stu.passedIds || [];
+        const xp = stu.xp || 0;
+        const rank = stu.rank || "Novice";
+
+        document.getElementById("f-name").value = user.displayName || stu.name || SAMPLE.name;
         document.getElementById("f-email").value = user.email || SAMPLE.email;
+        document.getElementById("f-phone").value = "India (Add Phone & City)";
         if (onb.gh) document.getElementById("f-github").value = `https://github.com/${onb.gh}`;
         if (onb.li) document.getElementById("f-linkedin").value = onb.li;
+
+        // Dynamic skills from completed quests
+        const dynSkills = ["Git", "GitHub", "Computer Basics"];
+        if (passed.some((id) => parseInt(id, 10) >= 1)) dynSkills.push("Python", "Logic Building");
+        if (passed.some((id) => parseInt(id, 10) >= 5)) dynSkills.push("Functions", "JSON", "APIs");
+        if (passed.some((id) => parseInt(id, 10) >= 10)) dynSkills.push("FastAPI", "SQL");
+        if (passed.some((id) => parseInt(id, 10) >= 13)) dynSkills.push("Smart RAG", "Vector Search");
+        if (passed.some((id) => parseInt(id, 10) >= 17)) dynSkills.push("AI Agents", "MCP");
+        if (passed.some((id) => parseInt(id, 10) >= 21)) dynSkills.push("AI Evals", "Docker");
+        document.getElementById("f-skills").value = dynSkills.join(", ");
+
+        document.getElementById("f-summary").value =
+          `BCA student & ${rank} (${passed.length}/25 quests completed, ${xp} XP) training daily at NextSem AI Engineer Academy to build production Python, API, and AI applications.`;
+
+        // Fetch user's real GitHub public repos for Projects
+        const projLines = [];
+        if (onb.gh) {
+          try {
+            const rr = await fetch(`https://api.github.com/users/${encodeURIComponent(onb.gh)}/repos?sort=updated&per_page=3`);
+            if (rr.ok) {
+              const repos = await rr.json();
+              if (Array.isArray(repos)) {
+                repos.forEach((r) => {
+                  projLines.push(`${r.name} | ${r.description || "Public GitHub project"} | ${r.html_url}`);
+                });
+              }
+            }
+          } catch {}
+        }
+        projLines.push(`NextSem AI Engineer Track | Completed ${passed.length}/25 hands-on quests (${xp} XP) | https://ai.nextsem.online`);
+        document.getElementById("f-projects").value = projLines.join("\n");
+
         if (user.photoURL) {
           setPhotoPreview(user.photoURL);
           document.getElementById("f-show-photo").checked = true;
