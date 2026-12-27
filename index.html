@@ -709,21 +709,15 @@
           <div id="tap-puzzle-prompt" style="font-size:13.5px;font-weight:700;margin-bottom:8px;"></div>
           <div id="tap-puzzle-choices"></div>
           <div id="code-explain-box" style="margin-top:8px;padding:10px 12px;border-radius:10px;background:rgba(99,102,241,0.08);border:1px solid rgba(99,102,241,0.25);font-size:12px;line-height:1.55;"></div>
-          <div id="xp-pop" class="xp-pop">🎉 +100 XP Earned!</div>
+          <div id="xp-pop" class="xp-pop">🎉 Quest Cleared! +150 XP Earned</div>
           <div id="output-box" class="out-box" style="display:none;margin-top:8px;"></div>
           <div id="test-status" class="banner"></div>
+          <button id="next-quest-btn" class="btn btn-primary btn-duo" style="width:100%;margin-top:10px;" onclick="nextQuest()">Continue to Next Lesson →</button>
           <div style="display:none;">
             <div id="input-area"></div>
             <textarea id="code-box" spellcheck="false"></textarea>
+            <p id="q-prompt"></p><div id="q-options"></div><div id="q-status"></div>
           </div>
-        </div>
-
-        <div class="card duo-anim">
-          <div class="eyebrow" style="margin-bottom:8px;">⚡ Quick Concept Check (+50 XP)</div>
-          <p id="q-prompt" style="font-size:14.5px;font-weight:700;margin:0 0 10px;"></p>
-          <div id="q-options"></div>
-          <div id="q-status" class="banner"></div>
-          <button class="btn btn-primary btn-duo" style="width:100%;margin-top:10px;" onclick="nextQuest()">Continue to Next Lesson →</button>
         </div>
       </section>
 
@@ -1516,6 +1510,8 @@
               if (inpEl) inpEl.value = rawAns;
               codeBox.value = l.starterCode.replace(/\{INPUT\}/g, rawAns);
               explainCodeLines(codeBox.value);
+              quizSet.add(l.id);
+              localStorage.setItem("ai_nextsem_quiz_" + (window._currentUid || "anon"), JSON.stringify([...quizSet]));
               runLessonTest();
               if (outBox) outBox.style.display = "block";
             } else {
