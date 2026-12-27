@@ -1422,8 +1422,18 @@
       const bar = document.getElementById("step-bar");
       bar.innerHTML = "";
       ch.lessons.forEach((item) => {
-        const seg = document.createElement("div");
+        const unlocked = isQuestUnlocked(item.id);
+        const seg = document.createElement("button");
+        seg.type = "button";
         seg.className = "step-seg" + (passedSet.has(item.id) || item.id === l.id ? " filled" : "");
+        seg.title = `${item.title}${unlocked ? "" : " (Locked)"}`;
+        seg.style.cssText = `border:none;padding:0;height:8px;cursor:${unlocked ? "pointer" : "not-allowed"};${item.id === l.id ? "outline:2px solid var(--accent);outline-offset:1px;" : ""}${!unlocked ? "opacity:0.45;" : ""}`;
+        seg.onclick = () => {
+          if (!unlocked) { alert("Complete previous Quest (Code Lab + Quiz) to unlock Lesson " + item.id + "!"); return; }
+          activeId = item.id;
+          renderMap();
+          renderLesson();
+        };
         bar.appendChild(seg);
       });
 
