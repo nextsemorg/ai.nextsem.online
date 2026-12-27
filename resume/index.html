@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>AI Engineer Resume &amp; Portfolio Builder • ai.nextsem.online</title>
-  <link rel="icon" href="/icon-512.png" />
+  <link rel="icon" href="/logo.gif" type="image/gif" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Outfit:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -125,7 +125,7 @@
 <body>
   <header class="topbar no-print">
     <a class="brand" href="/">
-      <img src="/icon-512.png" alt="NS" />
+      <img src="/logo.gif" alt="AI by NS" />
       <div>
         <div class="brand-title">AI Engineer Resume &amp; Portfolio Studio</div>
         <div style="font-size:11px;color:#64748b;">ai.nextsem.online • 5 Modern Templates</div>
@@ -143,7 +143,7 @@
       <h2>Enter Your Details</h2>
       <label>Profile Photo (Snap)</label>
       <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;flex-wrap:wrap;">
-        <img id="f-photo-preview" src="/icon-512.png" alt="Snap" style="width:52px;height:52px;border-radius:12px;object-fit:cover;border:1px solid #cbd5e1;" />
+        <img id="f-photo-preview" src="/logo.gif" alt="Snap" style="width:52px;height:52px;border-radius:12px;object-fit:cover;border:1px solid #cbd5e1;" />
         <div style="display:flex;flex-direction:column;gap:4px;">
           <input id="f-photo-file" type="file" accept="image/*" style="font-size:11.5px;padding:4px;" onchange="onPhotoUpload(event)" />
           <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
@@ -309,7 +309,7 @@
     function setPhotoPreview(src) {
       currentPhoto = src || "";
       const prev = document.getElementById("f-photo-preview");
-      if (prev) prev.src = currentPhoto || "/icon-512.png";
+      if (prev) prev.src = currentPhoto || "/logo.gif";
     }
 
     function onPhotoUpload(e) {

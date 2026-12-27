@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#6366f1" />
   <title>Become AI Engineer • learn with NextSem</title>
   <link rel="manifest" href="/manifest.json" />
-  <link rel="icon" href="/icon-512.png?v=3" />
+  <link rel="icon" href="/logo.gif" type="image/gif" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Outfit:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -484,7 +484,7 @@
   <div id="app-frame" class="app-frame landing-wide">
     <header class="topbar">
       <div class="brand">
-        <img src="/icon-512.png?v=3" alt="NextSem Logo" class="logo-img" />
+        <img src="/logo.gif" alt="AI by NS" class="logo-img" />
         <div>
           <div class="brand-title">Become AI Engineer</div>
           <div class="brand-sub">learn with NextSem</div>
@@ -756,7 +756,7 @@
             <span class="hud-pill" id="prof-rank">Novice</span>
           </div>
           <div style="display:flex;align-items:center;gap:12px;margin:0 0 12px;">
-            <img id="auth-avatar" src="/icon-512.png" alt="Profile" style="width:48px;height:48px;border-radius:50%;object-fit:cover;border:2px solid var(--accent);display:none;" />
+            <img id="auth-avatar" src="/logo.gif" alt="Profile" style="width:48px;height:48px;border-radius:50%;object-fit:cover;border:2px solid var(--accent);display:none;" />
             <p id="auth-user-line" style="font-size:13.5px;margin:0;color:var(--muted);">Sign in with Google to save your progress across devices.</p>
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
@@ -985,7 +985,7 @@
         document.querySelectorAll(".auth-only").forEach((el) => (el.style.display = "inline-flex"));
         line.innerHTML = `Signed in as <strong>${user.displayName || user.email}</strong><br><span style="font-size:11.5px;">${user.email}</span>`;
         if (avatarEl) {
-          avatarEl.src = user.photoURL || "/icon-512.png";
+          avatarEl.src = user.photoURL || "/logo.gif";
           avatarEl.style.display = "block";
         }
         inBtn.style.display = "none";
