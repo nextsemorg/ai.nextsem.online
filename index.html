@@ -732,6 +732,8 @@
         if (landing) landing.style.display = "none";
         if (appArea) appArea.style.display = "block";
         if (bNav) bNav.style.display = "grid";
+        const nextPending = (window.AI_CHAPTERS || []).flatMap((c) => c.lessons).find((l) => !(window._passedSet.has(l.id) && window._quizSet.has(l.id)));
+        if (nextPending && window._selectQuestById) window._selectQuestById(nextPending.id);
         await window.syncProgressToCloud();
         await window.loadClassProgress();
       } else {
@@ -759,6 +761,13 @@
     window._passedSet = passedSet;
     window._quizSet = quizSet;
     window._refreshAllUI = () => { renderMap(); renderLesson(); };
+    window._selectQuestById = (qId) => {
+      activeId = qId;
+      const cIdx = CHAPTERS.findIndex((c) => c.lessons.some((l) => l.id === qId));
+      if (cIdx >= 0) chapIdx = cIdx;
+      renderMap();
+      renderLesson();
+    };
     let deferredPrompt = null;
 
     if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(() => {});
