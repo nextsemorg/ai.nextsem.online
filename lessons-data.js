@@ -8,53 +8,21 @@ window.AI_CHAPTERS = [
       {
         id: "00",
         phase: "Chapter 1 • Day 1 Orientation (28 Dec 2026)",
-        title: "00. AI Engineer Future in India & Job-Seeker Setup",
-        video: "https://www.naukri.com/registration/createAccount",
-        explain: "Before writing code, verify your Day 1 Job-Seeker Setup! Every student must create: (1) Clean Gmail, (2) GitHub Public Repo, (3) LinkedIn Profile, and (4) Naukri.com Profile. Enter your GitHub & LinkedIn/Naukri details below to verify!",
-        inputLabel: "Your GitHub Username (e.g. manoj-bca):",
-        defaultInput: "",
-        starterCode: 'profile = {\n    "github": "https://github.com/{INPUT}",\n    "linkedin": "Ready",\n    "naukri": "Created",\n    "goal": "AI Engineer (India)"\n}\nprint("Verified:", profile["github"])',
-        async runTest(inp, code) {
-          const user = (inp || "").trim();
-          const naukriInput = document.getElementById("naukri-url");
-          const linkedinInput = document.getElementById("linkedin-url");
-          const naukriVal = naukriInput ? naukriInput.value.trim() : "";
-          const naukriOk = /^https?:\/\/(www\.)?naukri\.com\/.+/i.test(naukriVal) || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(naukriVal) || /^[A-Za-z0-9_.-]{4,}$/.test(naukriVal);
-          const liUrl = linkedinInput ? linkedinInput.value.trim() : "";
-          const liMatch = liUrl.match(/^https?:\/\/(www\.)?linkedin\.com\/in\/[A-Za-z0-9_-]{3,}\/?$/i);
-          if (!user || user.length < 2) {
-            return { ok: false, output: "Please enter your GitHub username above.", msg: "Enter your GitHub username first." };
+        title: "00. AI Engineer Future in India & Your Career Goal",
+        video: "https://ai.nextsem.online",
+        explain: "Learn how AI Engineers in India build real Python, RAG & Agent apps for ₹6–50 LPA roles. Lock in your target role below and unlock Lesson 01!",
+        inputLabel: "Your Target AI Role (e.g. AI Engineer):",
+        defaultInput: "AI Engineer",
+        starterCode: 'goal = "{INPUT}"\nprint("Day 1 Target Locked:", goal, "-> Ready for Lesson 01!")',
+        async runTest(inp) {
+          const val = (inp || "").trim();
+          if (val.length < 2) {
+            return { ok: false, output: "Please enter your target role (e.g. AI Engineer).", msg: "Enter your target role first." };
           }
-          if (!liMatch) {
-            return { ok: false, output: "Valid LinkedIn URL required (e.g. https://www.linkedin.com/in/your-name).", msg: "Paste your valid LinkedIn profile URL (linkedin.com/in/...)!" };
-          }
-          if (!naukriOk) {
-            return { ok: false, output: "Valid Naukri.com Profile URL or Registered Email/ID required!", msg: "Enter your Naukri.com profile link or registered email/ID!" };
-          }
-          try {
-            const r = await fetch(`https://api.github.com/users/${encodeURIComponent(user)}/repos?type=public&per_page=5`);
-            if (r.status === 404) {
-              return { ok: false, output: `GitHub user '${user}' not found! Please create your GitHub account first.`, msg: "GitHub user not found." };
-            }
-            if (r.ok) {
-              const repos = await r.json();
-              if (!Array.isArray(repos) || repos.length === 0) {
-                return { ok: false, output: `GitHub user '${user}' has 0 public repos! Create at least 1 public repo on github.com/new.`, msg: "Create at least 1 public repo on GitHub first!" };
-              }
-              const firstRepo = repos[0].name;
-              const ok = code.includes("github") && code.includes("naukri");
-              return {
-                ok,
-                output: `Verified!\nGitHub: https://github.com/${user} (Public repo: '${firstRepo}')\nLinkedIn: ${liUrl}\nNaukri.com: ${naukriVal}`,
-                msg: `Awesome ${user}! Public GitHub repo ('${firstRepo}'), LinkedIn & Naukri.com verified (+100 XP).`
-              };
-            }
-          } catch {}
-          const ok = code.includes("github") && code.includes("naukri");
           return {
-            ok,
-            output: `Day 1 Career Setup Verified!\nGitHub: https://github.com/${user}\nLinkedIn: ${liUrl}\nNaukri.com: ${naukriVal}`,
-            msg: `Awesome ${user}! GitHub, LinkedIn & Naukri.com verified (+100 XP).`
+            ok: true,
+            output: `Welcome! Target Role '${val}' locked in.\nNext: Lesson 01 (Variables & Print) unlocked!`,
+            msg: `Day 1 Orientation Complete! Target '${val}' saved (+100 XP).`
           };
         },
         quiz: { q: "Which 3 platforms must every AI Engineer job seeker in India set up from Day 1?", opts: ["GitHub (Public Repos) + LinkedIn + Naukri.com", "Only Instagram", "Only WhatsApp"], ans: 0 }

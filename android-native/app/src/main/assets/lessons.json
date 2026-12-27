@@ -6,14 +6,14 @@
     "lessons": [
       {
         "id": "00",
-        "title": "00. AI Engineer Future in India & Job-Seeker Setup",
+        "title": "00. AI Engineer Future in India & Your Career Goal",
         "phase": "Chapter 1 • Day 1 Orientation (28 Dec 2026)",
-        "explain": "Before writing code, verify your Day 1 Job-Seeker Setup! Every student must create: (1) Clean Gmail, (2) GitHub Public Repo, (3) LinkedIn Profile, and (4) Naukri.com Profile. Enter your GitHub & LinkedIn/Naukri details below to verify!",
-        "starterCode": "profile = {\n    \"github\": \"https://github.com/{INPUT}\",\n    \"linkedin\": \"Ready\",\n    \"naukri\": \"Created\",\n    \"goal\": \"AI Engineer (India)\"\n}\nprint(\"Verified:\", profile[\"github\"])",
-        "inputLabel": "Your GitHub Username (e.g. manoj-bca):",
-        "defaultInput": "",
+        "explain": "Learn how AI Engineers in India build real Python, RAG & Agent apps for ₹6–50 LPA roles. Lock in your target role below and unlock Lesson 01!",
+        "starterCode": "goal = \"{INPUT}\"\nprint(\"Day 1 Target Locked:\", goal, \"-> Ready for Lesson 01!\")",
+        "inputLabel": "Your Target AI Role (e.g. AI Engineer):",
+        "defaultInput": "AI Engineer",
         "expectedOut": "",
-        "video": "https://www.naukri.com/registration/createAccount",
+        "video": "https://ai.nextsem.online",
         "quiz": {
           "q": "Which 3 platforms must every AI Engineer job seeker in India set up from Day 1?",
           "opts": [
