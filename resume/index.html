@@ -55,6 +55,15 @@
       font-size: 12.5px; font-weight: 700; cursor: pointer;
     }
     .tpl-btn.active { background: #6366f1; color: #fff; border-color: #6366f1; }
+    .pill-box { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 6px; }
+    .edit-pill {
+      padding: 4px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 600;
+      border: 1px solid #cbd5e1; background: #f8fafc; color: #334155; cursor: pointer;
+    }
+    .edit-pill.selected { background: #6366f1; border-color: #6366f1; color: #fff; }
+    .add-row { display: flex; gap: 6px; margin-bottom: 6px; }
+    .add-row input { flex: 1; padding: 7px 10px; font-size: 12.5px; }
+    .add-row button { min-height: 34px; padding: 4px 12px; font-size: 12px; }
 
     /* Resume Sheet Preview — Real Industry A4 Standards */
     .sheet {
@@ -172,8 +181,38 @@
       <input id="f-linkedin" type="text" oninput="render()" />
       <label>Career Summary</label>
       <textarea id="f-summary" oninput="render()"></textarea>
-      <label>Skills (comma separated)</label>
-      <input id="f-skills" type="text" oninput="render()" />
+      <label>Skills (click pills or add your own)</label>
+      <div id="pills-skills" class="pill-box"></div>
+      <div class="add-row">
+        <input id="add-skills" type="text" placeholder="Add your own skill..." onkeydown="if(event.key==='Enter'){event.preventDefault();addCustomPill('skills');}" />
+        <button type="button" class="btn btn-primary" onclick="addCustomPill('skills')">+ Add</button>
+      </div>
+      <input id="f-skills" type="text" oninput="syncPillsFromInput('skills'); render()" />
+
+      <label>Experience / Training (click pills or add your own)</label>
+      <div id="pills-exp" class="pill-box"></div>
+      <div class="add-row">
+        <input id="add-exp" type="text" placeholder="Add your own experience / internship..." onkeydown="if(event.key==='Enter'){event.preventDefault();addCustomPill('exp');}" />
+        <button type="button" class="btn btn-primary" onclick="addCustomPill('exp')">+ Add</button>
+      </div>
+      <textarea id="f-exp" oninput="syncPillsFromInput('exp'); render()"></textarea>
+
+      <label>Achievements &amp; Certifications (click pills or add your own)</label>
+      <div id="pills-ach" class="pill-box"></div>
+      <div class="add-row">
+        <input id="add-ach" type="text" placeholder="Add your own achievement..." onkeydown="if(event.key==='Enter'){event.preventDefault();addCustomPill('ach');}" />
+        <button type="button" class="btn btn-primary" onclick="addCustomPill('ach')">+ Add</button>
+      </div>
+      <textarea id="f-ach" oninput="syncPillsFromInput('ach'); render()"></textarea>
+
+      <label>Hobbies &amp; Interests (click pills or add your own)</label>
+      <div id="pills-hobbies" class="pill-box"></div>
+      <div class="add-row">
+        <input id="add-hobbies" type="text" placeholder="Add your own hobby..." onkeydown="if(event.key==='Enter'){event.preventDefault();addCustomPill('hobbies');}" />
+        <button type="button" class="btn btn-primary" onclick="addCustomPill('hobbies')">+ Add</button>
+      </div>
+      <input id="f-hobbies" type="text" oninput="syncPillsFromInput('hobbies'); render()" />
+
       <label>Projects (one per line: Title | Description | Link)</label>
       <textarea id="f-projects" oninput="render()"></textarea>
       <label>Education</label>
@@ -196,7 +235,13 @@
     let activeTpl = 1;
     let currentUid = "anon";
     let currentPhoto = "";
-    const FIELDS = ["name", "role", "email", "cc", "phone-num", "city", "github", "linkedin", "summary", "skills", "projects", "edu"];
+    const FIELDS = ["name", "role", "email", "cc", "phone-num", "city", "github", "linkedin", "summary", "skills", "exp", "ach", "hobbies", "projects", "edu"];
+    const PRESET_PILLS = {
+      skills: ["Python", "FastAPI", "SQL", "Git", "GitHub", "Smart RAG", "AI Agents", "Docker", "JavaScript", "HTML/CSS"],
+      exp: ["AI Engineering Trainee — NextSem Academy (2 hrs/day practical)", "Open Source Contributor on GitHub", "Freelance Python & Web Automation"],
+      ach: ["Verified GitHub Public Portfolio", "Completed NextSem Day 1 Career Setup", "College Tech Hackathon Participant"],
+      hobbies: ["Building AI Tools", "Problem Solving", "Tech Blogging", "Reading AI Research", "Open Source"]
+    };
     const SAMPLE = {
       name: "Student Name",
       role: "Aspiring AI Engineer • BCA Student",
@@ -207,10 +252,57 @@
       github: "https://github.com/username",
       linkedin: "https://linkedin.com/in/username",
       summary: "BCA student training daily in Python, FastAPI, Production Hybrid RAG, AI Agents, and Automated Evals to build reliable real-world AI applications.",
-      skills: "Python, FastAPI, Pydantic, Hybrid RAG, BM25, AI Agents, MCP, Git, Docker, SQL",
+      skills: "Python, FastAPI, SQL, Git, GitHub, Smart RAG, AI Agents",
+      exp: "AI Engineering Trainee — NextSem Academy (2 hrs/day practical)",
+      ach: "Verified GitHub Public Portfolio\nCompleted NextSem Day 1 Career Setup",
+      hobbies: "Building AI Tools, Problem Solving, Open Source",
       projects: "Production Hybrid RAG Assistant | Built BM25 + Cosine RAG with line citations & 100% eval score | https://github.com/nextsemorg/NextSemVideotoPdf\nBecome AI Engineer Interactive Portal | Gamified 25-quest learning platform with Google Auth & Firestore | https://ai.nextsem.online",
       edu: "Bachelor of Computer Applications (BCA) — 2026–2029"
     };
+
+    function getPillSep(k) { return (k === "exp" || k === "ach") ? "\n" : ","; }
+    function getSelectedPills(k) {
+      const el = document.getElementById("f-" + k);
+      if (!el) return [];
+      const sep = getPillSep(k);
+      return el.value.split(sep).map((x) => x.trim()).filter(Boolean);
+    }
+    function setSelectedPills(k, arr) {
+      const el = document.getElementById("f-" + k);
+      if (!el) return;
+      const sep = getPillSep(k) === "\n" ? "\n" : ", ";
+      el.value = [...new Set(arr)].join(sep);
+      renderPillBar(k);
+      render();
+    }
+    function renderPillBar(k) {
+      const box = document.getElementById("pills-" + k);
+      if (!box) return;
+      const selected = getSelectedPills(k);
+      const all = [...new Set([...(PRESET_PILLS[k] || []), ...selected])];
+      box.innerHTML = all.map((item) => {
+        const isSel = selected.includes(item);
+        const safe = item.replace(/'/g, "\\'");
+        return `<button type="button" class="edit-pill ${isSel ? "selected" : ""}" onclick="togglePill('${k}','${safe}')">${isSel ? "✓ " : "+ "}${item}</button>`;
+      }).join("");
+    }
+    function togglePill(k, item) {
+      const cur = getSelectedPills(k);
+      const idx = cur.indexOf(item);
+      if (idx >= 0) cur.splice(idx, 1); else cur.push(item);
+      setSelectedPills(k, cur);
+    }
+    function addCustomPill(k) {
+      const inp = document.getElementById("add-" + k);
+      const val = (inp?.value || "").trim();
+      if (!val) return;
+      const cur = getSelectedPills(k);
+      cur.push(val);
+      inp.value = "";
+      setSelectedPills(k, cur);
+    }
+    function syncPillsFromInput(k) { renderPillBar(k); }
+    function refreshAllPills() { ["skills", "exp", "ach", "hobbies"].forEach(renderPillBar); }
 
     function resumeKey() { return "ai_nextsem_resume_" + currentUid; }
 
@@ -240,6 +332,7 @@
 
     function loadSample() {
       FIELDS.forEach((f) => { document.getElementById("f-" + f).value = SAMPLE[f]; });
+      refreshAllPills();
       render();
     }
 
@@ -302,6 +395,12 @@
 
       const skillsList = d.skills.split(",").map((s) => s.trim()).filter(Boolean);
       const skillsText = skillsList.join(" • ");
+      const expList = (d.exp || "").split("\n").map((s) => s.trim()).filter(Boolean);
+      const achList = (d.ach || "").split("\n").map((s) => s.trim()).filter(Boolean);
+      const hobbiesText = (d.hobbies || "").split(",").map((s) => s.trim()).filter(Boolean).join(" • ");
+      const expHtml = expList.length ? `<div class="r-sec"><div class="r-sec-title">Experience &amp; Training</div><ul class="r-ul">${expList.map((x) => `<li>${x}</li>`).join("")}</ul></div>` : "";
+      const achHtml = achList.length ? `<div class="r-sec"><div class="r-sec-title">Achievements</div><ul class="r-ul">${achList.map((x) => `<li>${x}</li>`).join("")}</ul></div>` : "";
+      const hobbiesHtml = hobbiesText ? `<div class="r-sec"><div class="r-sec-title">Hobbies &amp; Interests</div><p class="r-p">${hobbiesText}</p></div>` : "";
 
       const projHtml = d.projects.split("\n").map((ln) => ln.trim()).filter(Boolean).map((ln) => {
         const [title, desc, link] = ln.split("|").map((x) => (x || "").trim());
@@ -325,10 +424,13 @@
             <div class="r-sec"><div class="r-sec-title">Contact</div><p class="r-p">${d.email}</p><p class="r-p">${d.phone}</p><p class="r-p" style="word-break:break-all;">${d.github}</p><p class="r-p" style="word-break:break-all;">${d.linkedin}</p></div>
             <div class="r-sec"><div class="r-sec-title">Skills</div><p class="skill-line">${skillsText}</p></div>
             <div class="r-sec"><div class="r-sec-title">Education</div><p class="r-p">${d.edu}</p></div>
+            ${hobbiesHtml}
           </div>
           <div class="main-col">
             <div class="r-sec" style="margin-top:0;"><div class="r-sec-title">Professional Summary</div><p class="r-p">${d.summary}</p></div>
+            ${expHtml}
             <div class="r-sec"><div class="r-sec-title">Projects</div>${projHtml}</div>
+            ${achHtml}
           </div>`;
         return;
       }
@@ -349,9 +451,12 @@
             <div>
               <div class="r-sec" style="margin-top:0;"><div class="r-sec-title">Education</div><p class="r-p">${d.edu}</p></div>
               <div class="r-sec"><div class="r-sec-title">Technical Skills</div><p class="skill-line">${skillsText}</p></div>
+              ${achHtml}
+              ${hobbiesHtml}
             </div>
             <div>
               <div class="r-sec" style="margin-top:0;"><div class="r-sec-title">Summary</div><p class="r-p">${d.summary}</p></div>
+              ${expHtml}
               <div class="r-sec"><div class="r-sec-title">Projects</div>${projHtml}</div>
             </div>
           </div>`;
@@ -378,8 +483,11 @@
       sheet.innerHTML = `
         ${headerBlock}
         <div class="r-sec"><div class="r-sec-title">Education</div><p class="r-p"><strong>${d.edu}</strong></p></div>
+        ${expHtml}
         <div class="r-sec"><div class="r-sec-title">Technical Skills</div><p class="skill-line"><strong>Core Stack:</strong> ${skillsText}</p></div>
         <div class="r-sec"><div class="r-sec-title">Projects</div>${projHtml}</div>
+        ${achHtml}
+        ${hobbiesHtml}
         <div class="r-sec"><div class="r-sec-title">Summary</div><p class="r-p">${d.summary}</p></div>`;
     }
 
@@ -390,6 +498,7 @@
       });
       if (saved.photo) setPhotoPreview(saved.photo);
       if (typeof saved.showPhoto === "boolean") document.getElementById("f-show-photo").checked = saved.showPhoto;
+      refreshAllPills();
       render();
     } else {
       loadSample();
@@ -487,6 +596,7 @@
           document.getElementById("f-show-photo").checked = true;
         }
       }
+      refreshAllPills();
       render();
     });
   </script>
