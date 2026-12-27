@@ -1,5 +1,5 @@
-const CACHE_NAME = "nextsem-ai-adventure-v1";
-const ASSETS = ["/", "/index.html", "/manifest.json", "/icon-512.png"];
+const CACHE_NAME = "nextsem-ai-adventure-v2";
+const ASSETS = ["/", "/index.html", "/lessons-data.js", "/manifest.json", "/icon-512.png"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS)));
