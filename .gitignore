@@ -9,3 +9,5 @@ android-native/.gradle/
 android-native/build/
 android-native/android.keystore
 android-native/local.properties
+android-native/.kotlin/
+.firebase/
