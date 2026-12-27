@@ -236,6 +236,9 @@ class MainActivity : ComponentActivity() {
                     var quizSet by remember(user.uid) { mutableStateOf(setOf<String>()) }
                     var streak by remember(user.uid) { mutableStateOf(1) }
                     var learners by remember { mutableStateOf<List<LearnerPublic>>(emptyList()) }
+                    var adminStudents by remember { mutableStateOf<List<AdminStudent>>(emptyList()) }
+                    var unlockedAll by remember(user.uid) { mutableStateOf(false) }
+                    val isAdmin = (user.email ?: "").equals("nextsem.academy@gmail.com", ignoreCase = true)
                     var onbMsg by remember { mutableStateOf("") }
                     var onbErr by remember { mutableStateOf(false) }
 
@@ -309,9 +312,26 @@ class MainActivity : ComponentActivity() {
                                 )
                                 passedSet = p; quizSet = q; draft = dr
                                 streak = (snap.getLong("streak") ?: 1L).toInt()
-                                forceOnboarding = !(p.contains("00") && dr.cvOk)
+                                unlockedAll = snap.getBoolean("unlockedAll") ?: false
+                                forceOnboarding = !(isAdmin || unlockedAll || (p.contains("00") && dr.cvOk))
                             } else {
-                                forceOnboarding = true
+                                forceOnboarding = !isAdmin
+                            }
+                            if (isAdmin) {
+                                val sSnap = db.collection("students").get().await()
+                                adminStudents = sSnap.documents.map { d ->
+                                    val pList = (d.get("passedIds") as? List<*>)?.mapNotNull { it?.toString() } ?: emptyList()
+                                    AdminStudent(
+                                        uid = d.id,
+                                        name = d.getString("name") ?: "Student",
+                                        email = d.getString("email") ?: "",
+                                        photoURL = d.getString("photoURL") ?: "",
+                                        xp = (d.getLong("xp") ?: 0L).toInt(),
+                                        doneCount = pList.size,
+                                        unlockedAll = d.getBoolean("unlockedAll") ?: false,
+                                        setupDone = pList.contains("00")
+                                    )
+                                }.sortedByDescending { it.xp }
                             }
                             val lSnap = db.collection("learners").get().await()
                             learners = lSnap.documents.map { d ->
@@ -450,6 +470,9 @@ class MainActivity : ComponentActivity() {
                                     NavigationBarItem(selected = tab == 1, onClick = { tab = 1 }, icon = { Icon(Icons.Default.Code, "Practice") }, label = { Text("Practice") })
                                     NavigationBarItem(selected = tab == 2, onClick = { tab = 2 }, icon = { Icon(Icons.Default.List, "Roadmap") }, label = { Text("Roadmap") })
                                     NavigationBarItem(selected = tab == 3, onClick = { tab = 3 }, icon = { Icon(Icons.Default.Person, "Dashboard") }, label = { Text("Dashboard") })
+                                    if (isAdmin) {
+                                        NavigationBarItem(selected = tab == 4, onClick = { tab = 4 }, icon = { Icon(Icons.Default.AdminPanelSettings, "Admin") }, label = { Text("Admin") })
+                                    }
                                 }
                             }
                         ) { pad ->
@@ -458,6 +481,7 @@ class MainActivity : ComponentActivity() {
                                     0 -> PathTab(
                                         chapters = chapters, chapIdx = chapIdx, activeId = activeId,
                                         passedSet = passedSet, quizSet = quizSet, streak = streak, learners = learners,
+                                        unlockAll = isAdmin || unlockedAll,
                                         onShiftChapter = { delta -> chapIdx = (chapIdx + delta + chapters.size) % chapters.size },
                                         onSelectLesson = { id -> activeId = id; tab = 1 },
                                         onContinueNext = {
@@ -499,6 +523,47 @@ class MainActivity : ComponentActivity() {
                                             auth.signOut()
                                             googleSignInClient.signOut()
                                             currentUserState = null
+                                        }
+                                    )
+                                    4 -> if (isAdmin) AdminTab(
+                                        students = adminStudents,
+                                        totalLessons = allLessons.size,
+                                        onRefresh = {
+                                            scope.launch {
+                                                try {
+                                                    val sSnap = db.collection("students").get().await()
+                                                    adminStudents = sSnap.documents.map { d ->
+                                                        val pList = (d.get("passedIds") as? List<*>)?.mapNotNull { it?.toString() } ?: emptyList()
+                                                        AdminStudent(
+                                                            uid = d.id,
+                                                            name = d.getString("name") ?: "Student",
+                                                            email = d.getString("email") ?: "",
+                                                            photoURL = d.getString("photoURL") ?: "",
+                                                            xp = (d.getLong("xp") ?: 0L).toInt(),
+                                                            doneCount = pList.size,
+                                                            unlockedAll = d.getBoolean("unlockedAll") ?: false,
+                                                            setupDone = pList.contains("00")
+                                                        )
+                                                    }.sortedByDescending { it.xp }
+                                                } catch (_: Exception) {}
+                                            }
+                                        },
+                                        onToggleUnlockAll = { target ->
+                                            scope.launch {
+                                                try {
+                                                    db.collection("students").document(target.uid).update("unlockedAll", !target.unlockedAll).await()
+                                                    adminStudents = adminStudents.map { if (it.uid == target.uid) it.copy(unlockedAll = !target.unlockedAll) else it }
+                                                } catch (_: Exception) {}
+                                            }
+                                        },
+                                        onDeleteUser = { target ->
+                                            scope.launch {
+                                                try {
+                                                    db.collection("students").document(target.uid).delete().await()
+                                                    runCatching { db.collection("learners").document(target.uid).delete().await() }
+                                                    adminStudents = adminStudents.filterNot { it.uid == target.uid }
+                                                } catch (_: Exception) {}
+                                            }
                                         }
                                     )
                                 }

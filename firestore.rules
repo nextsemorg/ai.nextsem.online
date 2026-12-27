@@ -16,20 +16,24 @@ service cloud.firestore {
     //   - name: string (required, size 1..100) - Student display name
     //   - email: string (required, immutable, size 3..150, must equal request.auth.token.email)
     //   - photoURL: string (required, size 0..600) - Profile photo URL or empty string
-    //   - xp: int (required, 0..5000) - Total experience points
+    //   - xp: int (required, 0..15000) - Total experience points
     //   - streak: int (required, 1..3650) - Active learning streak in days
-    //   - passedIds: list (required, size <= 30) - Completed lesson IDs
-    //   - quizIds: list (required, size <= 30) - Completed quiz IDs
+    //   - passedIds: list (required, size <= 60) - Completed lesson IDs
+    //   - quizIds: list (required, size <= 60) - Completed quiz IDs
     //   - rank: string (required, size 1..60) - Current student rank label
     //   - updatedAt: string (required, size 1..50) - Last sync timestamp string
+    //   - lastLessonId: string (optional, size 1..20) - Last visited lesson ID
     //   - resumeData: map (optional, size <= 25) - Student resume data map
+    //   - onboardingDraft: map (optional, size <= 30) - Student onboarding draft map
+    //   - unlockedAll: bool (optional, teacher-managed) - Admin override to unlock all quests
     //
     // Access Model Note:
     //   - Read (get/list) access to all `students` documents is restricted to
     //     the verified teacher/admin account (nextsem.academy@gmail.com).
-    //   - Students can read and write (create/update) ONLY their own document.
+    //   - Students can read and write (create/update) ONLY their own document,
+    //     and cannot set or escalate `unlockedAll`.
     //   - Other students cannot read or list other students' documents.
-    //   - Delete access is denied for all clients.
+    //   - Verified teacher/admin can read, update, and delete any `students` document.
     //
     // Collection: learners
     // Document ID: {uid} (Firebase Auth UID from Google Sign-In)
@@ -37,7 +41,7 @@ service cloud.firestore {
     //   - uid: string (required, immutable, must equal {uid})
     //   - name: string (required, size 1..100) - Learner display name
     //   - photoURL: string (required, size 0..500) - Profile photo URL or empty string
-    //   - xp: int (required, 0..10000) - Total experience points
+    //   - xp: int (required, 0..15000) - Total experience points
     //   - streak: int (required, 0..3650) - Active learning streak in days
     //   - doneCount: int (required, 0..100) - Completed lessons/items count
     //   - rank: string (required, size 1..60) - Current learner rank label
@@ -47,9 +51,9 @@ service cloud.firestore {
     // Access Model Note:
     //   - Any authenticated user can read `learners` documents (for Active
     //     Learners strip and tap-to-view status).
-    //   - Only the authenticated owner can create/update their own `learners/{uid}`
-    //     document with valid schema.
-    //   - Delete access is denied for all clients.
+    //   - Only the authenticated owner or verified teacher/admin can create/update
+    //     `learners/{uid}` documents with valid schema.
+    //   - Only the verified teacher/admin can delete `learners/{uid}` documents.
     //
     // ===============================================================
 
@@ -124,39 +128,40 @@ service cloud.firestore {
       let allowedFields = [
         'uid', 'name', 'email', 'photoURL',
         'xp', 'streak', 'passedIds', 'quizIds',
-        'rank', 'updatedAt', 'resumeData'
+        'rank', 'updatedAt', 'lastLessonId',
+        'resumeData', 'onboardingDraft', 'unlockedAll'
       ];
       return hasOnlyAllowedFields(allowedFields) &&
              hasRequiredFields(requiredFields) &&
              data.uid is string &&
              data.uid == uid &&
-             data.uid == request.auth.uid &&
              data.name is string &&
              data.name.size() >= 1 &&
              data.name.size() <= 100 &&
              data.email is string &&
              data.email.size() >= 3 &&
              data.email.size() <= 150 &&
-             request.auth.token.email != null &&
-             data.email == request.auth.token.email &&
              data.photoURL is string &&
              data.photoURL.size() >= 0 &&
              data.photoURL.size() <= 600 &&
              data.xp is int &&
              data.xp >= 0 &&
-             data.xp <= 5000 &&
+             data.xp <= 15000 &&
              data.streak is int &&
              data.streak >= 1 &&
              data.streak <= 3650 &&
-             isValidList(data.passedIds, 30) &&
-             isValidList(data.quizIds, 30) &&
+             isValidList(data.passedIds, 60) &&
+             isValidList(data.quizIds, 60) &&
              data.rank is string &&
              data.rank.size() >= 1 &&
              data.rank.size() <= 60 &&
              data.updatedAt is string &&
              data.updatedAt.size() >= 1 &&
              data.updatedAt.size() <= 50 &&
-             (!('resumeData' in data) || (data.resumeData is map && data.resumeData.size() <= 25));
+             (!('lastLessonId' in data) || (data.lastLessonId is string && data.lastLessonId.size() >= 1 && data.lastLessonId.size() <= 20)) &&
+             (!('resumeData' in data) || (data.resumeData is map && data.resumeData.size() <= 25)) &&
+             (!('onboardingDraft' in data) || (data.onboardingDraft is map && data.onboardingDraft.size() <= 30)) &&
+             (!('unlockedAll' in data) || data.unlockedAll is bool);
     }
 
     function isValidLearner(data, uid) {
@@ -175,7 +180,7 @@ service cloud.firestore {
              data.photoURL.size() <= 500 &&
              data.xp is int &&
              data.xp >= 0 &&
-             data.xp <= 10000 &&
+             data.xp <= 15000 &&
              data.streak is int &&
              data.streak >= 0 &&
              data.streak <= 3650 &&
@@ -199,32 +204,40 @@ service cloud.firestore {
       allow read: if isOwner(uid) || isTeacher();
 
       // Only the authenticated owner can create their own student document with valid schema
+      // and cannot self-grant unlockedAll
       allow create: if isOwner(uid) &&
                        uidUnchanged() &&
+                       request.auth.token.email != null &&
+                       request.resource.data.email == request.auth.token.email &&
+                       (!('unlockedAll' in request.resource.data) || request.resource.data.unlockedAll == false) &&
                        isValidStudent(request.resource.data, uid);
 
-      // Only the authenticated owner can update their own student document with valid schema
-      // and immutable identity fields (uid, email)
-      allow update: if isOwner(uid) &&
-                       isDocOwner() &&
-                       uidNotModified() &&
-                       areImmutableFieldsUnchanged(['uid', 'email']) &&
+      // Owner can update their own document (with uid, email, and unlockedAll immutable);
+      // verified teacher/admin can update any student document (with uid and email immutable)
+      allow update: if (
+                         (isOwner(uid) &&
+                          isDocOwner() &&
+                          uidNotModified() &&
+                          areImmutableFieldsUnchanged(['uid', 'email', 'unlockedAll'])) ||
+                         (isTeacher() &&
+                          areImmutableFieldsUnchanged(['uid', 'email']))
+                       ) &&
                        isValidStudent(request.resource.data, uid);
 
-      // Client-side deletion is denied
-      allow delete: if false;
+      // Only the verified teacher/admin can delete student documents
+      allow delete: if isTeacher();
     }
 
     match /learners/{uid} {
       // Any signed-in learner can view the Active Learners profile strip and status
       allow read: if isAuthenticated();
 
-      // Only the authenticated owner can create or update their own public-safe learner profile
-      allow create, update: if isOwner(uid) &&
+      // Owner or verified teacher/admin can create or update the public-safe learner profile
+      allow create, update: if (isOwner(uid) || isTeacher()) &&
                                isValidLearner(request.resource.data, uid);
 
-      // Client-side deletion is denied
-      allow delete: if false;
+      // Only the verified teacher/admin can delete learner documents
+      allow delete: if isTeacher();
     }
 
     // Default deny all other paths

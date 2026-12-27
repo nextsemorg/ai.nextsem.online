@@ -101,6 +101,17 @@ data class LearnerPublic(
     val day1Ready: Boolean = false
 )
 
+data class AdminStudent(
+    val uid: String = "",
+    val name: String = "Student",
+    val email: String = "",
+    val photoURL: String = "",
+    val xp: Int = 0,
+    val doneCount: Int = 0,
+    val unlockedAll: Boolean = false,
+    val setupDone: Boolean = false
+)
+
 object LessonRepository {
     fun loadChapters(context: Context): List<ChapterItem> {
         return try {

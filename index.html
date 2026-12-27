@@ -794,8 +794,8 @@
 
         <div id="class-board-card" class="card" style="display:none;">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-            <span class="eyebrow">Class Progress Board (Teacher Only)</span>
-            <button class="btn" style="min-height:36px;padding:4px 10px;font-size:12px;" onclick="loadClassProgress()">Refresh</button>
+            <span class="eyebrow">Admin Panel (nextsem.academy@gmail.com)</span>
+            <button class="btn" style="min-height:36px;padding:4px 10px;font-size:12px;" onclick="loadClassProgress()">Refresh Users</button>
           </div>
           <div id="class-board" style="font-size:13px;color:var(--muted);">Sign in with Google to view all students' progress.</div>
         </div>
@@ -833,7 +833,7 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-app.js";
     import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-auth.js";
-    import { getFirestore, doc, setDoc, getDoc, getDocs, collection } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-firestore.js";
+    import { getFirestore, doc, setDoc, getDoc, getDocs, updateDoc, deleteDoc, collection } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-firestore.js";
 
     const fbApp = initializeApp({
       apiKey: "AIzaSyDj74VFcx9p1HMIHpxVjXEIR8gYWB5SWs0",
@@ -932,21 +932,51 @@
 
     const TEACHER_EMAIL = "nextsem.academy@gmail.com";
 
+    window.toggleStudentUnlock = async (uid, nextVal) => {
+      try {
+        await updateDoc(doc(db, "students", uid), { unlockedAll: !!nextVal });
+        await window.loadClassProgress();
+      } catch (e) { alert("Update failed: " + e.message); }
+    };
+
+    window.bypassStudentSetup = async (uid) => {
+      try {
+        const ref = doc(db, "students", uid);
+        const s = await getDoc(ref);
+        const d = s.exists() ? s.data() : {};
+        const p = Array.from(new Set([...(d.passedIds || []), "00"]));
+        const q = Array.from(new Set([...(d.quizIds || []), "00"]));
+        const dr = Object.assign({}, d.onboardingDraft || {}, { cvOk: true });
+        await updateDoc(ref, { passedIds: p, quizIds: q, onboardingDraft: dr, unlockedAll: true });
+        await window.loadClassProgress();
+      } catch (e) { alert("Bypass failed: " + e.message); }
+    };
+
+    window.deleteStudentUser = async (uid, label) => {
+      if (!confirm("Delete user '" + label + "' from database?")) return;
+      try {
+        await deleteDoc(doc(db, "students", uid));
+        try { await deleteDoc(doc(db, "learners", uid)); } catch {}
+        await window.loadClassProgress();
+        await window.loadActiveLearners();
+      } catch (e) { alert("Delete failed: " + e.message); }
+    };
+
     window.loadClassProgress = async () => {
       const card = document.getElementById("class-board-card");
       const board = document.getElementById("class-board");
       const isTeacher = currentUser && (currentUser.email || "").toLowerCase() === TEACHER_EMAIL;
       if (card) card.style.display = isTeacher ? "block" : "none";
       if (!isTeacher) return;
-      board.textContent = "Loading class progress...";
+      board.textContent = "Loading all users...";
       try {
         const snap = await getDocs(collection(db, "students"));
         const rows = [];
-        snap.forEach((d) => rows.push(d.data()));
+        snap.forEach((d) => rows.push(Object.assign({ uid: d.id }, d.data())));
         rows.sort((a, b) => (b.xp || 0) - (a.xp || 0));
-        if (!rows.length) { board.textContent = "No student progress yet. Complete Quest 00!"; return; }
-        board.innerHTML = "";
-        const totalQ = (window.AI_CHAPTERS || []).reduce((s, c) => s + c.lessons.length, 0) || 25;
+        if (!rows.length) { board.textContent = "No logged-in users yet."; return; }
+        board.innerHTML = `<div style="font-size:12px;color:var(--muted);margin-bottom:8px;">Total Users: <strong>${rows.length}</strong></div>`;
+        const totalQ = (window.AI_CHAPTERS || []).reduce((s, c) => s + c.lessons.length, 0) || 45;
         rows.forEach((r, idx) => {
           const doneCount = (r.passedIds || []).length;
           const pct = Math.round((doneCount / totalQ) * 100);
@@ -955,16 +985,23 @@
           const avatar = r.photoURL
             ? `<img class="class-avatar" src="${r.photoURL}" alt="" />`
             : `<div class="class-avatar">${(r.name || "S")[0].toUpperCase()}</div>`;
-          const naukriTag = (r.passedIds || []).includes("00") ? " • Naukri/LinkedIn ✓" : " • Setup Pending";
+          const setupOk = (r.passedIds || []).includes("00");
+          const unlockedTag = r.unlockedAll ? " • 🔓 All Lessons Unlocked" : "";
+          const naukriTag = (setupOk ? " • Setup ✓" : " • Setup Pending") + unlockedTag;
           div.innerHTML = `${avatar}
             <div class="class-meta">
               <div class="class-name">#${idx + 1} ${r.name || "Student"} (${r.email || ""})</div>
               <div class="class-sub">XP: ${r.xp || 0} • ${doneCount}/${totalQ} Quests (${pct}%)${naukriTag}</div>
               <div class="class-bar"><div class="class-bar-fill" style="width:${pct}%"></div></div>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;">
+                <button class="btn" style="min-height:30px;padding:3px 9px;font-size:11px;background:var(--accent);color:#fff;border:none;" onclick="toggleStudentUnlock('${r.uid}', ${!r.unlockedAll})">${r.unlockedAll ? "🔒 Lock Normal" : "🔓 Unlock All 45"}</button>
+                ${!setupOk ? `<button class="btn" style="min-height:30px;padding:3px 9px;font-size:11px;" onclick="bypassStudentSetup('${r.uid}')">⏭️ Skip Setup</button>` : ""}
+                <button class="btn" style="min-height:30px;padding:3px 9px;font-size:11px;background:#dc2626;color:#fff;border:none;" onclick="deleteStudentUser('${r.uid}', '${(r.email || r.name || "User").replace(/'/g, "")}')">🗑️ Delete</button>
+              </div>
             </div>`;
           board.appendChild(div);
         });
-      } catch (e) { board.textContent = "Could not load leaderboard: " + e.message; }
+      } catch (e) { board.textContent = "Could not load users: " + e.message; }
     };
 
     onAuthStateChanged(auth, async (user) => {
@@ -1008,7 +1045,8 @@
               localStorage.setItem("ai_nextsem_onb_draft_" + user.uid, JSON.stringify(d.onboardingDraft));
               hasResume = !!d.onboardingDraft.cvOk;
             }
-            if ((d.passedIds || []).includes("00") && hasResume) {
+            window._unlockedAll = !!d.unlockedAll;
+            if (((d.passedIds || []).includes("00") && hasResume) || window._unlockedAll || (user.email || "").toLowerCase() === TEACHER_EMAIL) {
               onboarded = true;
               localStorage.setItem("ai_nextsem_onboarded_" + user.uid, "1");
             } else {
@@ -1217,6 +1255,7 @@
       return passedSet.has(id) && quizSet.has(id);
     }
     function isQuestUnlocked(lessonId) {
+      if (window._unlockedAll) return true;
       const idx = ALL_LESSONS.findIndex((x) => x.id === lessonId);
       if (idx <= 0) return true;
       return isQuestComplete(ALL_LESSONS[idx - 1].id);

@@ -531,6 +531,7 @@ fun PathTab(
     quizSet: Set<String>,
     streak: Int,
     learners: List<LearnerPublic>,
+    unlockAll: Boolean = false,
     onShiftChapter: (Int) -> Unit,
     onSelectLesson: (String) -> Unit,
     onContinueNext: () -> Unit
@@ -630,7 +631,7 @@ fun PathTab(
             items(curChap.lessons) { lesson ->
                 val isDone = passedSet.contains(lesson.id) && quizSet.contains(lesson.id)
                 val idx = allLessons.indexOfFirst { it.id == lesson.id }
-                val unlocked = idx <= 0 || (passedSet.contains(allLessons[idx - 1].id) && quizSet.contains(allLessons[idx - 1].id))
+                val unlocked = unlockAll || idx <= 0 || (passedSet.contains(allLessons[idx - 1].id) && quizSet.contains(allLessons[idx - 1].id))
                 Card(
                     shape = RoundedCornerShape(12.dp),
                     colors = CardDefaults.cardColors(
@@ -841,5 +842,80 @@ private fun ConnRow(label: String, status: String, ok: Boolean) {
     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
         Text(label, fontWeight = FontWeight.Bold)
         Text(if (ok) "✓ $status" else status, color = if (ok) EmeraldOk else MaterialTheme.colorScheme.onSurfaceVariant, fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
+    }
+}
+
+@Composable
+fun AdminTab(
+    students: List<AdminStudent>,
+    totalLessons: Int,
+    onRefresh: () -> Unit,
+    onToggleUnlockAll: (AdminStudent) -> Unit,
+    onDeleteUser: (AdminStudent) -> Unit
+) {
+    var confirmDelete by remember { mutableStateOf<AdminStudent?>(null) }
+    confirmDelete?.let { target ->
+        AlertDialog(
+            onDismissRequest = { confirmDelete = null },
+            title = { Text("Delete User?") },
+            text = { Text("Delete ${target.name} (${target.email}) from Firestore?") },
+            confirmButton = {
+                Button(
+                    onClick = { onDeleteUser(target); confirmDelete = null },
+                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFDC2626))
+                ) { Text("Delete", color = Color.White) }
+            },
+            dismissButton = { OutlinedButton(onClick = { confirmDelete = null }) { Text("Cancel") } }
+        )
+    }
+
+    LazyColumn(
+        modifier = Modifier.fillMaxSize().padding(14.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp)
+    ) {
+        item {
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                Column {
+                    Text("Admin Panel", fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
+                    Text("${students.size} Logged-in Users", fontSize = 12.sp, color = IndigoAccent)
+                }
+                OutlinedButton(onClick = onRefresh) { Text("↻ Refresh") }
+            }
+        }
+        items(students) { s ->
+            Card(shape = RoundedCornerShape(14.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
+                Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        AsyncImage(
+                            model = s.photoURL.ifEmpty { R.drawable.app_logo },
+                            contentDescription = s.name,
+                            contentScale = ContentScale.Crop,
+                            modifier = Modifier.size(42.dp).clip(CircleShape)
+                        )
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(s.name, fontWeight = FontWeight.Bold, fontSize = 15.sp)
+                            Text(s.email, fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            Text(
+                                "XP: ${s.xp} • ${s.doneCount}/$totalLessons Quests • ${if (s.unlockedAll) "🔓 All Unlocked" else "Normal"}",
+                                fontSize = 11.5.sp,
+                                color = if (s.unlockedAll) EmeraldOk else IndigoAccent,
+                                fontWeight = FontWeight.SemiBold
+                            )
+                        }
+                    }
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Button(
+                            onClick = { onToggleUnlockAll(s) },
+                            modifier = Modifier.weight(1f),
+                            colors = ButtonDefaults.buttonColors(containerColor = if (s.unlockedAll) Color(0xFF475569) else IndigoAccent)
+                        ) { Text(if (s.unlockedAll) "🔒 Lock Normal" else "🔓 Unlock All", fontSize = 12.sp) }
+                        Button(
+                            onClick = { confirmDelete = s },
+                            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFDC2626))
+                        ) { Text("🗑️ Delete", fontSize = 12.sp, color = Color.White) }
+                    }
+                }
+            }
+        }
     }
 }
