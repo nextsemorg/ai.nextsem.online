@@ -17,17 +17,18 @@ window.AI_CHAPTERS = [
         async runTest(inp, code) {
           const user = (inp || "").trim();
           const naukriBox = document.getElementById("naukri-check");
-          const linkedinBox = document.getElementById("linkedin-check");
+          const linkedinInput = document.getElementById("linkedin-url");
           const naukriOk = naukriBox ? naukriBox.checked : true;
-          const linkedinOk = linkedinBox ? linkedinBox.checked : true;
+          const liUrl = linkedinInput ? linkedinInput.value.trim() : "";
+          const liMatch = liUrl.match(/^https?:\/\/(www\.)?linkedin\.com\/in\/[A-Za-z0-9_-]{3,}\/?$/i);
           if (!user || user.length < 2) {
             return { ok: false, output: "Please enter your GitHub username above.", msg: "Enter your GitHub username first." };
           }
+          if (!liMatch) {
+            return { ok: false, output: "Valid LinkedIn URL required (e.g. https://www.linkedin.com/in/your-name).", msg: "Paste your valid LinkedIn profile URL (linkedin.com/in/...)!" };
+          }
           if (!naukriOk) {
             return { ok: false, output: "Naukri.com profile not checked! Create it at naukri.com/registration/createAccount and check the box.", msg: "Please create your Naukri.com profile first and check the box!" };
-          }
-          if (!linkedinOk) {
-            return { ok: false, output: "LinkedIn profile not checked! Create your profile at linkedin.com and check the box.", msg: "Please check your LinkedIn profile box!" };
           }
           try {
             const r = await fetch(`https://api.github.com/users/${encodeURIComponent(user)}/repos?type=public&per_page=5`);
@@ -43,7 +44,7 @@ window.AI_CHAPTERS = [
               const ok = code.includes("github") && code.includes("naukri");
               return {
                 ok,
-                output: `Verified! GitHub: https://github.com/${user} (Public repo found: '${firstRepo}')\nLinkedIn: Verified | Naukri.com: Created`,
+                output: `Verified!\nGitHub: https://github.com/${user} (Public repo: '${firstRepo}')\nLinkedIn: ${liUrl}\nNaukri.com: Created`,
                 msg: `Awesome ${user}! Public GitHub repo ('${firstRepo}'), LinkedIn & Naukri.com verified (+100 XP).`
               };
             }
@@ -51,7 +52,7 @@ window.AI_CHAPTERS = [
           const ok = code.includes("github") && code.includes("naukri");
           return {
             ok,
-            output: `Day 1 Career Setup Verified!\nGitHub: https://github.com/${user}\nLinkedIn: Verified | Naukri.com: Created`,
+            output: `Day 1 Career Setup Verified!\nGitHub: https://github.com/${user}\nLinkedIn: ${liUrl} | Naukri.com: Created`,
             msg: `Awesome ${user}! GitHub, LinkedIn & Naukri.com verified (+100 XP).`
           };
         },
