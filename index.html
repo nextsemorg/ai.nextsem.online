@@ -184,6 +184,8 @@
     .path-node:hover { transform: translateY(-1px); border-color: var(--accent); }
     .path-node.current { border-color: var(--accent); background: var(--accent-soft); }
     .path-node.done { border-color: var(--ok); }
+    .path-node.locked { opacity: 0.55; cursor: not-allowed; background: var(--outer-bg); }
+    .path-node.locked:hover { transform: none; border-color: var(--border); }
     .node-circle {
       width: 36px; height: 36px; border-radius: 10px; flex-shrink: 0;
       background: var(--outer-bg); color: var(--ink);
@@ -697,9 +699,18 @@
       document.getElementById("hud-streak").textContent = `${streak}D`;
     }
 
+    function isQuestComplete(id) {
+      return passedSet.has(id) && quizSet.has(id);
+    }
+    function isQuestUnlocked(lessonId) {
+      const idx = ALL_LESSONS.findIndex((x) => x.id === lessonId);
+      if (idx <= 0) return true;
+      return isQuestComplete(ALL_LESSONS[idx - 1].id);
+    }
+
     function renderMap() {
       const ch = CHAPTERS[chapIdx];
-      const done = ch.lessons.filter((l) => passedSet.has(l.id)).length;
+      const done = ch.lessons.filter((l) => isQuestComplete(l.id)).length;
       document.getElementById("chap-num").textContent = `CHAPTER ${String(chapIdx + 1).padStart(2, "0")} • ${done}/${ch.lessons.length} DONE`;
       document.getElementById("chap-title").textContent = ch.title.replace(/^\d+\s*•\s*/, "");
       document.getElementById("chap-sub").textContent = ch.subtitle;
@@ -707,16 +718,23 @@
       const list = document.getElementById("path-list");
       list.innerHTML = "";
       ch.lessons.forEach((l) => {
-        const isDone = passedSet.has(l.id);
+        const isDone = isQuestComplete(l.id);
+        const unlocked = isQuestUnlocked(l.id);
         const isCur = l.id === activeId;
         const btn = document.createElement("button");
-        btn.className = "path-node" + (isDone ? " done" : "") + (isCur ? " current" : "");
-        const tag = isDone ? '<span class="pill-tag">DONE</span>' : (isCur ? '<span class="pill-tag">START</span>' : "");
+        btn.className = "path-node" + (isDone ? " done" : "") + (isCur ? " current" : "") + (!unlocked ? " locked" : "");
+        const tag = isDone
+          ? '<span class="pill-tag">DONE</span>'
+          : (!unlocked ? '<span class="pill-tag" style="background:#64748b;">LOCKED</span>' : (isCur ? '<span class="pill-tag">START</span>' : ""));
         btn.innerHTML =
-          `<span class="node-circle">${isDone ? "✓" : l.id}</span>` +
+          `<span class="node-circle">${isDone ? "✓" : (!unlocked ? "🔒" : l.id)}</span>` +
           `<div class="node-info"><div class="node-title">${l.title.replace(/^\d+\.\s*/, "")}</div><div class="node-meta">${l.phase}</div></div>` +
           tag;
         btn.onclick = () => {
+          if (!unlocked) {
+            alert("Complete the previous Quest (both Code Lab AND Quiz) to unlock this Quest!");
+            return;
+          }
           activeId = l.id;
           renderMap();
           renderLesson();
@@ -851,11 +869,16 @@
         card.className = "card";
         card.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;"><span style="font-family:'Outfit',sans-serif;font-weight:700;font-size:15px;">${ch.title}</span><span class="hud-pill">${done}/${ch.lessons.length}</span></div>`;
         ch.lessons.forEach((l) => {
-          const isDone = passedSet.has(l.id);
+          const isDone = isQuestComplete(l.id);
+          const unlocked = isQuestUnlocked(l.id);
           const item = document.createElement("button");
           item.className = "rm-item " + (isDone ? "done" : "upcoming");
-          item.innerHTML = `<span>${l.title}</span><span>${isDone ? "DONE" : "UPCOMING"}</span>`;
+          item.innerHTML = `<span>${l.title}</span><span>${isDone ? "DONE" : (unlocked ? "ACTIVE" : "LOCKED")}</span>`;
           item.onclick = () => {
+            if (!unlocked) {
+              alert("Complete all previous Quests (Code Lab + Quiz) first!");
+              return;
+            }
             chapIdx = cIdx;
             activeId = l.id;
             renderMap();
@@ -896,6 +919,12 @@
       }
     }
     function nextQuest() {
+      if (!isQuestComplete(activeId)) {
+        const ts = document.getElementById("test-status");
+        ts.className = "banner err";
+        ts.textContent = "Complete BOTH the Code Lab (Run & Claim XP) AND the Concept Quiz below before moving to the next Quest!";
+        return;
+      }
       const idx = ALL_LESSONS.findIndex((x) => x.id === activeId);
       const next = ALL_LESSONS[(idx + 1) % ALL_LESSONS.length];
       activeId = next.id;
