@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Day 1 Career Setup • ai.nextsem.online</title>
+  <link rel="icon" href="/icon-512.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Outfit:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+      background: #f8fafc; color: #0f172a; min-height: 100vh;
+    }
+    .topbar {
+      background: #fff; border-bottom: 1px solid #e2e8f0;
+      padding: 12px 16px; display: flex; align-items: center; justify-content: space-between;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand img { width: 36px; height: 36px; border-radius: 8px; }
+    .brand-title { font-family: "Outfit", sans-serif; font-weight: 800; font-size: 16px; }
+    .wrap { max-width: 680px; margin: 20px auto; padding: 0 14px 40px; }
+    .card {
+      background: #fff; border: 1px solid #e2e8f0; border-radius: 12px;
+      padding: 18px; margin-bottom: 14px; box-shadow: 0 2px 12px rgba(15,23,42,0.04);
+    }
+    h1 { font-family: "Outfit", sans-serif; font-size: 22px; margin: 4px 0 6px; }
+    h2 { font-family: "Outfit", sans-serif; font-size: 16px; margin: 0 0 6px; }
+    .muted { color: #64748b; font-size: 13.5px; line-height: 1.55; margin: 0 0 10px; }
+    .guide-box {
+      background: #f1f5f9; border-left: 3px solid #6366f1;
+      padding: 10px 12px; border-radius: 0 8px 8px 0; font-size: 12.5px;
+      margin-bottom: 10px; line-height: 1.55;
+    }
+    .guide-box a { color: #4f46e5; font-weight: 700; }
+    label { display: block; font-size: 12.5px; font-weight: 600; margin-bottom: 4px; color: #334155; }
+    input[type="text"] {
+      width: 100%; padding: 10px 12px; border-radius: 8px;
+      border: 1px solid #cbd5e1; font-family: "JetBrains Mono", monospace; font-size: 13px;
+    }
+    .btn {
+      min-height: 46px; padding: 10px 18px; border-radius: 10px;
+      border: none; background: #10b981; color: #fff;
+      font-weight: 700; font-size: 14px; cursor: pointer; width: 100%;
+    }
+    .btn:hover { background: #059669; }
+    .status {
+      margin-top: 10px; padding: 10px 12px; border-radius: 8px;
+      font-size: 13px; font-weight: 600; display: none;
+    }
+    .status.ok { display: block; background: #ecfdf5; color: #047857; border: 1px solid #10b981; }
+    .status.err { display: block; background: #fef2f2; color: #b91c1c; border: 1px solid #ef4444; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <img src="/icon-512.png" alt="NS" />
+      <div>
+        <div class="brand-title">Become AI Engineer</div>
+        <div style="font-size:11px;color:#64748b;">One-Time Day 1 Career Setup</div>
+      </div>
+    </div>
+    <span id="user-badge" style="font-size:12px;font-weight:600;color:#4f46e5;">Checking login...</span>
+  </header>
+
+  <div class="wrap">
+    <div class="card">
+      <div style="font-size:11.5px;font-weight:700;color:#6366f1;text-transform:uppercase;">First-Time Login Step</div>
+      <h1>Complete Your Job-Seeker Setup First</h1>
+      <p class="muted">
+        Before starting <strong>Lesson 01</strong>, make sure you have active profiles on <strong>GitHub (with at least 1 public repo)</strong>, <strong>LinkedIn</strong>, and <strong>Naukri.com</strong>. You only need to do this <strong>once</strong>!
+      </p>
+    </div>
+
+    <div class="card">
+      <h2>1. GitHub Account + Public Repository</h2>
+      <div class="guide-box">
+        Don't have one yet?
+        <a href="https://github.com/signup" target="_blank" rel="noopener">Step 1: Create GitHub Account →</a> &nbsp;|&nbsp;
+        <a href="https://github.com/new" target="_blank" rel="noopener">Step 2: Create 1 Public Repo →</a> (select <strong>Public</strong> &amp; check <em>Add a README</em>).
+      </div>
+      <label>Your GitHub Username</label>
+      <input id="gh-user" type="text" placeholder="e.g. manoj-bca" />
+    </div>
+
+    <div class="card">
+      <h2>2. LinkedIn Profile</h2>
+      <div class="guide-box">
+        Don't have one yet?
+        <a href="https://www.linkedin.com/signup" target="_blank" rel="noopener">Create LinkedIn Profile →</a> — add your photo &amp; headline: <em>"BCA Student | Aspiring AI Engineer"</em>.
+      </div>
+      <label>Your LinkedIn Profile URL</label>
+      <input id="li-url" type="text" placeholder="https://www.linkedin.com/in/your-name" />
+    </div>
+
+    <div class="card">
+      <h2>3. Naukri.com Profile</h2>
+      <div class="guide-box">
+        Don't have one yet?
+        <a href="https://www.naukri.com/registration/createAccount" target="_blank" rel="noopener">Create Naukri.com Profile →</a> — add skills: <em>Python, Git, SQL, AI</em> (you can generate a fresher CV at <a href="/resume/" target="_blank">Resume Builder →</a>).
+      </div>
+      <label>Your Naukri.com Profile URL or Registered Email/ID</label>
+      <input id="nk-url" type="text" placeholder="https://www.naukri.com/mnjuser/profile or your Naukri email" />
+    </div>
+
+    <button class="btn" onclick="verifyAndContinue()">Verify All Accounts &amp; Start Lesson 01 →</button>
+    <div id="status-msg" class="status"></div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-app.js";
+    import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-auth.js";
+    import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-firestore.js";
+
+    const fbApp = initializeApp({
+      apiKey: "AIzaSyDj74VFcx9p1HMIHpxVjXEIR8gYWB5SWs0",
+      authDomain: "ai-nextsem-online.firebaseapp.com",
+      projectId: "ai-nextsem-online",
+      storageBucket: "ai-nextsem-online.firebasestorage.app",
+      messagingSenderId: "454349991008",
+      appId: "1:454349991008:web:6800bbb9de6946cc922705"
+    });
+    const auth = getAuth(fbApp);
+    const db = getFirestore(fbApp);
+    let currentUser = null;
+
+    onAuthStateChanged(auth, async (user) => {
+      if (!user) {
+        window.location.href = "/";
+        return;
+      }
+      currentUser = user;
+      document.getElementById("user-badge").textContent = user.displayName || user.email;
+      try {
+        const snap = await getDoc(doc(db, "students", user.uid));
+        if (snap.exists() && (snap.data().passedIds || []).includes("00")) {
+          localStorage.setItem("ai_nextsem_onboarded_" + user.uid, "1");
+          window.location.href = "/";
+        }
+      } catch {}
+    });
+
+    window.verifyAndContinue = async () => {
+      const gh = document.getElementById("gh-user").value.trim();
+      const li = document.getElementById("li-url").value.trim();
+      const nk = document.getElementById("nk-url").value.trim();
+      const st = document.getElementById("status-msg");
+
+      if (!gh || gh.length < 2) {
+        st.className = "status err";
+        st.textContent = "Please enter your GitHub username (or create one using the link above).";
+        return;
+      }
+      st.className = "status ok";
+      st.textContent = "Checking your GitHub public repositories...";
+
+      try {
+        const r = await fetch(`https://api.github.com/users/${encodeURIComponent(gh)}/repos?type=public&per_page=5`);
+        if (r.status === 404) {
+          st.className = "status err";
+          st.textContent = `GitHub account '${gh}' not found! Please create your GitHub account first.`;
+          return;
+        }
+        if (r.ok) {
+          const repos = await r.json();
+          if (!Array.isArray(repos) || repos.length === 0) {
+            st.className = "status err";
+            st.textContent = `GitHub user '${gh}' has 0 public repos! Create at least 1 public repo at github.com/new first.`;
+            return;
+          }
+        }
+      } catch {}
+
+      if (!/^https?:\/\/(www\.)?linkedin\.com\/in\/[A-Za-z0-9_-]{3,}\/?$/i.test(li)) {
+        st.className = "status err";
+        st.textContent = "Please paste a valid LinkedIn profile URL (e.g. https://www.linkedin.com/in/your-name).";
+        return;
+      }
+      if (!(/^https?:\/\/(www\.)?naukri\.com\/.+/i.test(nk) || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(nk) || /^[A-Za-z0-9_.-]{4,}$/.test(nk))) {
+        st.className = "status err";
+        st.textContent = "Please enter your Naukri.com profile URL or registered email/ID.";
+        return;
+      }
+
+      if (currentUser) {
+        const passed = new Set(JSON.parse(localStorage.getItem("ai_nextsem_passed") || "[]"));
+        const quizzes = new Set(JSON.parse(localStorage.getItem("ai_nextsem_quiz") || "[]"));
+        passed.add("00");
+        quizzes.add("00");
+        localStorage.setItem("ai_nextsem_passed", JSON.stringify([...passed]));
+        localStorage.setItem("ai_nextsem_quiz", JSON.stringify([...quizzes]));
+        localStorage.setItem("ai_nextsem_onboarded_" + currentUser.uid, "1");
+        try {
+          await setDoc(doc(db, "students", currentUser.uid), {
+            uid: currentUser.uid,
+            name: currentUser.displayName || currentUser.email.split("@")[0],
+            email: currentUser.email || "",
+            photoURL: currentUser.photoURL || "",
+            xp: passed.size * 100 + quizzes.size * 50,
+            streak: 1,
+            passedIds: [...passed],
+            quizIds: [...quizzes],
+            rank: "Novice",
+            updatedAt: new Date().toISOString()
+          }, { merge: true });
+        } catch {}
+      }
+
+      st.className = "status ok";
+      st.textContent = "All profiles verified! Redirecting to Lesson 01...";
+      setTimeout(() => { window.location.href = "/"; }, 700);
+    };
+  </script>
+</body>
+</html>

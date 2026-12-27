@@ -599,6 +599,7 @@
         }
         inBtn.style.display = "none";
         outBtn.style.display = "inline-flex";
+        let onboarded = localStorage.getItem("ai_nextsem_onboarded_" + user.uid) === "1" || window._passedSet.has("00");
         try {
           const snap = await getDoc(doc(db, "students", user.uid));
           if (snap.exists()) {
@@ -607,9 +608,17 @@
             (d.quizIds || []).forEach((id) => window._quizSet.add(id));
             localStorage.setItem("ai_nextsem_passed", JSON.stringify([...window._passedSet]));
             localStorage.setItem("ai_nextsem_quiz", JSON.stringify([...window._quizSet]));
+            if ((d.passedIds || []).includes("00")) {
+              onboarded = true;
+              localStorage.setItem("ai_nextsem_onboarded_" + user.uid, "1");
+            }
             window._refreshAllUI();
           }
         } catch {}
+        if (!onboarded) {
+          window.location.href = "/onboarding/";
+          return;
+        }
         await window.syncProgressToCloud();
         await window.loadClassProgress();
       } else {
