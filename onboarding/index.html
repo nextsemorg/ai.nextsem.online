@@ -178,9 +178,9 @@
       </div>
       <a class="btn-connect" style="background:#10b981;" href="/resume/" target="_blank" rel="noopener">Open Resume Builder (5 Designs) →</a>
       <div class="guide-box">
-        Create your fresher AI Engineer CV in 2 minutes using our 5 templates (or confirm if your PDF resume is already uploaded on Naukri &amp; LinkedIn).
+        Build or upload your AI Engineer CV in 2 minutes using our 5 templates, <strong>then upload that Resume PDF to your LinkedIn &amp; Naukri.com profiles</strong> before starting Lesson 01!
       </div>
-      <button class="btn-save" onclick="saveStep('cv')">✓ Mark Resume Ready &amp; Save Step</button>
+      <button class="btn-save" onclick="saveStep('cv')">✓ I Uploaded Resume to LinkedIn &amp; Naukri — Save Step</button>
     </div>
 
     <button class="btn" onclick="verifyAndContinue()">Verify All Accounts &amp; Start Lesson 01 →</button>
@@ -281,12 +281,12 @@
         const snap = await getDoc(doc(db, "students", user.uid));
         if (snap.exists()) {
           const d = snap.data();
-          if ((d.passedIds || []).includes("00")) {
+          if (d.onboardingDraft) Object.assign(draft, d.onboardingDraft);
+          if ((d.passedIds || []).includes("00") && draft.cvOk) {
             localStorage.setItem("ai_nextsem_onboarded_" + user.uid, "1");
             window.location.href = "/";
             return;
           }
-          if (d.onboardingDraft) Object.assign(draft, d.onboardingDraft);
         }
       } catch {}
       if (draft.gh) document.getElementById("gh-user").value = draft.gh;

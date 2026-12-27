@@ -990,7 +990,10 @@
         }
         inBtn.style.display = "none";
         outBtn.style.display = "inline-flex";
-        let onboarded = localStorage.getItem("ai_nextsem_onboarded_" + user.uid) === "1" || window._passedSet.has("00");
+        let draftLocal = {};
+        try { draftLocal = JSON.parse(localStorage.getItem("ai_nextsem_onb_draft_" + user.uid) || "{}"); } catch {}
+        let hasResume = !!draftLocal.cvOk;
+        let onboarded = (localStorage.getItem("ai_nextsem_onboarded_" + user.uid) === "1" || window._passedSet.has("00")) && hasResume;
         try {
           const snap = await getDoc(doc(db, "students", user.uid));
           if (snap.exists()) {
@@ -999,9 +1002,15 @@
             (d.quizIds || []).forEach((id) => window._quizSet.add(id));
             localStorage.setItem("ai_nextsem_passed", JSON.stringify([...window._passedSet]));
             localStorage.setItem("ai_nextsem_quiz", JSON.stringify([...window._quizSet]));
-            if ((d.passedIds || []).includes("00")) {
+            if (d.onboardingDraft) {
+              localStorage.setItem("ai_nextsem_onb_draft_" + user.uid, JSON.stringify(d.onboardingDraft));
+              hasResume = !!d.onboardingDraft.cvOk;
+            }
+            if ((d.passedIds || []).includes("00") && hasResume) {
               onboarded = true;
               localStorage.setItem("ai_nextsem_onboarded_" + user.uid, "1");
+            } else {
+              onboarded = false;
             }
             window._refreshAllUI();
           }
