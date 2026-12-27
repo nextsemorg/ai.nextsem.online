@@ -207,7 +207,7 @@
         <input id="add-skills" type="text" placeholder="Add your own skill..." onkeydown="if(event.key==='Enter'){event.preventDefault();addCustomPill('skills');}" />
         <button type="button" class="btn btn-primary" onclick="addCustomPill('skills')">+ Add</button>
       </div>
-      <input id="f-skills" type="text" oninput="syncPillsFromInput('skills'); render()" />
+      <textarea id="f-skills" style="min-height:52px;" oninput="syncPillsFromInput('skills'); render()"></textarea>
 
       <label>Experience / Training (click pills or add your own)</label>
       <div id="pills-exp" class="pill-box"></div>
@@ -231,7 +231,7 @@
         <input id="add-hobbies" type="text" placeholder="Add your own hobby..." onkeydown="if(event.key==='Enter'){event.preventDefault();addCustomPill('hobbies');}" />
         <button type="button" class="btn btn-primary" onclick="addCustomPill('hobbies')">+ Add</button>
       </div>
-      <input id="f-hobbies" type="text" oninput="syncPillsFromInput('hobbies'); render()" />
+      <textarea id="f-hobbies" style="min-height:46px;" oninput="syncPillsFromInput('hobbies'); render()"></textarea>
 
       <label>Languages Known (click pills or add your own)</label>
       <div id="pills-lang" class="pill-box"></div>
@@ -239,7 +239,7 @@
         <input id="add-lang" type="text" placeholder="Add language (e.g. Marathi, Tamil)..." onkeydown="if(event.key==='Enter'){event.preventDefault();addCustomPill('lang');}" />
         <button type="button" class="btn btn-primary" onclick="addCustomPill('lang')">+ Add</button>
       </div>
-      <input id="f-lang" type="text" oninput="syncPillsFromInput('lang'); render()" />
+      <textarea id="f-lang" style="min-height:42px;" oninput="syncPillsFromInput('lang'); render()"></textarea>
 
       <label>Projects (click pills or add your own: Title | Description | Link)</label>
       <div id="pills-projects" class="pill-box"></div>
