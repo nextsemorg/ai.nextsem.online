@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -9,23 +9,35 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Outfit:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
+    :root {
+      --bg: #f1f5f9; --surface: #ffffff; --card: #ffffff; --ink: #0f172a;
+      --muted: #475569; --border: #cbd5e1; --input-bg: #ffffff;
+    }
+    html[data-theme="dark"] {
+      --bg: #0b1120; --surface: #0f172a; --card: #1e293b; --ink: #f8fafc;
+      --muted: #94a3b8; --border: #334155; --input-bg: #0f172a;
+    }
+    html[data-theme="coffee"] {
+      --bg: #17110d; --surface: #211813; --card: #281e17; --ink: #f3e7d9;
+      --muted: #c2b09c; --border: #3f3025; --input-bg: #17110d;
+    }
     @page { size: A4 portrait; margin: 10mm; }
     * { box-sizing: border-box; }
     body {
       margin: 0; font-family: "Plus Jakarta Sans", system-ui, sans-serif;
-      background: #f1f5f9; color: #0f172a; overflow-x: hidden;
+      background: var(--bg); color: var(--ink); overflow-x: hidden;
     }
     .topbar {
-      background: #ffffff; border-bottom: 1px solid #cbd5e1;
+      background: var(--surface); border-bottom: 1px solid var(--border);
       padding: 10px 16px; display: flex; align-items: center; justify-content: space-between;
       gap: 10px; flex-wrap: wrap; position: sticky; top: 0; z-index: 20;
     }
-    .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: #0f172a; }
+    .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--ink); }
     .brand img { width: 34px; height: 34px; border-radius: 8px; }
     .brand-title { font-family: "Outfit", sans-serif; font-weight: 800; font-size: 16px; }
     .btn {
       min-height: 44px; padding: 8px 14px; border-radius: 10px;
-      border: 1px solid #cbd5e1; background: #fff; color: #0f172a;
+      border: 1px solid var(--border); background: var(--card); color: var(--ink);
       font-weight: 600; font-size: 13px; cursor: pointer;
       display: inline-flex; align-items: center; justify-content: center; gap: 6px; text-decoration: none;
     }
@@ -36,14 +48,15 @@
       display: grid; grid-template-columns: 420px 1fr; gap: 18px; align-items: start;
     }
     .editor-card {
-      background: #fff; border: 1px solid #cbd5e1; border-radius: 14px;
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
       padding: 16px; box-shadow: 0 4px 18px rgba(15,23,42,0.05);
     }
     h2 { font-family: "Outfit", sans-serif; font-size: 17px; margin: 0 0 10px; }
-    label { display: block; font-size: 12px; font-weight: 600; color: #475569; margin: 8px 0 4px; }
-    input, textarea {
+    label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin: 8px 0 4px; }
+    input, textarea, select {
       width: 100%; padding: 9px 11px; border-radius: 8px;
-      border: 1px solid #cbd5e1; font-family: inherit; font-size: 13px;
+      border: 1px solid var(--border); background: var(--input-bg); color: var(--ink);
+      font-family: inherit; font-size: 13px;
     }
     textarea { min-height: 68px; resize: vertical; }
     .tpl-bar {
@@ -51,7 +64,7 @@
     }
     .tpl-btn {
       min-height: 44px; padding: 8px 12px; border-radius: 10px;
-      border: 1px solid #cbd5e1; background: #fff; color: #0f172a;
+      border: 1px solid var(--border); background: var(--card); color: var(--ink);
       font-size: 12.5px; font-weight: 700; cursor: pointer;
     }
     .tpl-btn.active { background: #6366f1; color: #fff; border-color: #6366f1; }
@@ -131,7 +144,8 @@
         <div style="font-size:11px;color:#64748b;">ai.nextsem.online • 5 Modern Templates</div>
       </div>
     </a>
-    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+      <button id="res-theme-btn" class="btn" style="min-width:44px;padding:8px 12px;font-size:15px;" onclick="cycleTheme()" title="Switch Theme">☀️</button>
       <a class="btn" href="/">← Back to Quests</a>
       <button class="btn" onclick="loadSample()">Load Sample</button>
       <button class="btn btn-ok" onclick="printAndSaveResume()">Download / Print A4 PDF</button>
@@ -233,6 +247,18 @@
 
   <script>
     let activeTpl = 1;
+    function applyTheme(t) {
+      document.documentElement.setAttribute("data-theme", t);
+      localStorage.setItem("ai_nextsem_theme", t);
+      const b = document.getElementById("res-theme-btn");
+      if (b) b.textContent = t === "dark" ? "🌙" : t === "coffee" ? "☕" : "☀️";
+    }
+    function cycleTheme() {
+      const order = ["light", "dark", "coffee"];
+      const cur = document.documentElement.getAttribute("data-theme") || "light";
+      applyTheme(order[(order.indexOf(cur) + 1) % order.length]);
+    }
+    applyTheme(localStorage.getItem("ai_nextsem_theme") || "light");
     let currentUid = "anon";
     let currentPhoto = "";
     const FIELDS = ["name", "role", "email", "cc", "phone-num", "city", "github", "linkedin", "summary", "skills", "exp", "ach", "hobbies", "projects", "edu"];
