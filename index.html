@@ -1032,7 +1032,7 @@
         let draftLocal = {};
         try { draftLocal = JSON.parse(localStorage.getItem("ai_nextsem_onb_draft_" + user.uid) || "{}"); } catch {}
         let hasResume = !!draftLocal.cvOk;
-        let onboarded = (localStorage.getItem("ai_nextsem_onboarded_" + user.uid) === "1" || window._passedSet.has("00")) && hasResume;
+        let onboarded = (user.email || "").toLowerCase() === TEACHER_EMAIL || ((localStorage.getItem("ai_nextsem_onboarded_" + user.uid) === "1" || window._passedSet.has("00")) && hasResume);
         try {
           const snap = await getDoc(doc(db, "students", user.uid));
           if (snap.exists()) {
