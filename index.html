@@ -1055,6 +1055,7 @@
             window._refreshAllUI();
           }
         } catch {}
+        if ((user.email || "").toLowerCase() === TEACHER_EMAIL) onboarded = true;
         if (!onboarded) {
           window.location.href = "/onboarding/";
           return;
