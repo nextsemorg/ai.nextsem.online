@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>5-Min Video Breakdown &amp; Implementation Guide • ai.nextsem.online</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Outfit:wght@700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0f172a; --panel: #161f33; --card: #1e293b; --border: #334155;
+      --text: #f1f5f9; --muted: #94a3b8; --accent: #7c3aed;
+      --accent-soft: rgba(124, 58, 237, 0.2); --accent-text: #c4b5fd;
+      --ok: #10b981; --ok-soft: rgba(16, 185, 129, 0.14);
+    }
+    html[data-theme="light"] {
+      --bg: #f8fafc; --panel: #ffffff; --card: #ffffff; --border: #cbd5e1;
+      --text: #0f172a; --muted: #475569; --accent: #6d28d9;
+      --accent-soft: rgba(109, 40, 217, 0.12); --accent-text: #5b21b6;
+    }
+    html[data-theme="coffee"] {
+      --bg: #17110d; --panel: #211813; --card: #281e17; --border: #443429;
+      --text: #f3e7d9; --muted: #c2b09c; --accent: #b45309;
+      --accent-soft: rgba(180, 83, 9, 0.22); --accent-text: #fcd34d;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+      background: var(--bg); color: var(--text); line-height: 1.6; overflow-x: hidden;
+    }
+    header {
+      background: var(--panel); border-bottom: 1px solid var(--border);
+      padding: 10px 16px; display: flex; align-items: center;
+      justify-content: space-between; gap: 10px; flex-wrap: wrap;
+      position: sticky; top: 0; z-index: 20;
+    }
+    .btn {
+      min-height: 44px; padding: 8px 14px; border-radius: 10px;
+      border: 1px solid var(--border); background: var(--card); color: var(--text);
+      font-weight: 600; font-size: 13px; cursor: pointer; text-decoration: none;
+      display: inline-flex; align-items: center; gap: 6px;
+    }
+    .btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .wrap { max-width: 1080px; margin: 0 auto; padding: 18px 16px 36px; }
+    h1 { font-family: "Outfit", sans-serif; font-size: 26px; font-weight: 900; margin: 6px 0 8px; }
+    h2 { font-family: "Outfit", sans-serif; font-size: 19px; font-weight: 800; margin: 22px 0 10px; }
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 14px; padding: 16px 18px; margin-bottom: 14px;
+    }
+    .time-pill {
+      display: inline-block; font-family: "JetBrains Mono", monospace;
+      font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 999px;
+      background: var(--accent-soft); color: var(--accent-text); text-decoration: none;
+    }
+    .block-head {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 8px; flex-wrap: wrap; margin-bottom: 8px;
+    }
+    .block-title { font-family: "Outfit", sans-serif; font-size: 17px; font-weight: 800; margin: 0; }
+    ul, ol { margin: 6px 0 0 18px; padding: 0; }
+    li { margin-bottom: 5px; font-size: 14px; }
+    .impl-card { border-left: 4px solid var(--ok); background: var(--ok-soft); }
+    footer {
+      border-top: 1px solid var(--border); padding: 20px 16px;
+      text-align: center; font-size: 13px; color: var(--muted);
+    }
+    footer a { color: var(--accent-text); margin: 0 10px; text-decoration: none; }
+    @media (max-width: 640px) { h1 { font-size: 21px; } }
+  </style>
+</head>
+<body>
+  <header>
+    <a class="btn" href="/">← Back to Interactive Lessons</a>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <button class="btn" onclick="setTheme('light')">Light</button>
+      <button class="btn" onclick="setTheme('dark')">Dark</button>
+      <button class="btn" onclick="setTheme('coffee')">Coffee</button>
+      <a class="btn btn-primary" href="https://www.youtube.com/watch?v=qi95XCEGgrA" target="_blank" rel="noopener">▶ Full Video</a>
+    </div>
+  </header>
+
+  <div class="wrap">
+    <h1>5-Minute Video Breakdown &amp; Implementation Guide</h1>
+    <p style="color:var(--muted);margin-top:0;">
+      <strong>AI Engineer Roadmap 2027: Stop Learning ML First (6-Month Plan)</strong> — har 5 minute mein kya bola gaya aur har instruction ko practically kaise implement karein.
+    </p>
+
+    <h2>Part 1: Har 5 Minute Ka Breakdown (00:00 → 31:36)</h2>
+
+    <div class="card">
+      <div class="block-head">
+        <h3 class="block-title">1. Why 90% Roadmaps Fail &amp; Two Career Tracks</h3>
+        <a class="time-pill" href="https://www.youtube.com/watch?v=qi95XCEGgrA&t=0s" target="_blank" rel="noopener">▶ 00:00 – 05:00</a>
+      </div>
+      <ul>
+        <li><strong>Purana 2021 ML Roadmap Galat Hai:</strong> Linear algebra, calculus, TensorFlow, aur Titanic dataset se 3 mahine mein burnout hota hai — aur generic "Chat with PDF" wrappers job nahi dilate.</li>
+        <li><strong>Track 1 (ML Researcher):</strong> Ferrari ka engine banana (OpenAI, Anthropic, Google, xAI — sirf 10–15 companies, Masters/PhD, PyTorch, CUDA, heavy math).</li>
+        <li><strong>Track 2 (AI Engineer):</strong> Engine lekar real car/product banana — 2027 mein <strong>10x zyada job openings</strong>.</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <div class="block-head">
+        <h3 class="block-title">2. India Salary Reality + Layer 1 (Production Python) &amp; What to Skip</h3>
+        <a class="time-pill" href="https://www.youtube.com/watch?v=qi95XCEGgrA&t=300s" target="_blank" rel="noopener">▶ 05:00 – 10:00</a>
+      </div>
+      <ul>
+        <li><strong>Salary Benchmarks:</strong> 6–12 LPA (freshers) → 20 LPA (funded startups) → 30–50 LPA (top startups).</li>
+        <li><strong>Layer 1 Seekhein:</strong> <code>uv</code> virtualenvs, <code>async</code> (150+ parallel LLM API calls), Type Hints + <strong>Pydantic</strong> JSON, <strong>FastAPI</strong>, SQL + <strong>PostgreSQL (pgvector)</strong>, <strong>Git</strong>, <strong>Linux</strong>, aur <strong>Docker</strong>.</li>
+        <li><strong>SKIP Karein:</strong> TensorFlow, eigenvalues/eigenvectors, deep calculus, aur 600–1000 LeetCode grinds.</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <div class="block-head">
+        <h3 class="block-title">3. Swiggy Refund Problem + Layer 2 (LLM Internals &amp; Hybrid RAG)</h3>
+        <a class="time-pill" href="https://www.youtube.com/watch?v=qi95XCEGgrA&t=600s" target="_blank" rel="noopener">▶ 10:00 – 15:00</a>
+      </div>
+      <ul>
+        <li><strong>Naive RAG Kyun Fail Hota Hai:</strong> Swiggy/Razorpay ke 40,000 policy docs mein vector search exact Order IDs aur numbers par galti karta hai.</li>
+        <li><strong>LLM Internals:</strong> Tokenization, Attention/Transformer intuition, Context Window, Temperature, aur Token Economics.</li>
+        <li><strong>Context Engineering &amp; Caching:</strong> Prompt Caching se repeated queries par token cost bachayein.</li>
+        <li><strong>Production RAG:</strong> Semantic chunking + <strong>Hybrid Search (Vector + BM25)</strong>.</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <div class="block-head">
+        <h3 class="block-title">4. Re-ranking, Citations, Ollama + Layer 3 (Agents Intro)</h3>
+        <a class="time-pill" href="https://www.youtube.com/watch?v=qi95XCEGgrA&t=900s" target="_blank" rel="noopener">▶ 15:00 – 20:00</a>
+      </div>
+      <ul>
+        <li><strong>Trust &amp; Accuracy:</strong> Top-20 results par <strong>Cross-Encoder Re-ranking</strong>, exact <strong>Citations (doc + line #)</strong>, aur strict <em>"I don't know"</em> fallback.</li>
+        <li><strong>Smart Model Routing:</strong> Har chhote kaam ke liye mehnge Frontier models mat use karein — Decisions API ya local <strong>Ollama</strong> open-weight models chalayein.</li>
+        <li><strong>Chatbot vs AI Agent:</strong> Agent sirf jawab nahi deta, tools chalata hai. Step 1: Pure Python mein ek <code>while True</code> tool-calling loop khud banayein.</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <div class="block-head">
+        <h3 class="block-title">5. LangGraph, Human-in-the-Loop, MCP + Layer 4 Intro</h3>
+        <a class="time-pill" href="https://www.youtube.com/watch?v=qi95XCEGgrA&t=1200s" target="_blank" rel="noopener">▶ 20:00 – 25:00</a>
+      </div>
+      <ul>
+        <li><strong>Orchestration &amp; Safety:</strong> <strong>LangGraph / PydanticAI</strong> mein retries, max-step limits, aur bade amount (₹5 lakh refund) par <strong>Human-in-the-Loop</strong> approval lagayein.</li>
+        <li><strong>MCP (Model Context Protocol):</strong> AI duniya ka <em>"USB-C port"</em> — apna MCP server banayein taaki koi bhi agent aapke tools use kar sake.</li>
+        <li><strong>95% Interview Filter:</strong> Model/prompt badalne par "mujhe theek laga" (<em>vibe checking</em>) mat bolein — automated Evals chahiye.</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <div class="block-head">
+        <h3 class="block-title">6. Automated Evals, Guardrails, Resume Audit &amp; 6-Month Plan</h3>
+        <a class="time-pill" href="https://www.youtube.com/watch?v=qi95XCEGgrA&t=1500s" target="_blank" rel="noopener">▶ 25:00 – 31:36</a>
+      </div>
+      <ul>
+        <li><strong>Layer 4:</strong> 50–60 tricky questions par automated Evals (<strong>DeepEval / Ragas</strong>), <strong>LangSmith</strong> cost/latency tracking, PII Guardrails (Aadhaar/SSN block), API failover, aur LoRA basics (90% cases mein RAG jeetta hai).</li>
+        <li><strong>Resume Audit:</strong> Delete generic "Chat with PDF" / UI clones / poem apps. Build <strong>Project 1 (Hybrid RAG + Eval Scoreboard)</strong>, <strong>Project 2 (Custom MCP Server)</strong>, aur <strong>Project 3 (Deployed Capstone, no login gate)</strong>.</li>
+        <li><strong>6-Month Plan:</strong> Roz 2–3 focused hours dein (M1 Python, M2 RAG, M3–4 Agents/MCP, M5 Evals, M6 Deploy + LinkedIn/X demos + Apply).</li>
+      </ul>
+    </div>
+
+    <h2>Part 2: Video Ke Instructions Ko Kaise Implement Karein (Action Guide)</h2>
+
+    <div class="card impl-card">
+      <ol>
+        <li><strong>Week 1–2 (Zero Se Python):</strong> Agar programming bilkul nahi aati, to isi site par <a href="/">Lessons 01–06</a> complete karein (Variables, Math, Strings, If/Else, Loops, Dictionaries &amp; Functions).</li>
+        <li><strong>Month 1 (Production Python + Backend):</strong> <a href="/">Lessons 07–08</a> karein — PC par <code>uv</code> install karein, ek chhota <code>FastAPI</code> app banayein, <code>Pydantic</code> model lagayein, aur <code>Docker</code> container mein run karein.</li>
+        <li><strong>Month 2 (Project 1 — Hybrid RAG + Eval Scoreboard):</strong> <a href="/">Lessons 09–10</a> aur <code>NextSemVideotoPdf/projects/project1-hybrid-rag</code> follow karein — BM25 + Cosine + Line Citations + Query Cache + GitHub README par Eval Scoreboard lagayein.</li>
+        <li><strong>Months 3–4 (Project 2 — Agent + MCP Server):</strong> <a href="/">Lessons 11–12</a> follow karein — pehle pure Python <code>while True</code> loop likhein, phir <code>LangGraph</code> + <code>Human-in-the-Loop</code> + apna <code>MCP Server</code> banayein.</li>
+        <li><strong>Month 5 (Evals &amp; Guardrails):</strong> <a href="/">Lesson 13</a> follow karein — 50 tricky test questions ki CSV/JSON banayein, PII regex guardrail aur fallback API lagayein.</li>
+        <li><strong>Month 6 (Project 3 Capstone &amp; Hiring):</strong> <a href="/">Lesson 14</a> follow karein — ek real messy workflow (e.g. Automated Resume Screener) <code>FastAPI + Docker</code> par bina Google login wall ke live deploy karein, LinkedIn/X par 60s demo daalein, aur apply karein!</li>
+      </ol>
+    </div>
+  </div>
+
+  <footer>
+    <span><strong>ai.nextsem.online</strong> • 5-Min Video Breakdown &amp; Implementation Guide</span>
+    <div style="margin-top:8px;">
+      <a href="/">Lessons</a>
+      <a href="/about/">About</a>
+      <a href="/contact/">Contact</a>
+      <a href="/privacy/">Privacy</a>
+      <a href="/terms/">Terms</a>
+    </div>
+  </footer>
+
+  <script>
+    function setTheme(theme) {
+      document.documentElement.setAttribute("data-theme", theme);
+      localStorage.setItem("ai_nextsem_theme", theme);
+    }
+    const saved = localStorage.getItem("ai_nextsem_theme");
+    if (saved) setTheme(saved);
+  </script>
+</body>
+</html>
