@@ -3,8 +3,28 @@ window.AI_CHAPTERS = [
     id: "ch1",
     tab: "Ch 1: Zero Python",
     title: "01 • ZERO-TO-PYTHON BASICS",
-    subtitle: "Start from zero coding knowledge — 8 easy building blocks",
+    subtitle: "Day 1 Career Setup + 8 easy Python building blocks",
     lessons: [
+      {
+        id: "00",
+        phase: "Chapter 1 • Day 1 Orientation (28 Dec 2026)",
+        title: "00. AI Engineer Future in India & Job-Seeker Setup",
+        video: "https://ai.nextsem.online",
+        explain: "Before writing code, set up your Job-Seeker Identity on Day 1! In India (2027-2029), AI Engineers earn 6-12 LPA (freshers) up to 20-50 LPA (top startups). Every student must create: (1) Clean Professional Gmail, (2) GitHub Account + First Public Repo, (3) LinkedIn Profile, and (4) Naukri.com ID. Enter your GitHub username below to start your journey!",
+        inputLabel: "Your GitHub Username (e.g. manoj-bca):",
+        defaultInput: "nextsem-student",
+        starterCode: 'profile = {\n    "github": "https://github.com/{INPUT}",\n    "linkedin": "Ready",\n    "naukri": "100% Complete",\n    "goal": "AI Engineer (India)"\n}\nprint("Day 1 Career Setup Ready for:", profile["github"])',
+        runTest(inp, code) {
+          const user = (inp || "").trim();
+          const ok = user.length >= 2 && code.includes("github") && code.includes("linkedin") && code.includes("naukri");
+          return {
+            ok,
+            output: ok ? `Day 1 Career Setup Ready!\nGitHub: https://github.com/${user}\nLinkedIn: Active | Naukri.com: 100% Complete` : "Enter a valid GitHub username and keep github, linkedin, naukri in code.",
+            msg: ok ? `Welcome ${user}! Your Day 1 Career Profile is locked in (+100 XP).` : "Check your GitHub username."
+          };
+        },
+        quiz: { q: "Which 3 platforms must every AI Engineer job seeker in India set up from Day 1?", opts: ["GitHub (Public Repos) + LinkedIn + Naukri.com", "Only Instagram", "Only WhatsApp"], ans: 0 }
+      },
       {
         id: "01",
         phase: "Chapter 1 • Day 1 (Variables & Print)",

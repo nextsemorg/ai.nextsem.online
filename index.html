@@ -436,7 +436,7 @@
               <button id="logout-btn" class="btn" style="display:none;" onclick="signOutGoogle()">Sign Out</button>
             </div>
           </div>
-          <p style="margin:8px 0 4px;font-size:13.5px;"><strong>Total XP:</strong> <span id="prof-xp">0</span> | <strong>Completed:</strong> <span id="prof-done">0/24</span></p>
+          <p style="margin:8px 0 4px;font-size:13.5px;"><strong>Total XP:</strong> <span id="prof-xp">0</span> | <strong>Completed:</strong> <span id="prof-done">0/25</span></p>
           <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
             <button class="btn" onclick="setTheme('light')">Light</button>
             <button class="btn" onclick="setTheme('dark')">Dark</button>
@@ -551,7 +551,7 @@
         board.innerHTML = "";
         rows.forEach((r, idx) => {
           const doneCount = (r.passedIds || []).length;
-          const pct = Math.round((doneCount / 24) * 100);
+          const pct = Math.round((doneCount / ALL_LESSONS.length) * 100);
           const div = document.createElement("div");
           div.className = "class-row";
           const avatar = r.photoURL
@@ -560,7 +560,7 @@
           div.innerHTML = `${avatar}
             <div class="class-meta">
               <div class="class-name">#${idx + 1} ${r.name || "Student"} (${r.email || ""})</div>
-              <div class="class-sub">XP: ${r.xp || 0} • ${doneCount}/24 Quests (${pct}%) • ${r.rank || "Novice"}</div>
+              <div class="class-sub">XP: ${r.xp || 0} • ${doneCount}/${ALL_LESSONS.length} Quests (${pct}%) • ${r.rank || "Novice"}</div>
               <div class="class-bar"><div class="class-bar-fill" style="width:${pct}%"></div></div>
             </div>`;
           board.appendChild(div);
@@ -709,6 +709,83 @@
         road.appendChild(row);
       });
       updateHud();
+    }
+
+    function getLessonVisualAndBrief(l) {
+      const id = l.id;
+      const ch = CHAPTERS[chapIdx].id;
+      let svg = "";
+      let brief = "";
+      if (ch === "ch1") {
+        svg = `<svg width="360" height="105" viewBox="0 0 360 105">
+          <rect x="12" y="18" width="110" height="68" rx="8" fill="#1e293b" stroke="#38bdf8" stroke-width="2.5"/>
+          <text x="67" y="40" fill="#93c5fd" font-size="11" font-family="monospace" text-anchor="middle">BOX (Variable)</text>
+          <rect x="26" y="48" width="82" height="26" rx="4" fill="#04aa6d"/>
+          <text x="67" y="65" fill="#fff" font-size="12" font-weight="bold" font-family="monospace" text-anchor="middle">"${l.defaultInput.trim().slice(0,10)}"</text>
+          <path d="M132 52 L175 52" stroke="#fde047" stroke-width="3" marker-end="url(#arr)"/>
+          <rect x="185" y="18" width="160" height="68" rx="8" fill="#111827" stroke="#fde047" stroke-width="2.5"/>
+          <text x="265" y="44" fill="#fde047" font-size="11" font-family="monospace" text-anchor="middle">Python Logic</text>
+          <text x="265" y="66" fill="#e2e8f0" font-size="11" font-family="monospace" text-anchor="middle">Clean Output!</text>
+          <defs><marker id="arr" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#fde047"/></marker></defs>
+        </svg>`;
+        brief = `<strong>Quick Knowledge:</strong> Python is one of the easiest programming languages in the world — it reads almost like plain English. In <strong>${l.title}</strong>, you practice storing and processing real data step by step.`;
+      } else if (ch === "ch2") {
+        svg = `<svg width="360" height="105" viewBox="0 0 360 105">
+          <rect x="10" y="24" width="90" height="56" rx="8" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
+          <text x="55" y="56" fill="#fff" font-size="12" font-family="monospace" text-anchor="middle">App / User</text>
+          <path d="M105 44 L145 44" stroke="#34d399" stroke-width="2.5"/>
+          <rect x="150" y="20" width="92" height="64" rx="8" fill="#04aa6d" stroke="#fff" stroke-width="2"/>
+          <text x="196" y="48" fill="#fff" font-size="11" font-weight="bold" font-family="monospace" text-anchor="middle">FastAPI</text>
+          <text x="196" y="66" fill="#dcfce7" font-size="10" font-family="monospace" text-anchor="middle">JSON { }</text>
+          <path d="M246 44 L276 44" stroke="#fde047" stroke-width="2.5"/>
+          <rect x="280" y="24" width="70" height="56" rx="8" fill="#7c3aed" stroke="#e9d5ff" stroke-width="2"/>
+          <text x="315" y="56" fill="#fff" font-size="12" font-weight="bold" font-family="monospace" text-anchor="middle">AI API</text>
+        </svg>`;
+        brief = `<strong>Quick Knowledge:</strong> Websites and AI models communicate using <strong>JSON</strong> and <strong>APIs</strong>. Your Python backend (FastAPI) receives a question and returns the AI's reply.`;
+      } else if (ch === "ch3") {
+        svg = `<svg width="360" height="105" viewBox="0 0 360 105">
+          <rect x="10" y="22" width="96" height="60" rx="8" fill="#1e293b" stroke="#fbbf24" stroke-width="2"/>
+          <text x="58" y="48" fill="#fde047" font-size="11" font-family="monospace" text-anchor="middle">Your Notes</text>
+          <text x="58" y="66" fill="#cbd5e1" font-size="10" font-family="monospace" text-anchor="middle">PDF / Rules</text>
+          <path d="M110 52 L144 52" stroke="#34d399" stroke-width="2.5"/>
+          <rect x="148" y="22" width="94" height="60" rx="8" fill="#04aa6d" stroke="#fff" stroke-width="2"/>
+          <text x="195" y="48" fill="#fff" font-size="11" font-weight="bold" font-family="monospace" text-anchor="middle">Find Line</text>
+          <text x="195" y="66" fill="#dcfce7" font-size="10" font-family="monospace" text-anchor="middle">No Guessing</text>
+          <path d="M246 52 L276 52" stroke="#38bdf8" stroke-width="2.5"/>
+          <rect x="280" y="22" width="70" height="60" rx="8" fill="#2563eb" stroke="#bfdbfe" stroke-width="2"/>
+          <text x="315" y="56" fill="#fff" font-size="11" font-weight="bold" font-family="monospace" text-anchor="middle">True Ans</text>
+        </svg>`;
+        brief = `<strong>Quick Knowledge:</strong> Standard AI can sometimes guess wrong (hallucinate). <strong>RAG</strong> searches your own notes first and uses those exact facts so the AI gives accurate answers.`;
+      } else if (ch === "ch4") {
+        svg = `<svg width="360" height="105" viewBox="0 0 360 105">
+          <rect x="14" y="20" width="96" height="64" rx="8" fill="#7c3aed" stroke="#e9d5ff" stroke-width="2"/>
+          <text x="62" y="48" fill="#fff" font-size="12" font-weight="bold" font-family="monospace" text-anchor="middle">AI Agent</text>
+          <text x="62" y="66" fill="#ddd6fe" font-size="10" font-family="monospace" text-anchor="middle">Think &amp; Act</text>
+          <path d="M114 52 L152 52" stroke="#fde047" stroke-width="2.5"/>
+          <rect x="156" y="16" width="92" height="32" rx="6" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
+          <text x="202" y="36" fill="#93c5fd" font-size="10" font-family="monospace" text-anchor="middle">Email / DB Tool</text>
+          <rect x="156" y="56" width="92" height="32" rx="6" fill="#1e293b" stroke="#f87171" stroke-width="2"/>
+          <text x="202" y="76" fill="#fca5a5" font-size="10" font-family="monospace" text-anchor="middle">Human Check</text>
+          <rect x="264" y="28" width="84" height="48" rx="8" fill="#04aa6d" stroke="#fff" stroke-width="2"/>
+          <text x="306" y="56" fill="#fff" font-size="11" font-weight="bold" font-family="monospace" text-anchor="middle">Safe Done</text>
+        </svg>`;
+        brief = `<strong>Quick Knowledge:</strong> An AI Agent doesn't just chat — it uses tools to complete tasks and pauses for human approval before risky actions.`;
+      } else {
+        svg = `<svg width="360" height="105" viewBox="0 0 360 105">
+          <rect x="14" y="22" width="96" height="60" rx="8" fill="#1e293b" stroke="#f87171" stroke-width="2"/>
+          <text x="62" y="48" fill="#fca5a5" font-size="11" font-family="monospace" text-anchor="middle">Guardrail</text>
+          <text x="62" y="66" fill="#fff" font-size="10" font-family="monospace" text-anchor="middle">Block PII</text>
+          <path d="M114 52 L144 52" stroke="#34d399" stroke-width="2.5"/>
+          <rect x="148" y="22" width="96" height="60" rx="8" fill="#04aa6d" stroke="#fff" stroke-width="2"/>
+          <text x="196" y="48" fill="#fff" font-size="11" font-weight="bold" font-family="monospace" text-anchor="middle">Auto Evals</text>
+          <text x="196" y="66" fill="#dcfce7" font-size="10" font-family="monospace" text-anchor="middle">95%+ Score</text>
+          <path d="M248 52 L276 52" stroke="#fde047" stroke-width="2.5"/>
+          <rect x="280" y="22" width="70" height="60" rx="8" fill="#b45309" stroke="#fde68a" stroke-width="2"/>
+          <text x="315" y="56" fill="#fff" font-size="11" font-weight="bold" font-family="monospace" text-anchor="middle">LIVE!</text>
+        </svg>`;
+        brief = `<strong>Quick Knowledge:</strong> Production AI is reliable and job-ready only when protected by <strong>Automated Evals (Tests)</strong> and <strong>Privacy Guardrails</strong>.`;
+      }
+      return { svg, brief };
     }
 
     function getLessonVisualAndBrief(l) {
