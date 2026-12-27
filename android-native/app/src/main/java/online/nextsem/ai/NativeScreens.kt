@@ -59,7 +59,7 @@ fun LandingHeroScreen(
         ) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 Image(
-                    painter = painterResource(id = R.mipmap.ic_launcher),
+                    painter = painterResource(id = R.drawable.app_logo),
                     contentDescription = "AI by NS",
                     modifier = Modifier.size(40.dp).clip(RoundedCornerShape(10.dp))
                 )
@@ -585,7 +585,7 @@ fun DashboardTab(
             Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     AsyncImage(
-                        model = photoUrl.ifEmpty { R.mipmap.ic_launcher },
+                        model = photoUrl.ifEmpty { R.drawable.app_logo },
                         contentDescription = "Profile",
                         contentScale = ContentScale.Crop,
                         modifier = Modifier.size(54.dp).clip(CircleShape)

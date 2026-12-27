@@ -39,7 +39,14 @@ import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import java.net.HttpURLConnection
 import java.net.URL
-import java.time.Instant
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
+import java.util.TimeZone
+
+private fun nowIsoUtc(): String = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss'Z'", Locale.US).apply {
+    timeZone = TimeZone.getTimeZone("UTC")
+}.format(Date())
 
 class MainActivity : ComponentActivity() {
     private val auth by lazy { FirebaseAuth.getInstance() }
@@ -161,7 +168,7 @@ class MainActivity : ComponentActivity() {
                             "quizIds" to qSet.toList(),
                             "rank" to rank,
                             "onboardingDraft" to draftMap,
-                            "updatedAt" to Instant.now().toString()
+                            "updatedAt" to nowIsoUtc()
                         )
                         val learnerData = mapOf(
                             "uid" to user.uid,
@@ -172,7 +179,7 @@ class MainActivity : ComponentActivity() {
                             "doneCount" to pSet.size,
                             "rank" to rank,
                             "day1Ready" to pSet.contains("00"),
-                            "updatedAt" to Instant.now().toString()
+                            "updatedAt" to nowIsoUtc()
                         )
                         try {
                             db.collection("students").document(user.uid).set(studentData, SetOptions.merge()).await()
@@ -297,7 +304,7 @@ class MainActivity : ComponentActivity() {
                                 TopAppBar(
                                     title = {
                                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                            Image(painterResource(R.mipmap.ic_launcher), "Logo", Modifier.size(32.dp).clip(RoundedCornerShape(8.dp)))
+                                            Image(painterResource(R.drawable.app_logo), "Logo", Modifier.size(32.dp).clip(RoundedCornerShape(8.dp)))
                                             Text("Become AI Engineer", fontWeight = FontWeight.ExtraBold, fontSize = 16.sp)
                                         }
                                     },

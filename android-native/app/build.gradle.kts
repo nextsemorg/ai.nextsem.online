@@ -13,8 +13,8 @@ android {
         applicationId = "online.nextsem.ai"
         minSdk = 24
         targetSdk = 36
-        versionCode = 7
-        versionName = "2.0.1"
+        versionCode = 8
+        versionName = "2.0.2"
     }
 
     signingConfigs {
