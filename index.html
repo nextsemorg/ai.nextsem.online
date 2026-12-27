@@ -3,39 +3,45 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#04aa6d" />
+  <meta name="theme-color" content="#6366f1" />
   <title>Become AI Engineer • learn with NextSem</title>
   <link rel="manifest" href="/manifest.json" />
   <link rel="icon" href="/icon-512.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Outfit:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --outer-bg: #e8f3ff;
-      --app-bg: #ffffff;
+      --outer-bg: #f1f5f9;
+      --app-bg: #f8fafc;
       --surface: #ffffff;
       --card: #ffffff;
-      --ink: #1e1e1e;
-      --muted: #5c6672;
-      --border: #1e1e1e;
-      --accent: #04aa6d;
-      --accent-ink: #ffffff;
-      --code-bg: #1e1e1e;
-      --code-text: #e5e5e5;
-      --ok-soft: #dcfce7;
-      --ok-ink: #15803d;
-      --shadow: 3px 3px 0 #1e1e1e;
+      --ink: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --accent: #6366f1;
+      --accent-hover: #4f46e5;
+      --accent-soft: rgba(99, 102, 241, 0.1);
+      --ok: #10b981;
+      --ok-soft: rgba(16, 185, 129, 0.12);
+      --ok-ink: #047857;
+      --code-bg: #0f172a;
+      --code-text: #e2e8f0;
+      --shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.06);
     }
     html[data-theme="dark"] {
-      --outer-bg: #0b1120;
-      --app-bg: #111827;
-      --surface: #182235;
+      --outer-bg: #020617;
+      --app-bg: #0b1120;
+      --surface: #0f172a;
       --card: #1e293b;
-      --ink: #f1f5f9;
+      --ink: #f8fafc;
       --muted: #94a3b8;
-      --border: #475569;
-      --shadow: 3px 3px 0 #020617;
+      --border: #334155;
+      --accent: #818cf8;
+      --accent-hover: #6366f1;
+      --accent-soft: rgba(129, 140, 248, 0.15);
+      --ok-ink: #34d399;
+      --shadow: 0 4px 24px -2px rgba(0, 0, 0, 0.35);
     }
     html[data-theme="coffee"] {
       --outer-bg: #120c09;
@@ -44,9 +50,12 @@
       --card: #281e17;
       --ink: #f3e7d9;
       --muted: #c2b09c;
-      --border: #5c4636;
+      --border: #3f3025;
       --accent: #d97706;
-      --shadow: 3px 3px 0 #090503;
+      --accent-hover: #b45309;
+      --accent-soft: rgba(217, 119, 6, 0.18);
+      --ok-ink: #34d399;
+      --shadow: 0 4px 24px -2px rgba(0, 0, 0, 0.45);
     }
     * { box-sizing: border-box; }
     body {
@@ -59,269 +68,239 @@
       justify-content: center;
       overflow-x: hidden;
     }
-    /* Unified App Frame: identical look & behavior on Desktop, Mobile, PWA & APK */
     .app-frame {
       width: 100%;
-      max-width: 560px;
+      max-width: 620px;
       min-height: 100vh;
       background: var(--app-bg);
-      border-left: 2px solid var(--border);
-      border-right: 2px solid var(--border);
+      border-left: 1px solid var(--border);
+      border-right: 1px solid var(--border);
       display: flex;
       flex-direction: column;
       position: relative;
     }
-    @media (max-width: 580px) {
+    @media (max-width: 640px) {
       .app-frame { border-left: none; border-right: none; }
-      .hud-stat { font-size: 10px; padding: 3px 5px; }
-      .brand-title { font-size: 11.5px; }
     }
-    /* Top HUD Bar */
+    /* Modern Glass Top Bar */
     .topbar {
-      min-height: 60px;
+      min-height: 64px;
       background: var(--surface);
-      border-bottom: 2px solid var(--border);
-      padding: 6px 10px;
+      border-bottom: 1px solid var(--border);
+      padding: 8px 14px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 6px;
+      gap: 8px;
       position: sticky;
       top: 0;
       z-index: 30;
     }
-    .brand { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
     .logo-img {
-      width: 36px; height: 36px; border-radius: 6px;
-      border: 2px solid var(--border); object-fit: cover; flex-shrink: 0;
+      width: 38px; height: 38px; border-radius: 10px;
+      object-fit: cover; flex-shrink: 0; box-shadow: 0 2px 8px rgba(0,0,0,0.12);
     }
     .brand-title {
-      font-family: "Silkscreen", monospace; font-size: 13px; font-weight: 700;
-      line-height: 1.1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      font-family: "Outfit", sans-serif; font-size: 16px; font-weight: 800;
+      letter-spacing: -0.02em; line-height: 1.15;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
-    .brand-sub { font-size: 10.5px; color: var(--muted); font-weight: 600; }
+    .brand-sub { font-size: 11.5px; color: var(--muted); font-weight: 500; }
     .hud-right { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
-    .hud-stat {
-      font-family: "Silkscreen", monospace; font-size: 11px; font-weight: 700;
-      padding: 4px 7px; border: 2px solid var(--border); border-radius: 4px;
-      background: var(--card); white-space: nowrap;
+    .hud-pill {
+      font-family: "JetBrains Mono", monospace; font-size: 11.5px; font-weight: 700;
+      padding: 5px 10px; border-radius: 999px;
+      background: var(--accent-soft); color: var(--accent);
+      white-space: nowrap;
     }
     .icon-btn {
-      min-width: 44px; min-height: 44px; padding: 6px 10px;
-      border: 2px solid var(--border); border-radius: 4px;
-      background: var(--card); color: var(--ink);
-      font-weight: 700; font-size: 14px; cursor: pointer;
-      display: inline-flex; align-items: center; justify-content: center;
+      min-width: 44px; min-height: 44px; border-radius: 10px;
+      border: 1px solid var(--border); background: var(--card); color: var(--ink);
+      cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
+      transition: border-color 0.15s ease, background 0.15s ease;
     }
-    /* Hamburger Drawer */
+    .icon-btn:hover { border-color: var(--accent); }
     .drawer {
-      display: none; padding: 10px 12px; background: var(--surface);
-      border-bottom: 2px solid var(--border); gap: 8px; flex-wrap: wrap;
+      display: none; padding: 12px 14px; background: var(--surface);
+      border-bottom: 1px solid var(--border); gap: 8px; flex-wrap: wrap;
     }
     .drawer.open { display: flex; }
     .btn {
-      min-height: 44px; padding: 8px 12px; border: 2px solid var(--border);
-      border-radius: 4px; background: var(--card); color: var(--ink);
-      font-weight: 700; font-size: 12.5px; cursor: pointer;
-      box-shadow: 2px 2px 0 var(--border); text-decoration: none;
+      min-height: 44px; padding: 9px 15px; border-radius: 10px;
+      border: 1px solid var(--border); background: var(--card); color: var(--ink);
+      font-weight: 600; font-size: 13px; cursor: pointer;
       display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      text-decoration: none; transition: all 0.15s ease;
     }
-    .btn:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0 var(--border); }
-    .btn-green { background: #04aa6d; color: #fff; border-color: #1e1e1e; }
-    /* Main Scroll Area */
-    .view-area { flex: 1; padding: 12px; padding-bottom: 84px; overflow-y: auto; }
+    .btn:hover { border-color: var(--accent); }
+    .btn-primary {
+      background: var(--accent); border-color: var(--accent); color: #fff;
+      box-shadow: 0 2px 10px rgba(99, 102, 241, 0.28);
+    }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-ok {
+      background: var(--ok); border-color: var(--ok); color: #fff;
+      box-shadow: 0 2px 10px rgba(16, 185, 129, 0.25);
+    }
+    /* Main Content */
+    .view-area { flex: 1; padding: 16px 14px 86px; overflow-y: auto; }
     .view-pane { display: none; }
-    .view-pane.active { display: block; }
-    /* Two-part Chapter Card (W3Schools Adventure Style) */
-    .chapter-card {
-      display: flex; align-items: stretch;
-      background: #ffffff; color: #1e1e1e;
-      border: 2px solid #1e1e1e; box-shadow: 3px 3px 0 #1e1e1e;
-      margin-bottom: 12px;
+    .view-pane.active { display: block; animation: fadeUp 0.18s ease; }
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 14px; padding: 16px; margin-bottom: 14px;
+      box-shadow: var(--shadow);
     }
-    .chap-num {
-      width: 54px; display: flex; align-items: center; justify-content: center;
-      font-family: "Silkscreen", monospace; font-size: 18px; font-weight: 700;
-      border-right: 2px solid #1e1e1e; background: #f8fafc; flex-shrink: 0;
+    /* Modern Chapter Header */
+    .chap-header {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      background: linear-gradient(135deg, var(--accent) 0%, #4338ca 100%);
+      color: #fff; border-radius: 16px; padding: 16px; margin-bottom: 14px;
+      box-shadow: 0 8px 24px -4px rgba(99, 102, 241, 0.35);
     }
-    .chap-info { flex: 1; padding: 8px 10px; min-width: 0; }
-    .chap-title {
-      font-family: "Silkscreen", monospace; font-size: 12px; font-weight: 700;
-      text-transform: uppercase; line-height: 1.25;
+    .chap-kicker {
+      font-family: "JetBrains Mono", monospace; font-size: 11px;
+      font-weight: 600; opacity: 0.88; text-transform: uppercase; letter-spacing: 0.05em;
     }
-    .chap-sub { font-family: "JetBrains Mono", monospace; font-size: 11px; color: #555; margin-top: 2px; }
-    .chap-nav { display: flex; border-left: 2px solid #1e1e1e; }
-    .chap-arrow {
-      width: 38px; border: none; background: #fff; color: #1e1e1e;
-      font-weight: 900; font-size: 16px; cursor: pointer;
+    .chap-title { font-family: "Outfit", sans-serif; font-size: 18px; font-weight: 800; margin: 2px 0; }
+    .chap-sub { font-size: 12.5px; opacity: 0.9; }
+    .chap-arrows { display: flex; gap: 6px; flex-shrink: 0; }
+    .chap-arrows button {
+      width: 40px; height: 40px; border-radius: 10px;
+      border: 1px solid rgba(255,255,255,0.28); background: rgba(255,255,255,0.16);
+      color: #fff; font-size: 18px; font-weight: 700; cursor: pointer;
     }
-    .chap-arrow:first-child { border-right: 1px solid #cbd5e1; }
-    /* Pixel Adventure Terrain Map */
-    .terrain-map {
-      position: relative;
-      background: #6e9c4b;
-      border: 2px solid #1e1e1e;
-      border-left: 10px solid #6b4c3b;
-      border-right: 10px solid #6b4c3b;
-      box-shadow: 3px 3px 0 #1e1e1e;
-      padding: 18px 14px;
-      overflow: hidden;
-      min-height: 430px;
+    /* Modern Learning Path Stepper */
+    .path-list { display: flex; flex-direction: column; gap: 10px; }
+    .path-node {
+      width: 100%; min-height: 58px; padding: 12px 14px;
+      border-radius: 14px; border: 1px solid var(--border);
+      background: var(--card); color: var(--ink);
+      display: flex; align-items: center; gap: 12px;
+      cursor: pointer; text-align: left; box-shadow: var(--shadow);
+      transition: transform 0.14s ease, border-color 0.14s ease;
     }
-    .pond-top {
-      position: absolute; top: 26px; left: -12px;
-      width: 88px; height: 104px; border-radius: 24px;
-      background: #3d7eaa; border: 3px solid #bce0f5; opacity: 0.92;
-    }
-    .pond-bot {
-      position: absolute; bottom: 24px; right: -12px;
-      width: 96px; height: 108px; border-radius: 26px;
-      background: #3d7eaa; border: 3px solid #bce0f5; opacity: 0.92;
-    }
-    .stone-road {
-      position: relative; z-index: 2;
-      display: flex; flex-direction: column; gap: 18px;
-      background: repeating-linear-gradient(180deg, rgba(189,185,177,0.38) 0 18px, rgba(200,196,188,0.22) 18px 36px);
-      border-radius: 14px; padding: 10px 6px;
-    }
-    .node-row { display: flex; justify-content: flex-start; }
-    .node-row.right { justify-content: flex-end; }
-    .node-row.center { justify-content: center; }
-    .map-tile {
-      width: 78%; min-height: 52px; padding: 8px 10px;
-      background: #ffffff; color: #1e1e1e;
-      border: 2px solid #1e1e1e; box-shadow: 3px 3px 0 #1e1e1e;
-      cursor: pointer; text-align: left;
-      display: flex; align-items: center; gap: 10px; position: relative;
-    }
-    .map-tile.done { background: #dcfce7; border-style: dashed; }
-    .map-tile.current { background: #fef08a; }
-    .tile-badge {
-      width: 30px; height: 30px; border: 2px solid #1e1e1e;
-      background: #1e1e1e; color: #fff; flex-shrink: 0;
-      font-family: "Silkscreen", monospace; font-size: 11px;
+    .path-node:hover { transform: translateY(-1px); border-color: var(--accent); }
+    .path-node.current { border-color: var(--accent); background: var(--accent-soft); }
+    .path-node.done { border-color: var(--ok); }
+    .node-circle {
+      width: 36px; height: 36px; border-radius: 10px; flex-shrink: 0;
+      background: var(--outer-bg); color: var(--ink);
+      font-family: "JetBrains Mono", monospace; font-size: 12.5px; font-weight: 700;
       display: flex; align-items: center; justify-content: center;
     }
-    .map-tile.done .tile-badge { background: #04aa6d; }
-    .tile-name { font-size: 12.5px; font-weight: 700; line-height: 1.2; }
-    .start-pill {
-      position: absolute; bottom: -14px; left: 12px;
-      background: #2b2b2b; color: #fff;
-      font-family: "Silkscreen", monospace; font-size: 9px;
-      padding: 2px 6px; border: 1px solid #000;
+    .path-node.current .node-circle { background: var(--accent); color: #fff; }
+    .path-node.done .node-circle { background: var(--ok); color: #fff; }
+    .node-info { flex: 1; min-width: 0; }
+    .node-title { font-size: 14px; font-weight: 700; line-height: 1.3; }
+    .node-meta { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+    .pill-tag {
+      font-family: "JetBrains Mono", monospace; font-size: 10.5px; font-weight: 700;
+      padding: 4px 8px; border-radius: 999px; flex-shrink: 0;
+      background: var(--accent); color: #fff;
     }
-    /* Lesson / Practice Screen */
-    .step-bar { display: flex; gap: 4px; margin-bottom: 10px; }
-    .step-seg {
-      flex: 1; height: 8px; border: 1.5px solid var(--border); background: var(--card);
+    .path-node.done .pill-tag { background: var(--ok-soft); color: var(--ok-ink); }
+    /* Lesson & Practice View */
+    .step-bar { display: flex; gap: 5px; margin-bottom: 12px; }
+    .step-seg { flex: 1; height: 6px; border-radius: 999px; background: var(--border); }
+    .step-seg.filled { background: var(--ok); }
+    .eyebrow {
+      font-family: "JetBrains Mono", monospace; font-size: 11px;
+      font-weight: 700; color: var(--accent); text-transform: uppercase; letter-spacing: 0.04em;
     }
-    .step-seg.filled { background: #04aa6d; }
-    .tutor-box {
-      background: #1e1e1e; color: #f1f5f9;
-      border: 2px solid #1e1e1e; box-shadow: 3px 3px 0 #000;
-      padding: 12px; margin-bottom: 12px;
-    }
-    .tutor-tag {
-      font-family: "Silkscreen", monospace; font-size: 10px; color: #34d399; margin-bottom: 4px;
-    }
-    .visual-card {
-      background: var(--surface); border: 2px solid var(--border);
-      box-shadow: var(--shadow); padding: 12px; margin-bottom: 12px;
-    }
+    h1 { font-family: "Outfit", sans-serif; font-size: 21px; font-weight: 800; margin: 4px 0 8px; letter-spacing: -0.02em; }
+    .lead { font-size: 14.5px; line-height: 1.65; color: var(--ink); margin: 0; }
     .visual-stage {
-      background: #0f172a; border: 2px solid var(--border); border-radius: 6px;
-      padding: 10px; display: flex; justify-content: center; align-items: center;
-      margin-bottom: 10px; overflow: hidden;
+      background: #0f172a; border-radius: 12px; padding: 12px;
+      display: flex; justify-content: center; align-items: center; margin-bottom: 10px;
     }
     .visual-stage svg { max-width: 100%; height: auto; display: block; }
     .brief-box {
-      background: var(--ok-soft); border-left: 4px solid #04aa6d;
-      padding: 8px 10px; font-size: 12.5px; color: var(--ink); line-height: 1.5;
+      background: var(--ok-soft); border-left: 3px solid var(--ok);
+      border-radius: 0 10px 10px 0; padding: 10px 12px; font-size: 13px; line-height: 1.55;
     }
-    .xp-pop {
-      display: none; text-align: center; padding: 8px; margin-top: 8px;
-      background: #fef08a; color: #854d0e; border: 2px solid #854d0e;
-      font-family: "Silkscreen", monospace; font-size: 12px; font-weight: 700;
-      animation: popIn 0.25s ease;
-    }
-    .xp-pop.show { display: block; }
-    @keyframes popIn { from { transform: scale(0.92); opacity: 0; } to { transform: scale(1); opacity: 1; } }
-    .code-card {
-      background: var(--code-bg); color: var(--code-text);
-      border: 2px solid var(--border); box-shadow: var(--shadow);
-      padding: 12px; margin-bottom: 12px;
+    .code-editor-wrap {
+      background: var(--code-bg); border-radius: 12px; padding: 12px; color: var(--code-text);
     }
     input[type="text"], textarea {
-      width: 100%; padding: 10px; border: 2px solid #475569;
-      background: #0f172a; color: #f8fafc;
-      font-family: "JetBrains Mono", monospace; font-size: 12.5px;
+      width: 100%; padding: 10px 12px; border-radius: 10px;
+      border: 1px solid #334155; background: #020617; color: #f8fafc;
+      font-family: "JetBrains Mono", monospace; font-size: 13px; outline: none;
     }
-    textarea { min-height: 115px; margin-top: 8px; resize: vertical; }
+    input[type="text"]:focus, textarea:focus { border-color: var(--accent); }
+    textarea { min-height: 115px; margin-top: 8px; resize: vertical; line-height: 1.5; }
     .out-box {
-      margin-top: 8px; padding: 10px; border: 2px dashed #d49b54;
-      background: #090d16; color: #fde68a;
-      font-family: "JetBrains Mono", monospace; font-size: 12px; white-space: pre-wrap;
+      margin-top: 10px; padding: 10px 12px; border-radius: 10px;
+      border: 1px dashed #475569; background: #020617; color: #a5f3fc;
+      font-family: "JetBrains Mono", monospace; font-size: 12.5px; white-space: pre-wrap;
     }
-    .banner { margin-top: 8px; padding: 8px 10px; font-size: 12.5px; font-weight: 700; display: none; border: 2px solid; }
-    .banner.ok { display: block; background: var(--ok-soft); color: var(--ok-ink); border-color: #04aa6d; }
-    .banner.err { display: block; background: #fee2e2; color: #b91c1c; border-color: #dc2626; }
+    .xp-pop {
+      display: none; text-align: center; padding: 10px; margin-top: 10px; border-radius: 10px;
+      background: var(--ok-soft); color: var(--ok-ink); border: 1px solid var(--ok);
+      font-weight: 700; font-size: 13px;
+    }
+    .xp-pop.show { display: block; }
+    .banner { margin-top: 10px; padding: 10px 12px; border-radius: 10px; font-size: 13px; font-weight: 600; display: none; }
+    .banner.ok { display: block; background: var(--ok-soft); color: var(--ok-ink); border: 1px solid var(--ok); }
+    .banner.err { display: block; background: rgba(239,68,68,0.12); color: #ef4444; border: 1px solid #ef4444; }
     .quiz-btn {
-      width: 100%; min-height: 44px; padding: 8px 12px; margin-bottom: 6px;
-      border: 2px solid var(--border); background: var(--card); color: var(--ink);
-      text-align: left; font-weight: 600; font-size: 13px; cursor: pointer;
+      width: 100%; min-height: 46px; padding: 10px 14px; margin-bottom: 8px;
+      border-radius: 10px; border: 1px solid var(--border); background: var(--surface);
+      color: var(--ink); text-align: left; font-weight: 600; font-size: 13.5px; cursor: pointer;
     }
-    /* Roadmap View */
-    .rm-card {
-      border: 2px solid var(--border); background: var(--card);
-      padding: 10px; margin-bottom: 10px; box-shadow: var(--shadow);
-    }
-    .rm-head { font-family: "Silkscreen", monospace; font-size: 11.5px; margin-bottom: 8px; display: flex; justify-content: space-between; }
+    .quiz-btn:hover { border-color: var(--accent); }
+    /* Roadmap & Class Board */
     .rm-item {
-      width: 100%; min-height: 44px; padding: 8px 10px; margin-bottom: 6px;
-      border: 2px solid var(--border); text-align: left; font-size: 12.5px; font-weight: 700;
-      display: flex; justify-content: space-between; align-items: center; cursor: pointer;
+      width: 100%; min-height: 46px; padding: 10px 12px; margin-bottom: 8px;
+      border-radius: 10px; border: 1px solid var(--border); text-align: left;
+      font-size: 13px; font-weight: 600; display: flex; justify-content: space-between;
+      align-items: center; cursor: pointer; gap: 8px;
     }
-    .rm-item.done { background: #dcfce7; color: #166534; border-color: #04aa6d; }
-    .rm-item.upcoming { background: transparent; color: var(--muted); opacity: 0.55; }
+    .rm-item.done { background: var(--ok-soft); color: var(--ok-ink); border-color: var(--ok); }
+    .rm-item.upcoming { background: transparent; color: var(--muted); opacity: 0.58; }
     .class-row {
-      display: flex; align-items: center; gap: 10px; padding: 8px 10px;
-      border: 2px solid var(--border); background: var(--card); margin-bottom: 8px;
-      box-shadow: 2px 2px 0 var(--border);
+      display: flex; align-items: center; gap: 12px; padding: 10px 12px;
+      border-radius: 12px; border: 1px solid var(--border); background: var(--surface); margin-bottom: 8px;
     }
     .class-avatar {
-      width: 34px; height: 34px; border-radius: 50%; border: 2px solid var(--border);
-      object-fit: cover; flex-shrink: 0; background: #04aa6d; color: #fff;
-      display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 13px;
+      width: 38px; height: 38px; border-radius: 50%; object-fit: cover; flex-shrink: 0;
+      background: var(--accent); color: #fff; display: flex; align-items: center;
+      justify-content: center; font-weight: 700; font-size: 14px;
     }
     .class-meta { flex: 1; min-width: 0; }
-    .class-name { font-size: 13px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .class-name { font-size: 13.5px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .class-sub { font-family: "JetBrains Mono", monospace; font-size: 11px; color: var(--muted); }
-    .class-bar { height: 6px; background: #e2e8f0; border: 1px solid var(--border); margin-top: 4px; }
-    .class-bar-fill { height: 100%; background: #04aa6d; }
-    /* 4-Tab Bottom Navigation Bar (W3Schools Adventure Style) */
+    .class-bar { height: 6px; border-radius: 999px; background: var(--border); margin-top: 5px; overflow: hidden; }
+    .class-bar-fill { height: 100%; background: var(--ok); border-radius: 999px; }
+    /* Modern Bottom Nav */
     .bottom-nav {
       position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
-      width: 100%; max-width: 560px; height: 62px;
-      background: var(--surface); border-top: 2px solid var(--border);
-      display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; padding: 7px 10px;
+      width: 100%; max-width: 620px; height: 64px;
+      background: var(--surface); border-top: 1px solid var(--border);
+      display: grid; grid-template-columns: repeat(4, 1fr); padding: 6px 8px; gap: 4px;
       z-index: 40;
     }
     .nav-tab {
-      border: 2px solid var(--border); background: var(--card); color: var(--ink);
-      font-family: "Silkscreen", monospace; font-size: 10px; font-weight: 700;
-      cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+      border: none; border-radius: 10px; background: transparent; color: var(--muted);
+      font-size: 11px; font-weight: 700; cursor: pointer;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
     }
-    .nav-tab.active { background: #1e1e1e; color: #ffffff; }
-    html[data-theme="dark"] .nav-tab.active { background: #04aa6d; color: #ffffff; }
+    .nav-tab.active { background: var(--accent-soft); color: var(--accent); }
     body.focus-mode .topbar, body.focus-mode .bottom-nav, body.focus-mode .drawer { display: none !important; }
-    .focus-exit { display: none; position: fixed; top: 10px; right: 10px; z-index: 60; }
+    .focus-exit { display: none; position: fixed; top: 12px; right: 12px; z-index: 60; }
     body.focus-mode .focus-exit { display: inline-flex; }
-    .legal-links { text-align: center; font-size: 11.5px; color: var(--muted); margin-top: 14px; }
-    .legal-links a { color: var(--ink); margin: 0 8px; }
+    .legal-links { text-align: center; font-size: 12px; color: var(--muted); margin-top: 14px; }
+    .legal-links a { color: var(--accent); margin: 0 8px; text-decoration: none; }
+    @media (max-width: 440px) {
+      .brand-title { font-size: 14px; }
+      .hud-pill { font-size: 10.5px; padding: 4px 8px; }
+    }
   </style>
 </head>
 <body>
-  <button class="btn btn-green focus-exit" onclick="toggleFocus()">✕ Exit</button>
+  <button class="btn btn-primary focus-exit" onclick="toggleFocus()">Exit Full Screen</button>
 
   <div class="app-frame">
     <header class="topbar">
@@ -333,81 +312,80 @@
         </div>
       </div>
       <div class="hud-right">
-        <span class="hud-stat" id="hud-xp">XP 0</span>
-        <span class="hud-stat" id="hud-streak">1D</span>
-        <button class="icon-btn" onclick="toggleDrawer()" aria-label="Menu">☰</button>
+        <span class="hud-pill" id="hud-xp">0 XP</span>
+        <span class="hud-pill" id="hud-streak">1D</span>
+        <button class="icon-btn" onclick="toggleDrawer()" aria-label="Menu">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
       </div>
     </header>
 
     <div id="drawer" class="drawer">
-      <button class="btn btn-green" onclick="switchTab('roadmap'); toggleDrawer();">Roadmap</button>
-      <button id="install-btn" class="btn btn-green" style="display:none;" onclick="installApp()">Install App</button>
+      <button class="btn btn-primary" onclick="switchTab('roadmap'); toggleDrawer();">Full Roadmap</button>
+      <button id="install-btn" class="btn btn-ok" style="display:none;" onclick="installApp()">Install App</button>
       <button class="btn" onclick="setTheme('light')">Light</button>
       <button class="btn" onclick="setTheme('dark')">Dark</button>
       <button class="btn" onclick="setTheme('coffee')">Coffee</button>
-      <label style="font-size:11px;display:inline-flex;align-items:center;gap:4px;">Darkness
+      <label style="font-size:12px;display:inline-flex;align-items:center;gap:6px;color:var(--muted);">Darkness
         <input id="dark-slider" type="range" min="0" max="100" value="100" oninput="setDarkness(this.value)" />
       </label>
-      <button class="btn" onclick="toggleFocus(); toggleDrawer();">⛶ Full Screen</button>
+      <button class="btn" onclick="toggleFocus(); toggleDrawer();">Full Screen</button>
     </div>
 
     <div class="view-area">
-      <!-- TAB 1: ADVENTURE MAP -->
+      <!-- TAB 1: LEARNING PATH -->
       <section id="pane-map" class="view-pane active">
-        <div class="chapter-card">
-          <div class="chap-num" id="chap-num">01</div>
-          <div class="chap-info">
-            <div class="chap-title" id="chap-title">ZERO-TO-PYTHON ADVENTURE</div>
-            <div class="chap-sub" id="chap-sub">8 lessons • 0/8 done</div>
+        <div class="chap-header">
+          <div>
+            <div class="chap-kicker" id="chap-num">CHAPTER 01 • 0/9 DONE</div>
+            <div class="chap-title" id="chap-title">ZERO-TO-PYTHON BASICS</div>
+            <div class="chap-sub" id="chap-sub">Day 1 Career Setup + 8 easy Python building blocks</div>
           </div>
-          <div class="chap-nav">
-            <button class="chap-arrow" onclick="shiftChapter(-1)" aria-label="Previous Chapter">‹</button>
-            <button class="chap-arrow" onclick="shiftChapter(1)" aria-label="Next Chapter">›</button>
+          <div class="chap-arrows">
+            <button onclick="shiftChapter(-1)" aria-label="Previous Chapter">‹</button>
+            <button onclick="shiftChapter(1)" aria-label="Next Chapter">›</button>
           </div>
         </div>
-
-        <div class="terrain-map">
-          <div class="pond-top"></div>
-          <div class="pond-bot"></div>
-          <div id="stone-road" class="stone-road"></div>
-        </div>
+        <div id="path-list" class="path-list"></div>
       </section>
 
-      <!-- TAB 2: LESSON & TEST -->
+      <!-- TAB 2: LESSON & PRACTICE -->
       <section id="pane-practice" class="view-pane">
         <div id="step-bar" class="step-bar"></div>
-        <div class="tutor-box">
+        <div class="card">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
-            <span class="tutor-tag" id="l-phase">NEXTSEM AI TUTOR</span>
-            <a id="l-video" href="#" target="_blank" rel="noopener" style="color:#fde047;font-size:11px;font-weight:700;">▶ Watch Video</a>
+            <span class="eyebrow" id="l-phase">CHAPTER 1</span>
+            <a id="l-video" href="#" target="_blank" rel="noopener" style="color:var(--accent);font-size:12px;font-weight:700;text-decoration:none;">Reference →</a>
           </div>
-          <div style="font-size:16px;font-weight:800;margin:4px 0;" id="l-title"></div>
-          <div style="font-size:13.5px;line-height:1.55;color:#cbd5e1;" id="l-explain"></div>
+          <h1 id="l-title"></h1>
+          <p class="lead" id="l-explain"></p>
         </div>
 
-        <div class="visual-card">
-          <div style="font-family:'Silkscreen',monospace;font-size:11px;color:#04aa6d;margin-bottom:6px;">VISUAL &amp; BRIEF KNOWLEDGE</div>
+        <div class="card">
+          <div class="eyebrow" style="margin-bottom:8px;">Visual Concept &amp; Brief Knowledge</div>
           <div id="visual-stage" class="visual-stage"></div>
           <div id="brief-box" class="brief-box"></div>
         </div>
 
-        <div class="code-card">
-          <div style="font-family:'Silkscreen',monospace;font-size:11px;color:#93c5fd;margin-bottom:6px;">TRY IT YOURSELF (+100 XP)</div>
-          <div id="input-area"></div>
-          <textarea id="code-box" spellcheck="false"></textarea>
-          <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;">
-            <button class="btn btn-green" style="flex:1;" onclick="runLessonTest()">CHECK &amp; CLAIM XP</button>
-            <button class="btn" onclick="resetCode()">Reset</button>
-            <button class="btn" onclick="nextQuest()">Next →</button>
+        <div class="card">
+          <div class="eyebrow" style="margin-bottom:8px;">Hands-On Code Lab (+100 XP)</div>
+          <div class="code-editor-wrap">
+            <div id="input-area"></div>
+            <textarea id="code-box" spellcheck="false"></textarea>
+            <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;">
+              <button class="btn btn-ok" style="flex:1;" onclick="runLessonTest()">Run &amp; Claim XP</button>
+              <button class="btn" onclick="resetCode()">Reset</button>
+              <button class="btn btn-primary" onclick="nextQuest()">Next →</button>
+            </div>
+            <div id="xp-pop" class="xp-pop">Quest Cleared! +100 XP Earned</div>
+            <div id="output-box" class="out-box">Output will appear here...</div>
+            <div id="test-status" class="banner"></div>
           </div>
-          <div id="xp-pop" class="xp-pop">★ QUEST CLEARED! +100 XP EARNED ★</div>
-          <div id="output-box" class="out-box">Output will appear here...</div>
-          <div id="test-status" class="banner"></div>
         </div>
 
-        <div class="rm-card">
-          <div class="rm-head"><span>CONCEPT QUIZ (+50 XP)</span></div>
-          <p id="q-prompt" style="font-size:13.5px;font-weight:700;margin:0 0 8px;"></p>
+        <div class="card">
+          <div class="eyebrow" style="margin-bottom:8px;">Quick Concept Check (+50 XP)</div>
+          <p id="q-prompt" style="font-size:14px;font-weight:700;margin:0 0 10px;"></p>
           <div id="q-options"></div>
           <div id="q-status" class="banner"></div>
         </div>
@@ -415,42 +393,50 @@
 
       <!-- TAB 3: FULL ROADMAP -->
       <section id="pane-roadmap" class="view-pane">
-        <div class="chapter-card">
-          <div class="chap-num">★</div>
-          <div class="chap-info">
-            <div class="chap-title">COMPLETE 2027 AI ROADMAP</div>
-            <div class="chap-sub">Green = Completed/Built • Grey = Upcoming</div>
-          </div>
+        <div class="card">
+          <div class="eyebrow">2.5-Year BCA AI Engineer Track</div>
+          <h1 style="font-size:20px;">Complete Learning &amp; Project Roadmap</h1>
+          <p style="font-size:13px;color:var(--muted);margin:0;">Green = Completed / Built &nbsp;•&nbsp; Greyed = Upcoming</p>
         </div>
         <div id="roadmap-body"></div>
       </section>
 
-      <!-- TAB 4: PROFILE & CLASS PROGRESS -->
+      <!-- TAB 4: DASHBOARD & CLASS PROGRESS -->
       <section id="pane-profile" class="view-pane">
-        <div class="rm-card">
-          <div class="rm-head"><span>GOOGLE ACCOUNT &amp; PROGRESS</span><span id="prof-rank">Novice</span></div>
-          <div id="auth-box" style="margin:8px 0;">
-            <p id="auth-user-line" style="font-size:13px;margin:0 0 8px;">Not signed in (progress saved locally only).</p>
-            <div style="display:flex;gap:8px;flex-wrap:wrap;">
-              <button id="login-btn" class="btn btn-green" onclick="signInGoogle()">Sign in with Google</button>
-              <button id="logout-btn" class="btn" style="display:none;" onclick="signOutGoogle()">Sign Out</button>
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <span class="eyebrow">Student Dashboard</span>
+            <span class="hud-pill" id="prof-rank">Novice</span>
+          </div>
+          <p id="auth-user-line" style="font-size:13.5px;margin:0 0 10px;color:var(--muted);">Sign in with Google to save your progress across devices.</p>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
+            <button id="login-btn" class="btn btn-primary" onclick="signInGoogle()">Sign in with Google</button>
+            <button id="logout-btn" class="btn" style="display:none;" onclick="signOutGoogle()">Sign Out</button>
+            <button id="install-btn-p" class="btn btn-ok" style="display:none;" onclick="installApp()">Install App</button>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px;">
+            <div style="padding:10px;border-radius:10px;background:var(--outer-bg);">
+              <div style="font-size:11px;color:var(--muted);">Total XP</div>
+              <div style="font-family:'Outfit',sans-serif;font-size:20px;font-weight:800;" id="prof-xp">0</div>
+            </div>
+            <div style="padding:10px;border-radius:10px;background:var(--outer-bg);">
+              <div style="font-size:11px;color:var(--muted);">Quests Done</div>
+              <div style="font-family:'Outfit',sans-serif;font-size:20px;font-weight:800;" id="prof-done">0/25</div>
             </div>
           </div>
-          <p style="margin:8px 0 4px;font-size:13.5px;"><strong>Total XP:</strong> <span id="prof-xp">0</span> | <strong>Completed:</strong> <span id="prof-done">0/25</span></p>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
             <button class="btn" onclick="setTheme('light')">Light</button>
             <button class="btn" onclick="setTheme('dark')">Dark</button>
             <button class="btn" onclick="setTheme('coffee')">Coffee</button>
-            <button id="install-btn-p" class="btn btn-green" style="display:none;" onclick="installApp()">Install Mobile App</button>
           </div>
         </div>
 
-        <div class="rm-card">
-          <div class="rm-head">
-            <span>CLASS PROGRESS BOARD</span>
-            <button class="btn" style="min-height:32px;padding:4px 8px;font-size:11px;" onclick="loadClassProgress()">Refresh</button>
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+            <span class="eyebrow">Class Progress Board</span>
+            <button class="btn" style="min-height:36px;padding:4px 10px;font-size:12px;" onclick="loadClassProgress()">Refresh</button>
           </div>
-          <div id="class-board" style="font-size:12.5px;color:var(--muted);">Sign in with Google to sync your score &amp; view all students' progress.</div>
+          <div id="class-board" style="font-size:13px;color:var(--muted);">Sign in with Google to view all students' progress.</div>
         </div>
 
         <div class="legal-links">
@@ -462,12 +448,24 @@
       </section>
     </div>
 
-    <!-- Bottom 4-Tab Navigation Bar -->
+    <!-- Bottom 4-Tab Navigation -->
     <nav class="bottom-nav">
-      <button id="nav-map" class="nav-tab active" onclick="switchTab('map')"><span>🗺</span><span>Map</span></button>
-      <button id="nav-practice" class="nav-tab" onclick="switchTab('practice')"><span>💻</span><span>Practice</span></button>
-      <button id="nav-roadmap" class="nav-tab" onclick="switchTab('roadmap')"><span>📋</span><span>Roadmap</span></button>
-      <button id="nav-profile" class="nav-tab" onclick="switchTab('profile')"><span>👤</span><span>Profile</span></button>
+      <button id="nav-map" class="nav-tab active" onclick="switchTab('map')">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" y1="3" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="21"/></svg>
+        <span>Path</span>
+      </button>
+      <button id="nav-practice" class="nav-tab" onclick="switchTab('practice')">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+        <span>Practice</span>
+      </button>
+      <button id="nav-roadmap" class="nav-tab" onclick="switchTab('roadmap')">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+        <span>Roadmap</span>
+      </button>
+      <button id="nav-profile" class="nav-tab" onclick="switchTab('profile')">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        <span>Dashboard</span>
+      </button>
     </nav>
   </div>
 
@@ -476,31 +474,23 @@
     import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-auth.js";
     import { getFirestore, doc, setDoc, getDoc, getDocs, collection } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-firestore.js";
 
-    const firebaseConfig = {
+    const fbApp = initializeApp({
       apiKey: "AIzaSyDj74VFcx9p1HMIHpxVjXEIR8gYWB5SWs0",
       authDomain: "ai-nextsem-online.firebaseapp.com",
       projectId: "ai-nextsem-online",
       storageBucket: "ai-nextsem-online.firebasestorage.app",
       messagingSenderId: "454349991008",
       appId: "1:454349991008:web:6800bbb9de6946cc922705"
-    };
-
-    const fbApp = initializeApp(firebaseConfig);
+    });
     const auth = getAuth(fbApp);
     const db = getFirestore(fbApp);
     const provider = new GoogleAuthProvider();
     let currentUser = null;
 
     window.signInGoogle = async () => {
-      try {
-        await signInWithPopup(auth, provider);
-      } catch (err) {
-        alert("Google Sign-In error: " + (err.message || err));
-      }
+      try { await signInWithPopup(auth, provider); } catch (err) { alert("Sign-In error: " + (err.message || err)); }
     };
-    window.signOutGoogle = async () => {
-      await signOut(auth);
-    };
+    window.signOutGoogle = async () => { await signOut(auth); };
 
     window.syncProgressToCloud = async () => {
       if (!currentUser) return;
@@ -513,45 +503,33 @@
       else if (xp >= 2000) rank = "Agent Architect";
       else if (xp >= 1200) rank = "RAG Builder";
       else if (xp >= 400) rank = "Python Explorer";
-
       try {
         await setDoc(doc(db, "students", currentUser.uid), {
           uid: currentUser.uid,
           name: currentUser.displayName || currentUser.email.split("@")[0],
           email: currentUser.email || "",
           photoURL: currentUser.photoURL || "",
-          xp,
-          streak,
-          passedIds: passed,
-          quizIds: quizzes,
-          rank,
+          xp, streak, passedIds: passed, quizIds: quizzes, rank,
           updatedAt: new Date().toISOString()
         }, { merge: true });
-      } catch (e) {
-        console.warn("Firestore sync skipped:", e.message);
-      }
+      } catch (e) { console.warn("Sync skipped:", e.message); }
     };
 
     window.loadClassProgress = async () => {
       const board = document.getElementById("class-board");
-      if (!currentUser) {
-        board.textContent = "Sign in with Google to view all students' progress.";
-        return;
-      }
+      if (!currentUser) { board.textContent = "Sign in with Google to view all students' progress."; return; }
       board.textContent = "Loading class progress...";
       try {
         const snap = await getDocs(collection(db, "students"));
         const rows = [];
         snap.forEach((d) => rows.push(d.data()));
         rows.sort((a, b) => (b.xp || 0) - (a.xp || 0));
-        if (rows.length === 0) {
-          board.textContent = "No student progress saved yet. Complete Quest 01!";
-          return;
-        }
+        if (!rows.length) { board.textContent = "No student progress yet. Complete Quest 00!"; return; }
         board.innerHTML = "";
+        const totalQ = (window.AI_CHAPTERS || []).reduce((s, c) => s + c.lessons.length, 0) || 25;
         rows.forEach((r, idx) => {
           const doneCount = (r.passedIds || []).length;
-          const pct = Math.round((doneCount / ALL_LESSONS.length) * 100);
+          const pct = Math.round((doneCount / totalQ) * 100);
           const div = document.createElement("div");
           div.className = "class-row";
           const avatar = r.photoURL
@@ -560,14 +538,12 @@
           div.innerHTML = `${avatar}
             <div class="class-meta">
               <div class="class-name">#${idx + 1} ${r.name || "Student"} (${r.email || ""})</div>
-              <div class="class-sub">XP: ${r.xp || 0} • ${doneCount}/${ALL_LESSONS.length} Quests (${pct}%) • ${r.rank || "Novice"}</div>
+              <div class="class-sub">XP: ${r.xp || 0} • ${doneCount}/${totalQ} Quests (${pct}%) • ${r.rank || "Novice"}</div>
               <div class="class-bar"><div class="class-bar-fill" style="width:${pct}%"></div></div>
             </div>`;
           board.appendChild(div);
         });
-      } catch (e) {
-        board.textContent = "Could not load leaderboard: " + e.message;
-      }
+      } catch (e) { board.textContent = "Could not load leaderboard: " + e.message; }
     };
 
     onAuthStateChanged(auth, async (user) => {
@@ -576,7 +552,7 @@
       const inBtn = document.getElementById("login-btn");
       const outBtn = document.getElementById("logout-btn");
       if (user) {
-        line.innerHTML = `Signed in as <strong>${user.displayName || user.email}</strong> (${user.email})`;
+        line.innerHTML = `Signed in as <strong>${user.displayName || user.email}</strong>`;
         inBtn.style.display = "none";
         outBtn.style.display = "inline-flex";
         try {
@@ -593,10 +569,10 @@
         await window.syncProgressToCloud();
         await window.loadClassProgress();
       } else {
-        line.textContent = "Not signed in (progress saved locally only).";
+        line.textContent = "Sign in with Google to save your progress across devices.";
         inBtn.style.display = "inline-flex";
         outBtn.style.display = "none";
-        document.getElementById("class-board").textContent = "Sign in with Google to sync your score & view all students' progress.";
+        document.getElementById("class-board").textContent = "Sign in with Google to view all students' progress.";
       }
     });
   </script>
@@ -656,7 +632,7 @@
 
     function updateHud() {
       const xp = passedSet.size * 100 + quizSet.size * 50;
-      document.getElementById("hud-xp").textContent = `XP ${xp}`;
+      document.getElementById("hud-xp").textContent = `${xp} XP`;
       let rank = "Novice";
       if (xp >= 2800) rank = "AI Engineer 2027";
       else if (xp >= 2000) rank = "Agent Architect";
@@ -681,184 +657,103 @@
     function renderMap() {
       const ch = CHAPTERS[chapIdx];
       const done = ch.lessons.filter((l) => passedSet.has(l.id)).length;
-      document.getElementById("chap-num").textContent = String(chapIdx + 1).padStart(2, "0");
+      document.getElementById("chap-num").textContent = `CHAPTER ${String(chapIdx + 1).padStart(2, "0")} • ${done}/${ch.lessons.length} DONE`;
       document.getElementById("chap-title").textContent = ch.title.replace(/^\d+\s*•\s*/, "");
-      document.getElementById("chap-sub").textContent = `${ch.lessons.length} lessons • ${done}/${ch.lessons.length} done`;
+      document.getElementById("chap-sub").textContent = ch.subtitle;
 
-      const road = document.getElementById("stone-road");
-      road.innerHTML = "";
-      ch.lessons.forEach((l, idx) => {
-        const row = document.createElement("div");
-        const align = idx % 3 === 0 ? "" : idx % 3 === 1 ? " center" : " right";
-        row.className = "node-row" + align;
+      const list = document.getElementById("path-list");
+      list.innerHTML = "";
+      ch.lessons.forEach((l) => {
         const isDone = passedSet.has(l.id);
         const isCur = l.id === activeId;
         const btn = document.createElement("button");
-        btn.className = "map-tile" + (isDone ? " done" : "") + (isCur ? " current" : "");
+        btn.className = "path-node" + (isDone ? " done" : "") + (isCur ? " current" : "");
+        const tag = isDone ? '<span class="pill-tag">DONE</span>' : (isCur ? '<span class="pill-tag">START</span>' : "");
         btn.innerHTML =
-          `<span class="tile-badge">${isDone ? "✓" : l.id}</span>` +
-          `<span class="tile-name">${l.title.replace(/^\d+\.\s*/, "")}</span>` +
-          (isCur ? '<span class="start-pill">START HERE</span>' : "");
+          `<span class="node-circle">${isDone ? "✓" : l.id}</span>` +
+          `<div class="node-info"><div class="node-title">${l.title.replace(/^\d+\.\s*/, "")}</div><div class="node-meta">${l.phase}</div></div>` +
+          tag;
         btn.onclick = () => {
           activeId = l.id;
           renderMap();
           renderLesson();
           switchTab("practice");
         };
-        row.appendChild(btn);
-        road.appendChild(row);
+        list.appendChild(btn);
       });
       updateHud();
     }
 
     function getLessonVisualAndBrief(l) {
-      const id = l.id;
       const ch = CHAPTERS[chapIdx].id;
       let svg = "";
       let brief = "";
       if (ch === "ch1") {
-        svg = `<svg width="360" height="105" viewBox="0 0 360 105">
-          <rect x="12" y="18" width="110" height="68" rx="8" fill="#1e293b" stroke="#38bdf8" stroke-width="2.5"/>
-          <text x="67" y="40" fill="#93c5fd" font-size="11" font-family="monospace" text-anchor="middle">BOX (Variable)</text>
-          <rect x="26" y="48" width="82" height="26" rx="4" fill="#04aa6d"/>
-          <text x="67" y="65" fill="#fff" font-size="12" font-weight="bold" font-family="monospace" text-anchor="middle">"${l.defaultInput.trim().slice(0,10)}"</text>
-          <path d="M132 52 L175 52" stroke="#fde047" stroke-width="3" marker-end="url(#arr)"/>
-          <rect x="185" y="18" width="160" height="68" rx="8" fill="#111827" stroke="#fde047" stroke-width="2.5"/>
-          <text x="265" y="44" fill="#fde047" font-size="11" font-family="monospace" text-anchor="middle">Python Logic</text>
-          <text x="265" y="66" fill="#e2e8f0" font-size="11" font-family="monospace" text-anchor="middle">Clean Output!</text>
-          <defs><marker id="arr" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#fde047"/></marker></defs>
+        svg = `<svg width="360" height="100" viewBox="0 0 360 100">
+          <rect x="12" y="16" width="112" height="68" rx="10" fill="#1e293b" stroke="#818cf8" stroke-width="2"/>
+          <text x="68" y="38" fill="#a5b4fc" font-size="11" font-family="sans-serif" text-anchor="middle">Input / Data</text>
+          <rect x="24" y="46" width="88" height="26" rx="6" fill="#10b981"/>
+          <text x="68" y="63" fill="#fff" font-size="11" font-weight="bold" font-family="monospace" text-anchor="middle">${l.defaultInput.trim().slice(0,12)}</text>
+          <path d="M132 50 L172 50" stroke="#94a3b8" stroke-width="2" marker-end="url(#arr)"/>
+          <rect x="180" y="16" width="168" height="68" rx="10" fill="#1e293b" stroke="#10b981" stroke-width="2"/>
+          <text x="264" y="44" fill="#34d399" font-size="11" font-weight="bold" font-family="sans-serif" text-anchor="middle">Python Result</text>
+          <text x="264" y="64" fill="#e2e8f0" font-size="11" font-family="monospace" text-anchor="middle">Verified Output</text>
+          <defs><marker id="arr" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#94a3b8"/></marker></defs>
         </svg>`;
-        brief = `<strong>Quick Knowledge:</strong> Python is one of the easiest programming languages in the world — it reads almost like plain English. In <strong>${l.title}</strong>, you practice storing and processing real data step by step.`;
+        brief = `<strong>Quick Knowledge:</strong> Python reads almost like plain English. In <strong>${l.title}</strong>, you practice storing and processing real data step by step.`;
       } else if (ch === "ch2") {
-        svg = `<svg width="360" height="105" viewBox="0 0 360 105">
-          <rect x="10" y="24" width="90" height="56" rx="8" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
-          <text x="55" y="56" fill="#fff" font-size="12" font-family="monospace" text-anchor="middle">App / User</text>
-          <path d="M105 44 L145 44" stroke="#34d399" stroke-width="2.5"/>
-          <rect x="150" y="20" width="92" height="64" rx="8" fill="#04aa6d" stroke="#fff" stroke-width="2"/>
-          <text x="196" y="48" fill="#fff" font-size="11" font-weight="bold" font-family="monospace" text-anchor="middle">FastAPI</text>
-          <text x="196" y="66" fill="#dcfce7" font-size="10" font-family="monospace" text-anchor="middle">JSON { }</text>
-          <path d="M246 44 L276 44" stroke="#fde047" stroke-width="2.5"/>
-          <rect x="280" y="24" width="70" height="56" rx="8" fill="#7c3aed" stroke="#e9d5ff" stroke-width="2"/>
-          <text x="315" y="56" fill="#fff" font-size="12" font-weight="bold" font-family="monospace" text-anchor="middle">AI API</text>
+        svg = `<svg width="360" height="100" viewBox="0 0 360 100">
+          <rect x="10" y="22" width="90" height="56" rx="10" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
+          <text x="55" y="54" fill="#fff" font-size="12" font-family="sans-serif" text-anchor="middle">App / User</text>
+          <path d="M105 50 L145 50" stroke="#34d399" stroke-width="2"/>
+          <rect x="150" y="18" width="92" height="64" rx="10" fill="#10b981"/>
+          <text x="196" y="46" fill="#fff" font-size="11" font-weight="bold" font-family="sans-serif" text-anchor="middle">FastAPI</text>
+          <text x="196" y="64" fill="#ecfdf5" font-size="10" font-family="monospace" text-anchor="middle">JSON { }</text>
+          <path d="M246 50 L276 50" stroke="#a5b4fc" stroke-width="2"/>
+          <rect x="280" y="22" width="70" height="56" rx="10" fill="#6366f1"/>
+          <text x="315" y="54" fill="#fff" font-size="12" font-weight="bold" font-family="sans-serif" text-anchor="middle">AI API</text>
         </svg>`;
         brief = `<strong>Quick Knowledge:</strong> Websites and AI models communicate using <strong>JSON</strong> and <strong>APIs</strong>. Your Python backend (FastAPI) receives a question and returns the AI's reply.`;
       } else if (ch === "ch3") {
-        svg = `<svg width="360" height="105" viewBox="0 0 360 105">
-          <rect x="10" y="22" width="96" height="60" rx="8" fill="#1e293b" stroke="#fbbf24" stroke-width="2"/>
-          <text x="58" y="48" fill="#fde047" font-size="11" font-family="monospace" text-anchor="middle">Your Notes</text>
-          <text x="58" y="66" fill="#cbd5e1" font-size="10" font-family="monospace" text-anchor="middle">PDF / Rules</text>
-          <path d="M110 52 L144 52" stroke="#34d399" stroke-width="2.5"/>
-          <rect x="148" y="22" width="94" height="60" rx="8" fill="#04aa6d" stroke="#fff" stroke-width="2"/>
-          <text x="195" y="48" fill="#fff" font-size="11" font-weight="bold" font-family="monospace" text-anchor="middle">Find Line</text>
-          <text x="195" y="66" fill="#dcfce7" font-size="10" font-family="monospace" text-anchor="middle">No Guessing</text>
-          <path d="M246 52 L276 52" stroke="#38bdf8" stroke-width="2.5"/>
-          <rect x="280" y="22" width="70" height="60" rx="8" fill="#2563eb" stroke="#bfdbfe" stroke-width="2"/>
-          <text x="315" y="56" fill="#fff" font-size="11" font-weight="bold" font-family="monospace" text-anchor="middle">True Ans</text>
+        svg = `<svg width="360" height="100" viewBox="0 0 360 100">
+          <rect x="10" y="20" width="96" height="60" rx="10" fill="#1e293b" stroke="#fbbf24" stroke-width="2"/>
+          <text x="58" y="46" fill="#fde047" font-size="11" font-family="sans-serif" text-anchor="middle">Your Notes</text>
+          <text x="58" y="64" fill="#cbd5e1" font-size="10" font-family="monospace" text-anchor="middle">PDF / Rules</text>
+          <path d="M110 50 L144 50" stroke="#34d399" stroke-width="2"/>
+          <rect x="148" y="20" width="94" height="60" rx="10" fill="#10b981"/>
+          <text x="195" y="46" fill="#fff" font-size="11" font-weight="bold" font-family="sans-serif" text-anchor="middle">Find Line</text>
+          <text x="195" y="64" fill="#ecfdf5" font-size="10" font-family="monospace" text-anchor="middle">No Guessing</text>
+          <path d="M246 50 L276 50" stroke="#38bdf8" stroke-width="2"/>
+          <rect x="280" y="20" width="70" height="60" rx="10" fill="#3b82f6"/>
+          <text x="315" y="54" fill="#fff" font-size="11" font-weight="bold" font-family="sans-serif" text-anchor="middle">True Ans</text>
         </svg>`;
         brief = `<strong>Quick Knowledge:</strong> Standard AI can sometimes guess wrong (hallucinate). <strong>RAG</strong> searches your own notes first and uses those exact facts so the AI gives accurate answers.`;
       } else if (ch === "ch4") {
-        svg = `<svg width="360" height="105" viewBox="0 0 360 105">
-          <rect x="14" y="20" width="96" height="64" rx="8" fill="#7c3aed" stroke="#e9d5ff" stroke-width="2"/>
-          <text x="62" y="48" fill="#fff" font-size="12" font-weight="bold" font-family="monospace" text-anchor="middle">AI Agent</text>
-          <text x="62" y="66" fill="#ddd6fe" font-size="10" font-family="monospace" text-anchor="middle">Think &amp; Act</text>
-          <path d="M114 52 L152 52" stroke="#fde047" stroke-width="2.5"/>
-          <rect x="156" y="16" width="92" height="32" rx="6" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
-          <text x="202" y="36" fill="#93c5fd" font-size="10" font-family="monospace" text-anchor="middle">Email / DB Tool</text>
-          <rect x="156" y="56" width="92" height="32" rx="6" fill="#1e293b" stroke="#f87171" stroke-width="2"/>
-          <text x="202" y="76" fill="#fca5a5" font-size="10" font-family="monospace" text-anchor="middle">Human Check</text>
-          <rect x="264" y="28" width="84" height="48" rx="8" fill="#04aa6d" stroke="#fff" stroke-width="2"/>
-          <text x="306" y="56" fill="#fff" font-size="11" font-weight="bold" font-family="monospace" text-anchor="middle">Safe Done</text>
+        svg = `<svg width="360" height="100" viewBox="0 0 360 100">
+          <rect x="14" y="18" width="96" height="64" rx="10" fill="#6366f1"/>
+          <text x="62" y="46" fill="#fff" font-size="12" font-weight="bold" font-family="sans-serif" text-anchor="middle">AI Agent</text>
+          <text x="62" y="64" fill="#e0e7ff" font-size="10" font-family="monospace" text-anchor="middle">Think &amp; Act</text>
+          <path d="M114 50 L152 50" stroke="#94a3b8" stroke-width="2"/>
+          <rect x="156" y="14" width="92" height="32" rx="8" fill="#1e293b" stroke="#38bdf8" stroke-width="1.5"/>
+          <text x="202" y="34" fill="#93c5fd" font-size="10" font-family="monospace" text-anchor="middle">Email / DB Tool</text>
+          <rect x="156" y="54" width="92" height="32" rx="8" fill="#1e293b" stroke="#f87171" stroke-width="1.5"/>
+          <text x="202" y="74" fill="#fca5a5" font-size="10" font-family="monospace" text-anchor="middle">Human Check</text>
+          <rect x="264" y="26" width="84" height="48" rx="10" fill="#10b981"/>
+          <text x="306" y="54" fill="#fff" font-size="11" font-weight="bold" font-family="sans-serif" text-anchor="middle">Safe Done</text>
         </svg>`;
         brief = `<strong>Quick Knowledge:</strong> An AI Agent doesn't just chat — it uses tools to complete tasks and pauses for human approval before risky actions.`;
       } else {
-        svg = `<svg width="360" height="105" viewBox="0 0 360 105">
-          <rect x="14" y="22" width="96" height="60" rx="8" fill="#1e293b" stroke="#f87171" stroke-width="2"/>
-          <text x="62" y="48" fill="#fca5a5" font-size="11" font-family="monospace" text-anchor="middle">Guardrail</text>
-          <text x="62" y="66" fill="#fff" font-size="10" font-family="monospace" text-anchor="middle">Block PII</text>
-          <path d="M114 52 L144 52" stroke="#34d399" stroke-width="2.5"/>
-          <rect x="148" y="22" width="96" height="60" rx="8" fill="#04aa6d" stroke="#fff" stroke-width="2"/>
-          <text x="196" y="48" fill="#fff" font-size="11" font-weight="bold" font-family="monospace" text-anchor="middle">Auto Evals</text>
-          <text x="196" y="66" fill="#dcfce7" font-size="10" font-family="monospace" text-anchor="middle">95%+ Score</text>
-          <path d="M248 52 L276 52" stroke="#fde047" stroke-width="2.5"/>
-          <rect x="280" y="22" width="70" height="60" rx="8" fill="#b45309" stroke="#fde68a" stroke-width="2"/>
-          <text x="315" y="56" fill="#fff" font-size="11" font-weight="bold" font-family="monospace" text-anchor="middle">LIVE!</text>
-        </svg>`;
-        brief = `<strong>Quick Knowledge:</strong> Production AI is reliable and job-ready only when protected by <strong>Automated Evals (Tests)</strong> and <strong>Privacy Guardrails</strong>.`;
-      }
-      return { svg, brief };
-    }
-
-    function getLessonVisualAndBrief(l) {
-      const id = l.id;
-      const ch = CHAPTERS[chapIdx].id;
-      let svg = "";
-      let brief = "";
-      if (ch === "ch1") {
-        svg = `<svg width="360" height="105" viewBox="0 0 360 105">
-          <rect x="12" y="18" width="110" height="68" rx="8" fill="#1e293b" stroke="#38bdf8" stroke-width="2.5"/>
-          <text x="67" y="40" fill="#93c5fd" font-size="11" font-family="monospace" text-anchor="middle">BOX (Variable)</text>
-          <rect x="26" y="48" width="82" height="26" rx="4" fill="#04aa6d"/>
-          <text x="67" y="65" fill="#fff" font-size="12" font-weight="bold" font-family="monospace" text-anchor="middle">"${l.defaultInput.trim().slice(0,10)}"</text>
-          <path d="M132 52 L175 52" stroke="#fde047" stroke-width="3" marker-end="url(#arr)"/>
-          <rect x="185" y="18" width="160" height="68" rx="8" fill="#111827" stroke="#fde047" stroke-width="2.5"/>
-          <text x="265" y="44" fill="#fde047" font-size="11" font-family="monospace" text-anchor="middle">Python Logic</text>
-          <text x="265" y="66" fill="#e2e8f0" font-size="11" font-family="monospace" text-anchor="middle">Clean Output!</text>
-          <defs><marker id="arr" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#fde047"/></marker></defs>
-        </svg>`;
-        brief = `<strong>Quick Knowledge:</strong> Python is one of the easiest programming languages in the world — it reads almost like plain English. In <strong>${l.title}</strong>, you practice storing and processing real data step by step.`;
-      } else if (ch === "ch2") {
-        svg = `<svg width="360" height="105" viewBox="0 0 360 105">
-          <rect x="10" y="24" width="90" height="56" rx="8" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
-          <text x="55" y="56" fill="#fff" font-size="12" font-family="monospace" text-anchor="middle">App / User</text>
-          <path d="M105 44 L145 44" stroke="#34d399" stroke-width="2.5"/>
-          <rect x="150" y="20" width="92" height="64" rx="8" fill="#04aa6d" stroke="#fff" stroke-width="2"/>
-          <text x="196" y="48" fill="#fff" font-size="11" font-weight="bold" font-family="monospace" text-anchor="middle">FastAPI</text>
-          <text x="196" y="66" fill="#dcfce7" font-size="10" font-family="monospace" text-anchor="middle">JSON { }</text>
-          <path d="M246 44 L276 44" stroke="#fde047" stroke-width="2.5"/>
-          <rect x="280" y="24" width="70" height="56" rx="8" fill="#7c3aed" stroke="#e9d5ff" stroke-width="2"/>
-          <text x="315" y="56" fill="#fff" font-size="12" font-weight="bold" font-family="monospace" text-anchor="middle">AI API</text>
-        </svg>`;
-        brief = `<strong>Quick Knowledge:</strong> Websites and AI models communicate using <strong>JSON</strong> and <strong>APIs</strong>. Your Python backend (FastAPI) receives a question and returns the AI's reply.`;
-      } else if (ch === "ch3") {
-        svg = `<svg width="360" height="105" viewBox="0 0 360 105">
-          <rect x="10" y="22" width="96" height="60" rx="8" fill="#1e293b" stroke="#fbbf24" stroke-width="2"/>
-          <text x="58" y="48" fill="#fde047" font-size="11" font-family="monospace" text-anchor="middle">Your Notes</text>
-          <text x="58" y="66" fill="#cbd5e1" font-size="10" font-family="monospace" text-anchor="middle">PDF / Rules</text>
-          <path d="M110 52 L144 52" stroke="#34d399" stroke-width="2.5"/>
-          <rect x="148" y="22" width="94" height="60" rx="8" fill="#04aa6d" stroke="#fff" stroke-width="2"/>
-          <text x="195" y="48" fill="#fff" font-size="11" font-weight="bold" font-family="monospace" text-anchor="middle">Find Line</text>
-          <text x="195" y="66" fill="#dcfce7" font-size="10" font-family="monospace" text-anchor="middle">No Guessing</text>
-          <path d="M246 52 L276 52" stroke="#38bdf8" stroke-width="2.5"/>
-          <rect x="280" y="22" width="70" height="60" rx="8" fill="#2563eb" stroke="#bfdbfe" stroke-width="2"/>
-          <text x="315" y="56" fill="#fff" font-size="11" font-weight="bold" font-family="monospace" text-anchor="middle">True Ans</text>
-        </svg>`;
-        brief = `<strong>Quick Knowledge:</strong> Standard AI can sometimes guess wrong (hallucinate). <strong>RAG</strong> searches your own notes first and uses those exact facts so the AI gives accurate answers.`;
-      } else if (ch === "ch4") {
-        svg = `<svg width="360" height="105" viewBox="0 0 360 105">
-          <rect x="14" y="20" width="96" height="64" rx="8" fill="#7c3aed" stroke="#e9d5ff" stroke-width="2"/>
-          <text x="62" y="48" fill="#fff" font-size="12" font-weight="bold" font-family="monospace" text-anchor="middle">AI Agent</text>
-          <text x="62" y="66" fill="#ddd6fe" font-size="10" font-family="monospace" text-anchor="middle">Think &amp; Act</text>
-          <path d="M114 52 L152 52" stroke="#fde047" stroke-width="2.5"/>
-          <rect x="156" y="16" width="92" height="32" rx="6" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
-          <text x="202" y="36" fill="#93c5fd" font-size="10" font-family="monospace" text-anchor="middle">Email / DB Tool</text>
-          <rect x="156" y="56" width="92" height="32" rx="6" fill="#1e293b" stroke="#f87171" stroke-width="2"/>
-          <text x="202" y="76" fill="#fca5a5" font-size="10" font-family="monospace" text-anchor="middle">Human Check</text>
-          <rect x="264" y="28" width="84" height="48" rx="8" fill="#04aa6d" stroke="#fff" stroke-width="2"/>
-          <text x="306" y="56" fill="#fff" font-size="11" font-weight="bold" font-family="monospace" text-anchor="middle">Safe Done</text>
-        </svg>`;
-        brief = `<strong>Quick Knowledge:</strong> An AI Agent doesn't just chat — it uses tools to complete tasks and pauses for human approval before risky actions.`;
-      } else {
-        svg = `<svg width="360" height="105" viewBox="0 0 360 105">
-          <rect x="14" y="22" width="96" height="60" rx="8" fill="#1e293b" stroke="#f87171" stroke-width="2"/>
-          <text x="62" y="48" fill="#fca5a5" font-size="11" font-family="monospace" text-anchor="middle">Guardrail</text>
-          <text x="62" y="66" fill="#fff" font-size="10" font-family="monospace" text-anchor="middle">Block PII</text>
-          <path d="M114 52 L144 52" stroke="#34d399" stroke-width="2.5"/>
-          <rect x="148" y="22" width="96" height="60" rx="8" fill="#04aa6d" stroke="#fff" stroke-width="2"/>
-          <text x="196" y="48" fill="#fff" font-size="11" font-weight="bold" font-family="monospace" text-anchor="middle">Auto Evals</text>
-          <text x="196" y="66" fill="#dcfce7" font-size="10" font-family="monospace" text-anchor="middle">95%+ Score</text>
-          <path d="M248 52 L276 52" stroke="#fde047" stroke-width="2.5"/>
-          <rect x="280" y="22" width="70" height="60" rx="8" fill="#b45309" stroke="#fde68a" stroke-width="2"/>
-          <text x="315" y="56" fill="#fff" font-size="11" font-weight="bold" font-family="monospace" text-anchor="middle">LIVE!</text>
+        svg = `<svg width="360" height="100" viewBox="0 0 360 100">
+          <rect x="14" y="20" width="96" height="60" rx="10" fill="#1e293b" stroke="#f87171" stroke-width="2"/>
+          <text x="62" y="46" fill="#fca5a5" font-size="11" font-family="sans-serif" text-anchor="middle">Guardrail</text>
+          <text x="62" y="64" fill="#fff" font-size="10" font-family="monospace" text-anchor="middle">Block PII</text>
+          <path d="M114 50 L144 50" stroke="#34d399" stroke-width="2"/>
+          <rect x="148" y="20" width="96" height="60" rx="10" fill="#10b981"/>
+          <text x="196" y="46" fill="#fff" font-size="11" font-weight="bold" font-family="sans-serif" text-anchor="middle">Auto Evals</text>
+          <text x="196" y="64" fill="#ecfdf5" font-size="10" font-family="monospace" text-anchor="middle">95%+ Score</text>
+          <path d="M248 50 L276 50" stroke="#fbbf24" stroke-width="2"/>
+          <rect x="280" y="20" width="70" height="60" rx="10" fill="#d97706"/>
+          <text x="315" y="54" fill="#fff" font-size="11" font-weight="bold" font-family="sans-serif" text-anchor="middle">LIVE</text>
         </svg>`;
         brief = `<strong>Quick Knowledge:</strong> Production AI is reliable and job-ready only when protected by <strong>Automated Evals (Tests)</strong> and <strong>Privacy Guardrails</strong>.`;
       }
@@ -885,7 +780,7 @@
       document.getElementById("brief-box").innerHTML = vb.brief;
       document.getElementById("xp-pop").classList.remove("show");
       document.getElementById("input-area").innerHTML =
-        `<label style="display:block;font-size:11.5px;color:#94a3b8;margin-bottom:4px;">${l.inputLabel}</label>
+        `<label style="display:block;font-size:12px;color:#94a3b8;margin-bottom:4px;">${l.inputLabel}</label>
          <input id="user-input" type="text" value="${l.defaultInput.replace(/"/g, "&quot;")}" />`;
       document.getElementById("code-box").value = l.starterCode;
       document.getElementById("output-box").textContent = "Output will appear here...";
@@ -913,7 +808,7 @@
             if (window.syncProgressToCloud) window.syncProgressToCloud();
           } else {
             qs.className = "banner err";
-            qs.textContent = "Dobara try karein — upar Tutor note dekhein.";
+            qs.textContent = "Try again — check the brief knowledge above.";
           }
         };
         qOpts.appendChild(b);
@@ -926,8 +821,8 @@
       CHAPTERS.forEach((ch, cIdx) => {
         const done = ch.lessons.filter((l) => passedSet.has(l.id)).length;
         const card = document.createElement("div");
-        card.className = "rm-card";
-        card.innerHTML = `<div class="rm-head"><span>${ch.title}</span><span>${done}/${ch.lessons.length}</span></div>`;
+        card.className = "card";
+        card.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;"><span style="font-family:'Outfit',sans-serif;font-weight:700;font-size:15px;">${ch.title}</span><span class="hud-pill">${done}/${ch.lessons.length}</span></div>`;
         ch.lessons.forEach((l) => {
           const isDone = passedSet.has(l.id);
           const item = document.createElement("button");
@@ -945,9 +840,9 @@
         body.appendChild(card);
       });
       const proj = document.createElement("div");
-      proj.className = "rm-card";
+      proj.className = "card";
       proj.innerHTML = `
-        <div class="rm-head"><span>06 • PORTFOLIO PROJECTS</span><span>1/3 BUILT</span></div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;"><span style="font-family:'Outfit',sans-serif;font-weight:700;font-size:15px;">06 • PORTFOLIO PROJECTS</span><span class="hud-pill">1/3 BUILT</span></div>
         <div class="rm-item done"><span>Project 1: Hybrid RAG + Eval Scoreboard</span><span>BUILT</span></div>
         <div class="rm-item upcoming"><span>Project 2: Custom MCP Server + Agent</span><span>UPCOMING</span></div>
         <div class="rm-item upcoming"><span>Project 3: Live Docker Capstone</span><span>UPCOMING</span></div>`;
