@@ -566,6 +566,18 @@ fun PathTab(
         item {
             Card(shape = RoundedCornerShape(14.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
                 Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Image(
+                            painter = painterResource(id = R.drawable.hero_ai_engineer),
+                            contentDescription = "AI Engineer",
+                            contentScale = ContentScale.Crop,
+                            modifier = Modifier.size(60.dp, 46.dp).clip(RoundedCornerShape(10.dp))
+                        )
+                        Column {
+                            Text("AI Engineer Practical Track", fontWeight = FontWeight.ExtraBold, fontSize = 14.sp)
+                            Text("₹6–50 LPA • 2 Hrs/Day • ${allLessons.size} Quests", fontSize = 11.5.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                    }
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                         Text("YOUR PROGRESS • ${rank.uppercase()}", fontSize = 11.5.sp, fontWeight = FontWeight.Bold, color = IndigoAccent)
                         Text("🔥 $streak Day Streak", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = EmeraldOk)

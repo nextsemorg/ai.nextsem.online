@@ -642,6 +642,13 @@
       <!-- TAB 1: LEARNING PATH -->
       <section id="pane-map" class="view-pane active">
         <div id="home-progress-hero" class="card" style="border-left:4px solid var(--ok);">
+          <div style="display:flex;align-items:center;gap:12px;margin-bottom:10px;padding:10px;border-radius:12px;background:var(--outer-bg);border:1px solid var(--border);">
+            <img src="/assets/hero-ai-engineer.jpg" alt="AI Engineer" style="width:68px;height:52px;object-fit:cover;border-radius:10px;flex-shrink:0;" />
+            <div style="min-width:0;">
+              <div style="font-size:13.5px;font-weight:800;">AI Engineer Practical Track</div>
+              <div style="font-size:11.5px;color:var(--muted);">₹6–50 LPA India Target • 2 Hrs/Day • 44 Quests</div>
+            </div>
+          </div>
           <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
             <span class="eyebrow" id="hp-rank">YOUR LIVE PROGRESS • NOVICE</span>
             <span class="hud-pill" id="hp-streak" style="background:var(--ok-soft);color:var(--ok-ink);">🔥 1 Day Streak</span>
@@ -696,6 +703,22 @@
           </div>
         </div>
         <div id="path-list" class="path-list"></div>
+
+        <div class="card" style="margin-top:12px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;">
+            <span class="eyebrow">Live AI Jobs (Naukri, LinkedIn &amp; Global)</span>
+            <button class="btn" style="min-height:30px;padding:3px 9px;font-size:11px;" onclick="loadLiveJobsCarousel(true)">↻ Refresh</button>
+          </div>
+          <div class="marquee-wrap"><div id="jobs-marquee-track-home" class="marquee-track"></div></div>
+        </div>
+
+        <div class="card">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;">
+            <span class="eyebrow">AI Engineer Scope 2027 &amp; Ahead (YouTube)</span>
+            <button class="btn" style="min-height:30px;padding:3px 9px;font-size:11px;" onclick="loadScopeVideosCarousel(true)">↻ Shuffle</button>
+          </div>
+          <div class="marquee-wrap"><div id="yt-marquee-track-home" class="marquee-track slow"></div></div>
+        </div>
       </section>
 
       <!-- TAB 2: LESSON & PRACTICE -->
@@ -1340,8 +1363,11 @@
         const tag = isDone
           ? '<span class="pill-tag">DONE</span>'
           : (!unlocked ? '<span class="pill-tag" style="background:#64748b;">LOCKED</span>' : (isCur ? '<span class="pill-tag">START</span>' : ""));
+        const thumbMap = { "01": "/assets/lesson-01-variables.jpg", "02": "/assets/lesson-02-math.jpg", "03": "/assets/lesson-03-strings.jpg", "04": "/assets/lesson-04-ifelse.jpg" };
+        const thumbHtml = thumbMap[l.id] ? `<img src="${thumbMap[l.id]}" alt="" style="width:48px;height:36px;object-fit:cover;border-radius:8px;flex-shrink:0;border:1px solid var(--border);" />` : "";
         btn.innerHTML =
           `<span class="node-circle">${isDone ? "✓" : (!unlocked ? "🔒" : l.id)}</span>` +
+          thumbHtml +
           `<div class="node-info"><div class="node-title">${l.title.replace(/^\d+\.\s*/, "")}</div><div class="node-meta">${l.phase}</div><div style="font-size:11.5px;color:var(--accent);margin-top:3px;line-height:1.35;">🎯 ${(l.explain || "").slice(0, 95)}${(l.explain || "").length > 95 ? "..." : ""}</div></div>` +
           tag;
         btn.onclick = () => {
@@ -1622,6 +1648,7 @@
         seenUrls.add(j.url);
         return true;
       });
+      const homeTrack = document.getElementById("jobs-marquee-track-home");
       track.style.animationDuration = Math.max(90, combined.length * 2.2) + "s";
       const html = [...combined, ...combined].map((j) => `
         <a class="job-card" href="${j.url}" target="_blank" rel="noopener noreferrer">
@@ -1632,6 +1659,10 @@
           <div class="job-apply">Apply on Site →</div>
         </a>`).join("");
       track.innerHTML = html;
+      if (homeTrack) {
+        homeTrack.style.animationDuration = track.style.animationDuration;
+        homeTrack.innerHTML = html;
+      }
     }
 
     const SCOPE_2027_VIDEOS = [
@@ -1654,8 +1685,9 @@
         seenIds.add(v.id);
         return true;
       });
+      const ytHome = document.getElementById("yt-marquee-track-home");
       track.style.animationDuration = Math.max(100, vids.length * 2.5) + "s";
-      track.innerHTML = [...vids, ...vids].map((v) => `
+      const ytHtml = [...vids, ...vids].map((v) => `
         <a class="yt-card" href="https://www.youtube.com/watch?v=${v.id}" target="_blank" rel="noopener noreferrer">
           <img class="yt-thumb" src="https://i.ytimg.com/vi/${v.id}/hqdefault.jpg" alt="${v.title}" loading="lazy" />
           <div class="yt-body">
@@ -1663,6 +1695,11 @@
             <div class="yt-ch">${v.ch} • Watch on YouTube →</div>
           </div>
         </a>`).join("");
+      track.innerHTML = ytHtml;
+      if (ytHome) {
+        ytHome.style.animationDuration = track.style.animationDuration;
+        ytHome.innerHTML = ytHtml;
+      }
     }
 
     window.renderDashboardConnections = async () => {
