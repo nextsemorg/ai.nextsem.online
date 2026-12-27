@@ -8,7 +8,10 @@ import android.os.Bundle
 import androidx.core.content.ContextCompat
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.ui.platform.LocalView
+import androidx.core.view.WindowCompat
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -24,6 +27,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import android.widget.Toast
 import com.google.android.gms.auth.api.signin.GoogleSignIn
 import com.google.android.gms.auth.api.signin.GoogleSignInClient
 import com.google.android.gms.auth.api.signin.GoogleSignInOptions
@@ -34,6 +38,7 @@ import com.google.android.play.core.install.model.UpdateAvailability
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.FirebaseUser
 import com.google.firebase.auth.GoogleAuthProvider
+import com.google.firebase.auth.OAuthProvider
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.SetOptions
 import com.google.firebase.messaging.FirebaseMessaging
@@ -59,24 +64,66 @@ class MainActivity : ComponentActivity() {
     private lateinit var googleSignInClient: GoogleSignInClient
 
     private var currentUserState by mutableStateOf<FirebaseUser?>(null)
+    private var authErrorState by mutableStateOf("")
+    private var isSigningIn by mutableStateOf(false)
 
     private val notifPermLauncher = registerForActivityResult(ActivityResultContracts.RequestPermission()) { _ -> }
+
+    private fun startWebGoogleFallback() {
+        val provider = OAuthProvider.newBuilder("google.com").build()
+        auth.startActivityForSignInWithProvider(this, provider)
+            .addOnSuccessListener {
+                isSigningIn = false
+                authErrorState = ""
+                currentUserState = auth.currentUser
+            }
+            .addOnFailureListener { e ->
+                isSigningIn = false
+                authErrorState = "Sign-In failed: ${e.localizedMessage ?: "Unknown error"}"
+            }
+    }
 
     private val signInLauncher = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { res ->
         val task = GoogleSignIn.getSignedInAccountFromIntent(res.data)
         try {
             val account = task.getResult(ApiException::class.java)
-            val idToken = account.idToken ?: return@registerForActivityResult
+            val idToken = account.idToken
+            if (idToken == null) {
+                startWebGoogleFallback()
+                return@registerForActivityResult
+            }
             auth.signInWithCredential(GoogleAuthProvider.getCredential(idToken, null))
-                .addOnSuccessListener { currentUserState = auth.currentUser }
-        } catch (_: Exception) {}
+                .addOnSuccessListener {
+                    isSigningIn = false
+                    authErrorState = ""
+                    currentUserState = auth.currentUser
+                }
+                .addOnFailureListener { e ->
+                    isSigningIn = false
+                    authErrorState = "Firebase Auth error: ${e.localizedMessage}"
+                }
+        } catch (e: ApiException) {
+            if (e.statusCode == 12501) {
+                isSigningIn = false
+                authErrorState = "Sign-In cancelled. Please choose your Google account."
+            } else {
+                // Fallback to Firebase OAuthProvider (works even if Play App Signing SHA-1 differs)
+                startWebGoogleFallback()
+            }
+        } catch (e: Exception) {
+            isSigningIn = false
+            authErrorState = "Sign-In error: ${e.localizedMessage}"
+        }
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        enableEdgeToEdge()
 
+        val webClientId = runCatching { getString(R.string.default_web_client_id) }
+            .getOrDefault("454349991008-92mdsqhf4sfog109tu6n6l0pgtmqb7e5.apps.googleusercontent.com")
         val gso = GoogleSignInOptions.Builder(GoogleSignInOptions.DEFAULT_SIGN_IN)
-            .requestIdToken("454349991008-92mdsqhf4sfog109tu6n6l0pgtmqb7e5.apps.googleusercontent.com")
+            .requestIdToken(webClientId)
             .requestEmail()
             .build()
         googleSignInClient = GoogleSignIn.getClient(this, gso)
@@ -135,13 +182,34 @@ class MainActivity : ComponentActivity() {
                 prefs.edit().putString("theme", themeMode).apply()
             }
 
+            val isLightTheme = themeMode == "light"
+            val view = LocalView.current
+            SideEffect {
+                WindowCompat.getInsetsController(window, view).apply {
+                    isAppearanceLightStatusBars = isLightTheme
+                    isAppearanceLightNavigationBars = isLightTheme
+                }
+            }
+
             MaterialTheme(colorScheme = colors) {
+                Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
                 val user = currentUserState
                 if (user == null) {
                     LandingHeroScreen(
-                        onSignIn = { signInLauncher.launch(googleSignInClient.signInIntent) },
+                        onSignIn = {
+                            authErrorState = ""
+                            isSigningIn = true
+                            try {
+                                signInLauncher.launch(googleSignInClient.signInIntent)
+                            } catch (e: Exception) {
+                                Toast.makeText(this@MainActivity, "Opening browser sign-in...", Toast.LENGTH_SHORT).show()
+                                startWebGoogleFallback()
+                            }
+                        },
                         onCycleTheme = { cycleTheme() },
-                        themeIcon = themeIcon
+                        themeIcon = themeIcon,
+                        authError = authErrorState,
+                        isSigningIn = isSigningIn
                     )
                 } else {
                     var loaded by remember(user.uid) { mutableStateOf(false) }
@@ -392,6 +460,7 @@ class MainActivity : ComponentActivity() {
                             }
                         }
                     }
+                }
                 }
             }
         }

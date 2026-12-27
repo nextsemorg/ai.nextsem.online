@@ -41,13 +41,16 @@ val EmeraldOk = Color(0xFF10B981)
 fun LandingHeroScreen(
     onSignIn: () -> Unit,
     onCycleTheme: () -> Unit,
-    themeIcon: String
+    themeIcon: String,
+    authError: String = "",
+    isSigningIn: Boolean = false
 ) {
     val scroll = rememberScrollState()
     Column(
         modifier = Modifier
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background)
+            .systemBarsPadding()
             .verticalScroll(scroll)
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)
@@ -72,9 +75,15 @@ fun LandingHeroScreen(
                 OutlinedButton(onClick = onCycleTheme, contentPadding = PaddingValues(horizontal = 10.dp)) {
                     Text(themeIcon, fontSize = 15.sp)
                 }
-                Button(onClick = onSignIn, colors = ButtonDefaults.buttonColors(containerColor = IndigoAccent)) {
-                    Text("Sign In", fontWeight = FontWeight.Bold)
+                Button(onClick = onSignIn, enabled = !isSigningIn, colors = ButtonDefaults.buttonColors(containerColor = IndigoAccent)) {
+                    Text(if (isSigningIn) "..." else "Sign In", fontWeight = FontWeight.Bold)
                 }
+            }
+        }
+
+        if (authError.isNotEmpty()) {
+            Card(colors = CardDefaults.cardColors(containerColor = Color(0xFFFEE2E2)), shape = RoundedCornerShape(12.dp)) {
+                Text(authError, color = Color(0xFFB91C1C), fontWeight = FontWeight.SemiBold, fontSize = 13.sp, modifier = Modifier.padding(12.dp))
             }
         }
 
@@ -92,14 +101,15 @@ fun LandingHeroScreen(
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     StatChip("₹6–50 LPA", "India Salary", Modifier.weight(1f))
                     StatChip("2 Hrs/Day", "Daily Class", Modifier.weight(1f))
-                    StatChip("25 Quests", "Zero to Job", Modifier.weight(1f))
+                    StatChip("35 Quests", "Zero to Job", Modifier.weight(1f))
                 }
                 Button(
                     onClick = onSignIn,
+                    enabled = !isSigningIn,
                     modifier = Modifier.fillMaxWidth().height(50.dp),
                     colors = ButtonDefaults.buttonColors(containerColor = IndigoAccent)
                 ) {
-                    Text("Start Your Career (Google Sign-In) →", fontWeight = FontWeight.Bold, fontSize = 15.sp)
+                    Text(if (isSigningIn) "Signing In..." else "Start Your Career (Google Sign-In) →", fontWeight = FontWeight.Bold, fontSize = 15.sp)
                 }
             }
         }
@@ -184,6 +194,7 @@ fun OnboardingScreen(
         modifier = Modifier
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background)
+            .systemBarsPadding()
             .verticalScroll(rememberScrollState())
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
