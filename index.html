@@ -57,6 +57,7 @@
       --ok-ink: #34d399;
       --shadow: 0 4px 24px -2px rgba(0, 0, 0, 0.45);
     }
+    html { scroll-behavior: smooth; }
     * { box-sizing: border-box; }
     body {
       margin: 0;
@@ -80,7 +81,7 @@
       position: relative;
       transition: max-width 0.2s ease;
     }
-    .app-frame.landing-wide { max-width: 1060px; }
+    .app-frame.landing-wide { max-width: 980px; }
     @media (max-width: 640px) {
       .app-frame { border-left: none; border-right: none; }
     }
@@ -89,15 +90,47 @@
       min-height: 64px;
       background: var(--surface);
       border-bottom: 1px solid var(--border);
-      padding: 8px 14px;
+      padding: calc(8px + env(safe-area-inset-top, 0px)) 14px 8px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
+      gap: 10px;
       position: sticky;
       top: 0;
       z-index: 30;
     }
+    .topbar-nav {
+      display: none; align-items: center; gap: 4px;
+      background: var(--outer-bg); padding: 4px; border-radius: 999px;
+      border: 1px solid var(--border);
+    }
+    .topbar-link {
+      font-size: 12.5px; font-weight: 600; color: var(--muted);
+      text-decoration: none; padding: 6px 12px; border-radius: 999px;
+      border: none; background: transparent; cursor: pointer; white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+    .topbar-link:hover, .topbar-link.active {
+      background: var(--surface); color: var(--accent); box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+    }
+    @media (min-width: 760px) {
+      .topbar-nav { display: inline-flex; }
+    }
+    .mobile-jump-strip {
+      display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 12px;
+      -webkit-overflow-scrolling: touch; scrollbar-width: none;
+    }
+    .mobile-jump-strip::-webkit-scrollbar { display: none; }
+    .mobile-jump-pill {
+      flex-shrink: 0; font-size: 12px; font-weight: 600;
+      padding: 7px 12px; border-radius: 999px;
+      border: 1px solid var(--border); background: var(--surface); color: var(--ink);
+      text-decoration: none;
+    }
+    @media (min-width: 760px) {
+      .mobile-jump-strip { display: none; }
+    }
+    .card[id] { scroll-margin-top: 76px; }
     .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
     .logo-img {
       width: 40px; height: 40px; border-radius: 11px;
@@ -381,10 +414,23 @@
           <div class="brand-sub">learn with NextSem</div>
         </div>
       </div>
+      <nav id="topbar-guest-nav" class="topbar-nav" aria-label="Landing Navigation">
+        <a class="topbar-link" href="#sec-role">AI Role</a>
+        <a class="topbar-link" href="#sec-salaries">India Salaries</a>
+        <a class="topbar-link" href="#sec-video">Video</a>
+        <a class="topbar-link" href="#sec-track">Sem 1–6</a>
+      </nav>
+      <nav id="topbar-app-nav" class="topbar-nav" style="display:none;" aria-label="App Navigation">
+        <button class="topbar-link active" id="top-nav-map" onclick="switchTab('map')">Learn</button>
+        <button class="topbar-link" id="top-nav-practice" onclick="switchTab('practice')">Practice</button>
+        <button class="topbar-link" id="top-nav-roadmap" onclick="switchTab('roadmap')">Roadmap</button>
+        <a class="topbar-link" href="/resume/">Resume</a>
+      </nav>
       <div class="hud-right">
         <span class="hud-pill auth-only" style="display:none;" id="hud-xp">0 XP</span>
         <span class="hud-pill auth-only" style="display:none;" id="hud-streak">1D</span>
-        <button id="top-signin-btn" class="btn btn-primary" style="min-height:38px;padding:6px 12px;font-size:12px;" onclick="signInGoogle()">Sign In</button>
+        <button id="theme-cycle-btn" class="icon-btn" onclick="cycleTheme()" title="Switch Theme (Light / Dark / Coffee)" aria-label="Switch Theme" style="font-size:15px;">☀️</button>
+        <button id="top-signin-btn" class="btn btn-primary" style="min-height:40px;padding:6px 13px;font-size:12.5px;" onclick="signInGoogle()">Sign In</button>
         <button class="icon-btn" onclick="toggleDrawer()" aria-label="Menu">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
         </button>
@@ -408,6 +454,12 @@
 
     <!-- NON-SIGNED-IN LANDING HERO PAGE -->
     <div id="landing-gate" class="landing-wrap">
+      <div class="mobile-jump-strip" aria-label="Quick Sections">
+        <a class="mobile-jump-pill" href="#sec-role">AI Role</a>
+        <a class="mobile-jump-pill" href="#sec-salaries">India Salaries</a>
+        <a class="mobile-jump-pill" href="#sec-video">Career Video</a>
+        <a class="mobile-jump-pill" href="#sec-track">Sem 1–6 Track</a>
+      </div>
       <div class="hero-box">
         <div class="hero-grid">
           <div>
@@ -430,7 +482,7 @@
         </div>
       </div>
 
-      <div class="card">
+      <div id="sec-role" class="card">
         <div class="eyebrow" style="margin-bottom:8px;">What Does an AI Engineer Do in Real Life?</div>
         <div class="human-flow">
           <div class="flow-step"><strong>1. Python &amp; APIs</strong><span>Build fast backends with Python, JSON, FastAPI &amp; PostgreSQL.</span></div>
@@ -440,7 +492,7 @@
         </div>
       </div>
 
-      <div class="card">
+      <div id="sec-salaries" class="card">
         <div class="eyebrow" style="margin-bottom:6px;">India Job Market &amp; Exact Fresher Salaries</div>
         <p class="muted" style="font-size:13px;margin:0 0 8px;">Strong hiring across <strong>Noida, Gurugram, Bengaluru, Hyderabad &amp; Pune</strong> for engineers who ship production AI systems:</p>
         <div style="overflow-x:auto;">
@@ -469,7 +521,7 @@
         </div>
       </div>
 
-      <div class="card">
+      <div id="sec-video" class="card">
         <div class="eyebrow" style="margin-bottom:6px;">Watch: AI Engineer Roadmap &amp; Career Overview</div>
         <p style="font-size:13px;color:var(--muted);margin:0 0 10px;">Understand why companies hire AI Engineers 10x more than traditional ML researchers:</p>
         <div class="video-wrap">
@@ -477,7 +529,7 @@
         </div>
       </div>
 
-      <div class="card">
+      <div id="sec-track" class="card">
         <div class="eyebrow" style="margin-bottom:6px;">Your Sem 1 to Sem 6 Track</div>
         <div class="human-flow">
           <div class="flow-step" style="border-color:var(--ok);background:var(--ok-soft);"><strong>Sem 1: Completed ✓</strong><span>Basic Computer Knowledge</span></div>
@@ -752,6 +804,10 @@
 
       if (user) {
         if (topSignIn) topSignIn.style.display = "none";
+        const gNav = document.getElementById("topbar-guest-nav");
+        const aNav = document.getElementById("topbar-app-nav");
+        if (gNav) gNav.style.display = "none";
+        if (aNav) aNav.style.display = "";
         document.querySelectorAll(".auth-only").forEach((el) => (el.style.display = "inline-flex"));
         line.innerHTML = `Signed in as <strong>${user.displayName || user.email}</strong><br><span style="font-size:11.5px;">${user.email}</span>`;
         if (avatarEl) {
@@ -845,6 +901,13 @@
       document.querySelectorAll(".theme-opt").forEach((b) => {
         b.classList.toggle("active", b.getAttribute("data-t") === theme);
       });
+      const cyc = document.getElementById("theme-cycle-btn");
+      if (cyc) cyc.textContent = theme === "dark" ? "🌙" : theme === "coffee" ? "☕" : "☀️";
+    }
+    function cycleTheme() {
+      const order = ["light", "dark", "coffee"];
+      const cur = document.documentElement.getAttribute("data-theme") || "light";
+      setTheme(order[(order.indexOf(cur) + 1) % order.length]);
     }
     function setDarkness(val) {
       document.body.style.filter = `brightness(${0.84 + (val / 100) * 0.16})`;
@@ -855,6 +918,8 @@
       ["map", "practice", "roadmap", "profile"].forEach((t) => {
         document.getElementById("pane-" + t).classList.toggle("active", t === tab);
         document.getElementById("nav-" + t).classList.toggle("active", t === tab);
+        const topBtn = document.getElementById("top-nav-" + t);
+        if (topBtn) topBtn.classList.toggle("active", t === tab);
       });
       if (tab === "roadmap") renderRoadmap();
       if (tab === "profile" && window.loadClassProgress) window.loadClassProgress();
