@@ -153,24 +153,23 @@
       border-radius: 14px; padding: 16px; margin-bottom: 14px;
       box-shadow: var(--shadow);
     }
-    /* Modern Chapter Header */
     .chap-header {
       display: flex; align-items: center; justify-content: space-between; gap: 12px;
-      background: linear-gradient(135deg, var(--accent) 0%, #4338ca 100%);
-      color: #fff; border-radius: 16px; padding: 16px; margin-bottom: 14px;
-      box-shadow: 0 8px 24px -4px rgba(99, 102, 241, 0.35);
+      background: var(--surface); color: var(--ink);
+      border: 1px solid var(--border); border-left: 4px solid var(--accent);
+      border-radius: 10px; padding: 14px 16px; margin-bottom: 14px;
     }
     .chap-kicker {
-      font-family: "JetBrains Mono", monospace; font-size: 11px;
-      font-weight: 600; opacity: 0.88; text-transform: uppercase; letter-spacing: 0.05em;
+      font-size: 11.5px; font-weight: 700; color: var(--accent);
+      text-transform: uppercase; letter-spacing: 0.04em;
     }
-    .chap-title { font-family: "Outfit", sans-serif; font-size: 18px; font-weight: 800; margin: 2px 0; }
-    .chap-sub { font-size: 12.5px; opacity: 0.9; }
+    .chap-title { font-size: 17px; font-weight: 700; margin: 2px 0; }
+    .chap-sub { font-size: 13px; color: var(--muted); }
     .chap-arrows { display: flex; gap: 6px; flex-shrink: 0; }
     .chap-arrows button {
-      width: 40px; height: 40px; border-radius: 10px;
-      border: 1px solid rgba(255,255,255,0.28); background: rgba(255,255,255,0.16);
-      color: #fff; font-size: 18px; font-weight: 700; cursor: pointer;
+      width: 38px; height: 38px; border-radius: 8px;
+      border: 1px solid var(--border); background: var(--outer-bg);
+      color: var(--ink); font-size: 18px; font-weight: 600; cursor: pointer;
     }
     /* Modern Learning Path Stepper */
     .path-list { display: flex; flex-direction: column; gap: 10px; }
@@ -213,10 +212,18 @@
     h1 { font-family: "Outfit", sans-serif; font-size: 21px; font-weight: 800; margin: 4px 0 8px; letter-spacing: -0.02em; }
     .lead { font-size: 14.5px; line-height: 1.65; color: var(--ink); margin: 0; }
     .visual-stage {
-      background: #0f172a; border-radius: 12px; padding: 12px;
-      display: flex; justify-content: center; align-items: center; margin-bottom: 10px;
+      background: var(--outer-bg); border: 1px solid var(--border); border-radius: 10px;
+      padding: 12px; margin-bottom: 10px;
     }
-    .visual-stage svg { max-width: 100%; height: auto; display: block; }
+    .human-flow {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px;
+    }
+    .flow-step {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 8px;
+      padding: 10px; font-size: 12.5px;
+    }
+    .flow-step strong { display: block; font-size: 13px; color: var(--ink); margin-bottom: 3px; }
+    .flow-step span { color: var(--muted); font-size: 11.5px; line-height: 1.4; display: block; }
     .brief-box {
       background: var(--ok-soft); border-left: 3px solid var(--ok);
       border-radius: 0 10px 10px 0; padding: 10px 12px; font-size: 13px; line-height: 1.55;
@@ -336,48 +343,26 @@
     <div class="view-area">
       <!-- TAB 1: LEARNING PATH -->
       <section id="pane-map" class="view-pane active">
-        <div class="card" style="background:linear-gradient(135deg, rgba(99,102,241,0.08) 0%, rgba(16,185,129,0.08) 100%);">
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;">
             <span class="eyebrow">2.5-Year BCA Career Guide</span>
             <button class="btn" style="min-height:32px;padding:4px 10px;font-size:11.5px;" onclick="const el=document.getElementById('hero-details'); el.style.display=el.style.display==='none'?'block':'none';">Show / Hide</button>
           </div>
-          <h1 style="font-size:20px;margin:0 0 6px;">What is an AI Engineer?</h1>
+          <h1 style="font-size:19px;margin:0 0 6px;">What is an AI Engineer?</h1>
           <p class="lead" style="font-size:13.5px;color:var(--muted);margin-bottom:10px;">
-            An <strong>AI Engineer</strong> builds real-world software, APIs, and autonomous agents powered by AI models (like Gemini, Claude &amp; GPT). Unlike traditional ML Researchers, you don't need heavy PhD math — you build <strong>production apps</strong> that companies pay <strong>6–12 LPA (freshers)</strong> up to <strong>20–50 LPA (top startups)</strong> for in India.
+            An <strong>AI Engineer</strong> builds practical software, APIs, and tools powered by AI models (like Gemini, Claude, and GPT). Unlike ML Researchers, you focus on building real products — with India salaries starting at <strong>6–12 LPA</strong> for freshers and reaching <strong>20–50 LPA</strong> at product startups.
           </p>
           <div id="hero-details">
-            <div class="visual-stage" style="margin-bottom:10px;">
-              <svg width="520" height="120" viewBox="0 0 520 120">
-                <rect x="8" y="18" width="108" height="84" rx="10" fill="#1e293b" stroke="#818cf8" stroke-width="2"/>
-                <text x="62" y="42" fill="#a5b4fc" font-size="11" font-weight="bold" font-family="sans-serif" text-anchor="middle">1. Python + APIs</text>
-                <text x="62" y="60" fill="#e2e8f0" font-size="10" font-family="monospace" text-anchor="middle">Logic, JSON,</text>
-                <text x="62" y="74" fill="#e2e8f0" font-size="10" font-family="monospace" text-anchor="middle">FastAPI, Git</text>
-                <text x="62" y="92" fill="#34d399" font-size="9" font-family="sans-serif" text-anchor="middle">Sem 2–3</text>
-
-                <path d="M120 60 L136 60" stroke="#94a3b8" stroke-width="2"/>
-                <rect x="140" y="18" width="108" height="84" rx="10" fill="#1e293b" stroke="#10b981" stroke-width="2"/>
-                <text x="194" y="42" fill="#34d399" font-size="11" font-weight="bold" font-family="sans-serif" text-anchor="middle">2. Smart RAG</text>
-                <text x="194" y="60" fill="#e2e8f0" font-size="10" font-family="monospace" text-anchor="middle">Search Notes,</text>
-                <text x="194" y="74" fill="#e2e8f0" font-size="10" font-family="monospace" text-anchor="middle">Cache, No Guess</text>
-                <text x="194" y="92" fill="#34d399" font-size="9" font-family="sans-serif" text-anchor="middle">Sem 4</text>
-
-                <path d="M252 60 L268 60" stroke="#94a3b8" stroke-width="2"/>
-                <rect x="272" y="18" width="108" height="84" rx="10" fill="#1e293b" stroke="#fbbf24" stroke-width="2"/>
-                <text x="326" y="42" fill="#fde047" font-size="11" font-weight="bold" font-family="sans-serif" text-anchor="middle">3. AI Agents</text>
-                <text x="326" y="60" fill="#e2e8f0" font-size="10" font-family="monospace" text-anchor="middle">Tools, MCP,</text>
-                <text x="326" y="74" fill="#e2e8f0" font-size="10" font-family="monospace" text-anchor="middle">Human Check</text>
-                <text x="326" y="92" fill="#fde047" font-size="9" font-family="sans-serif" text-anchor="middle">Sem 5</text>
-
-                <path d="M384 60 L400 60" stroke="#94a3b8" stroke-width="2"/>
-                <rect x="404" y="18" width="108" height="84" rx="10" fill="#04aa6d" stroke="#a7f3d0" stroke-width="2"/>
-                <text x="458" y="42" fill="#ffffff" font-size="11" font-weight="bold" font-family="sans-serif" text-anchor="middle">4. Live Career</text>
-                <text x="458" y="60" fill="#ecfdf5" font-size="10" font-family="monospace" text-anchor="middle">Evals, Docker,</text>
-                <text x="458" y="74" fill="#ecfdf5" font-size="10" font-family="monospace" text-anchor="middle">Naukri/LinkedIn</text>
-                <text x="458" y="92" fill="#fef08a" font-size="9" font-family="sans-serif" text-anchor="middle">Sem 6 Jobs</text>
-              </svg>
+            <div class="visual-stage">
+              <div class="human-flow">
+                <div class="flow-step"><strong>1. Python &amp; APIs</strong><span>Sem 2–3: Logic, JSON, FastAPI, Git</span></div>
+                <div class="flow-step"><strong>2. Smart RAG</strong><span>Sem 4: Search Notes, Caching, Grounding</span></div>
+                <div class="flow-step"><strong>3. AI Agents</strong><span>Sem 5: Tools, MCP, Human Approval</span></div>
+                <div class="flow-step"><strong>4. Live Jobs</strong><span>Sem 6: Evals, Docker, Naukri &amp; LinkedIn</span></div>
+              </div>
             </div>
             <div class="brief-box">
-              <strong>Day 1 Mandatory Job-Seeker Setup:</strong> Create a clean <strong>Gmail</strong>, <strong>GitHub</strong> (first public repo), <strong>LinkedIn</strong> profile, and <strong>Naukri.com</strong> ID today — then practice <strong>2 hours daily</strong>!
+              <strong>Day 1 Setup:</strong> Create a clean <strong>Gmail</strong>, <strong>GitHub</strong> (first public repo), <strong>LinkedIn</strong> profile, and <strong>Naukri.com</strong> ID — then practice <strong>2 hours daily</strong>.
             </div>
           </div>
         </div>
@@ -744,78 +729,45 @@
 
     function getLessonVisualAndBrief(l) {
       const ch = CHAPTERS[chapIdx].id;
-      let svg = "";
+      let html = "";
       let brief = "";
       if (ch === "ch1") {
-        svg = `<svg width="360" height="100" viewBox="0 0 360 100">
-          <rect x="12" y="16" width="112" height="68" rx="10" fill="#1e293b" stroke="#818cf8" stroke-width="2"/>
-          <text x="68" y="38" fill="#a5b4fc" font-size="11" font-family="sans-serif" text-anchor="middle">Input / Data</text>
-          <rect x="24" y="46" width="88" height="26" rx="6" fill="#10b981"/>
-          <text x="68" y="63" fill="#fff" font-size="11" font-weight="bold" font-family="monospace" text-anchor="middle">${l.defaultInput.trim().slice(0,12)}</text>
-          <path d="M132 50 L172 50" stroke="#94a3b8" stroke-width="2" marker-end="url(#arr)"/>
-          <rect x="180" y="16" width="168" height="68" rx="10" fill="#1e293b" stroke="#10b981" stroke-width="2"/>
-          <text x="264" y="44" fill="#34d399" font-size="11" font-weight="bold" font-family="sans-serif" text-anchor="middle">Python Result</text>
-          <text x="264" y="64" fill="#e2e8f0" font-size="11" font-family="monospace" text-anchor="middle">Verified Output</text>
-          <defs><marker id="arr" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#94a3b8"/></marker></defs>
-        </svg>`;
+        html = `<div class="human-flow">
+          <div class="flow-step"><strong>1. Input</strong><span>Your data (e.g. "${(l.defaultInput || "Manoj").trim().slice(0,14)}")</span></div>
+          <div class="flow-step"><strong>2. Python Code</strong><span>Processes the variable cleanly</span></div>
+          <div class="flow-step"><strong>3. Output</strong><span>Shows the exact verified result</span></div>
+        </div>`;
         brief = `<strong>Quick Knowledge:</strong> Python reads almost like plain English. In <strong>${l.title}</strong>, you practice storing and processing real data step by step.`;
       } else if (ch === "ch2") {
-        svg = `<svg width="360" height="100" viewBox="0 0 360 100">
-          <rect x="10" y="22" width="90" height="56" rx="10" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
-          <text x="55" y="54" fill="#fff" font-size="12" font-family="sans-serif" text-anchor="middle">App / User</text>
-          <path d="M105 50 L145 50" stroke="#34d399" stroke-width="2"/>
-          <rect x="150" y="18" width="92" height="64" rx="10" fill="#10b981"/>
-          <text x="196" y="46" fill="#fff" font-size="11" font-weight="bold" font-family="sans-serif" text-anchor="middle">FastAPI</text>
-          <text x="196" y="64" fill="#ecfdf5" font-size="10" font-family="monospace" text-anchor="middle">JSON { }</text>
-          <path d="M246 50 L276 50" stroke="#a5b4fc" stroke-width="2"/>
-          <rect x="280" y="22" width="70" height="56" rx="10" fill="#6366f1"/>
-          <text x="315" y="54" fill="#fff" font-size="12" font-weight="bold" font-family="sans-serif" text-anchor="middle">AI API</text>
-        </svg>`;
+        html = `<div class="human-flow">
+          <div class="flow-step"><strong>1. User / App</strong><span>Sends a question in JSON</span></div>
+          <div class="flow-step"><strong>2. FastAPI Server</strong><span>Receives &amp; validates request</span></div>
+          <div class="flow-step"><strong>3. AI Response</strong><span>Returns clean JSON answer</span></div>
+        </div>`;
         brief = `<strong>Quick Knowledge:</strong> Websites and AI models communicate using <strong>JSON</strong> and <strong>APIs</strong>. Your Python backend (FastAPI) receives a question and returns the AI's reply.`;
       } else if (ch === "ch3") {
-        svg = `<svg width="360" height="100" viewBox="0 0 360 100">
-          <rect x="10" y="20" width="96" height="60" rx="10" fill="#1e293b" stroke="#fbbf24" stroke-width="2"/>
-          <text x="58" y="46" fill="#fde047" font-size="11" font-family="sans-serif" text-anchor="middle">Your Notes</text>
-          <text x="58" y="64" fill="#cbd5e1" font-size="10" font-family="monospace" text-anchor="middle">PDF / Rules</text>
-          <path d="M110 50 L144 50" stroke="#34d399" stroke-width="2"/>
-          <rect x="148" y="20" width="94" height="60" rx="10" fill="#10b981"/>
-          <text x="195" y="46" fill="#fff" font-size="11" font-weight="bold" font-family="sans-serif" text-anchor="middle">Find Line</text>
-          <text x="195" y="64" fill="#ecfdf5" font-size="10" font-family="monospace" text-anchor="middle">No Guessing</text>
-          <path d="M246 50 L276 50" stroke="#38bdf8" stroke-width="2"/>
-          <rect x="280" y="20" width="70" height="60" rx="10" fill="#3b82f6"/>
-          <text x="315" y="54" fill="#fff" font-size="11" font-weight="bold" font-family="sans-serif" text-anchor="middle">True Ans</text>
-        </svg>`;
+        html = `<div class="human-flow">
+          <div class="flow-step"><strong>1. Your Notes</strong><span>PDFs, policies, or class notes</span></div>
+          <div class="flow-step"><strong>2. Search First</strong><span>Finds the exact matching line</span></div>
+          <div class="flow-step"><strong>3. Grounded AI</strong><span>Answers without guessing</span></div>
+        </div>`;
         brief = `<strong>Quick Knowledge:</strong> Standard AI can sometimes guess wrong (hallucinate). <strong>RAG</strong> searches your own notes first and uses those exact facts so the AI gives accurate answers.`;
       } else if (ch === "ch4") {
-        svg = `<svg width="360" height="100" viewBox="0 0 360 100">
-          <rect x="14" y="18" width="96" height="64" rx="10" fill="#6366f1"/>
-          <text x="62" y="46" fill="#fff" font-size="12" font-weight="bold" font-family="sans-serif" text-anchor="middle">AI Agent</text>
-          <text x="62" y="64" fill="#e0e7ff" font-size="10" font-family="monospace" text-anchor="middle">Think &amp; Act</text>
-          <path d="M114 50 L152 50" stroke="#94a3b8" stroke-width="2"/>
-          <rect x="156" y="14" width="92" height="32" rx="8" fill="#1e293b" stroke="#38bdf8" stroke-width="1.5"/>
-          <text x="202" y="34" fill="#93c5fd" font-size="10" font-family="monospace" text-anchor="middle">Email / DB Tool</text>
-          <rect x="156" y="54" width="92" height="32" rx="8" fill="#1e293b" stroke="#f87171" stroke-width="1.5"/>
-          <text x="202" y="74" fill="#fca5a5" font-size="10" font-family="monospace" text-anchor="middle">Human Check</text>
-          <rect x="264" y="26" width="84" height="48" rx="10" fill="#10b981"/>
-          <text x="306" y="54" fill="#fff" font-size="11" font-weight="bold" font-family="sans-serif" text-anchor="middle">Safe Done</text>
-        </svg>`;
+        html = `<div class="human-flow">
+          <div class="flow-step"><strong>1. AI Agent</strong><span>Plans what action is needed</span></div>
+          <div class="flow-step"><strong>2. Tools &amp; Check</strong><span>Runs DB/Email + Human approval</span></div>
+          <div class="flow-step"><strong>3. Safe Result</strong><span>Completes task reliably</span></div>
+        </div>`;
         brief = `<strong>Quick Knowledge:</strong> An AI Agent doesn't just chat — it uses tools to complete tasks and pauses for human approval before risky actions.`;
       } else {
-        svg = `<svg width="360" height="100" viewBox="0 0 360 100">
-          <rect x="14" y="20" width="96" height="60" rx="10" fill="#1e293b" stroke="#f87171" stroke-width="2"/>
-          <text x="62" y="46" fill="#fca5a5" font-size="11" font-family="sans-serif" text-anchor="middle">Guardrail</text>
-          <text x="62" y="64" fill="#fff" font-size="10" font-family="monospace" text-anchor="middle">Block PII</text>
-          <path d="M114 50 L144 50" stroke="#34d399" stroke-width="2"/>
-          <rect x="148" y="20" width="96" height="60" rx="10" fill="#10b981"/>
-          <text x="196" y="46" fill="#fff" font-size="11" font-weight="bold" font-family="sans-serif" text-anchor="middle">Auto Evals</text>
-          <text x="196" y="64" fill="#ecfdf5" font-size="10" font-family="monospace" text-anchor="middle">95%+ Score</text>
-          <path d="M248 50 L276 50" stroke="#fbbf24" stroke-width="2"/>
-          <rect x="280" y="20" width="70" height="60" rx="10" fill="#d97706"/>
-          <text x="315" y="54" fill="#fff" font-size="11" font-weight="bold" font-family="sans-serif" text-anchor="middle">LIVE</text>
-        </svg>`;
+        html = `<div class="human-flow">
+          <div class="flow-step"><strong>1. Guardrail</strong><span>Blocks sensitive IDs / PII</span></div>
+          <div class="flow-step"><strong>2. Auto Evals</strong><span>Tests 20–50 questions</span></div>
+          <div class="flow-step"><strong>3. Production</strong><span>Safe, tested, and live</span></div>
+        </div>`;
         brief = `<strong>Quick Knowledge:</strong> Production AI is reliable and job-ready only when protected by <strong>Automated Evals (Tests)</strong> and <strong>Privacy Guardrails</strong>.`;
       }
-      return { svg, brief };
+      return { svg: html, brief };
     }
 
     function renderLesson() {
