@@ -1,0 +1,49 @@
+{
+  "packageId": "online.nextsem.ai",
+  "host": "ai.nextsem.online",
+  "name": "NextSem AI Engineer",
+  "launcherName": "NextSem AI",
+  "display": "standalone",
+  "themeColor": "#6366F1",
+  "themeColorDark": "#0B1120",
+  "navigationColor": "#0F172A",
+  "navigationColorDark": "#0F172A",
+  "navigationDividerColor": "#0F172A",
+  "navigationDividerColorDark": "#0F172A",
+  "backgroundColor": "#0B1120",
+  "enableNotifications": true,
+  "startUrl": "/",
+  "iconUrl": "https://ai.nextsem.online/icon-512.png",
+  "maskableIconUrl": "https://ai.nextsem.online/icon-512.png",
+  "splashScreenFadeOutDuration": 300,
+  "signingKey": {
+    "path": "c:\\Users\\Manoj\\nextsemorg\\ai.nextsem.online\\android-app\\android.keystore",
+    "alias": "nextsem"
+  },
+  "appVersionName": "1.0.0",
+  "appVersionCode": 2,
+  "shortcuts": [],
+  "generatorApp": "bubblewrap-cli",
+  "webManifestUrl": "https://ai.nextsem.online/manifest.json",
+  "fallbackType": "customtabs",
+  "features": {},
+  "alphaDependencies": {
+    "enabled": false
+  },
+  "enableSiteSettingsShortcut": true,
+  "isChromeOSOnly": false,
+  "isMetaQuest": false,
+  "fullScopeUrl": "https://ai.nextsem.online/",
+  "minSdkVersion": 24,
+  "orientation": "default",
+  "fingerprints": [
+    {
+      "name": "nextsem",
+      "value": "E7:17:C3:2E:99:77:C1:5E:70:C3:C6:82:44:59:31:26:13:8F:09:EB:5C:6C:17:12:5A:28:14:F2:CA:FD:55:82"
+    }
+  ],
+  "additionalTrustedOrigins": [],
+  "retainedBundles": [],
+  "displayOverride": [],
+  "appVersion": "1.0.0"
+}

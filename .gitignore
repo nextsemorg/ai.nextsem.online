@@ -1,0 +1,6 @@
+
+# Android build outputs & release keystore
+android-app/app/build/
+android-app/.gradle/
+android-app/build/
+android-app/android.keystore
