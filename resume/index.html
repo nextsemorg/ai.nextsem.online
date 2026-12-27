@@ -139,16 +139,15 @@
   <header class="topbar no-print">
     <a class="brand" href="/">
       <img src="/logo.gif" alt="AI by NS" />
-      <div>
-        <div class="brand-title">AI Engineer Resume &amp; Portfolio Studio</div>
-        <div style="font-size:11px;color:#64748b;">ai.nextsem.online • 5 Modern Templates</div>
+      <div style="min-width:0;">
+        <div class="brand-title">Resume Studio</div>
       </div>
     </a>
-    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
-      <button id="res-theme-btn" class="btn" style="min-width:44px;padding:8px 12px;font-size:15px;" onclick="cycleTheme()" title="Switch Theme">☀️</button>
-      <a class="btn" href="/">← Back to Quests</a>
-      <button class="btn" onclick="loadSample()">Load Sample</button>
-      <button class="btn btn-ok" onclick="printAndSaveResume()">Download / Print A4 PDF</button>
+    <div class="top-actions">
+      <button id="res-theme-btn" class="btn" style="min-width:36px;padding:5px 8px;font-size:14px;" onclick="cycleTheme()" title="Switch Theme">☀️</button>
+      <a class="btn" href="/">← Back</a>
+      <button class="btn" onclick="loadSample()">Sample</button>
+      <button class="btn btn-ok" onclick="printAndSaveResume()">PDF</button>
     </div>
   </header>
 
