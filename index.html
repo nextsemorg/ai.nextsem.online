@@ -454,7 +454,10 @@
             <span class="eyebrow">Student Dashboard</span>
             <span class="hud-pill" id="prof-rank">Novice</span>
           </div>
-          <p id="auth-user-line" style="font-size:13.5px;margin:0 0 10px;color:var(--muted);">Sign in with Google to save your progress across devices.</p>
+          <div style="display:flex;align-items:center;gap:12px;margin:0 0 12px;">
+            <img id="auth-avatar" src="/icon-512.png" alt="Profile" style="width:48px;height:48px;border-radius:50%;object-fit:cover;border:2px solid var(--accent);display:none;" />
+            <p id="auth-user-line" style="font-size:13.5px;margin:0;color:var(--muted);">Sign in with Google to save your progress across devices.</p>
+          </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
             <button id="login-btn" class="btn btn-primary" onclick="signInGoogle()">Sign in with Google</button>
             <button id="logout-btn" class="btn" style="display:none;" onclick="signOutGoogle()">Sign Out</button>
@@ -598,8 +601,13 @@
       const line = document.getElementById("auth-user-line");
       const inBtn = document.getElementById("login-btn");
       const outBtn = document.getElementById("logout-btn");
+      const avatarEl = document.getElementById("auth-avatar");
       if (user) {
-        line.innerHTML = `Signed in as <strong>${user.displayName || user.email}</strong>`;
+        line.innerHTML = `Signed in as <strong>${user.displayName || user.email}</strong><br><span style="font-size:11.5px;">${user.email}</span>`;
+        if (avatarEl) {
+          avatarEl.src = user.photoURL || "/icon-512.png";
+          avatarEl.style.display = "block";
+        }
         inBtn.style.display = "none";
         outBtn.style.display = "inline-flex";
         try {
@@ -617,6 +625,7 @@
         await window.loadClassProgress();
       } else {
         line.textContent = "Sign in with Google to save your progress across devices.";
+        if (avatarEl) avatarEl.style.display = "none";
         inBtn.style.display = "inline-flex";
         outBtn.style.display = "none";
         document.getElementById("class-board").textContent = "Sign in with Google to view all students' progress.";
