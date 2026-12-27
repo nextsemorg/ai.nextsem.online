@@ -76,7 +76,7 @@ class MainActivity : ComponentActivity() {
 
     private val notifPermLauncher = registerForActivityResult(ActivityResultContracts.RequestPermission()) { _ -> }
 
-    private fun startWebGoogleFallback() {
+    private fun startWebGoogleFallback(priorCode: Int? = null) {
         val provider = OAuthProvider.newBuilder("google.com").build()
         auth.startActivityForSignInWithProvider(this, provider)
             .addOnSuccessListener {
@@ -86,7 +86,8 @@ class MainActivity : ComponentActivity() {
             }
             .addOnFailureListener { e ->
                 isSigningIn = false
-                authErrorState = "Sign-In failed: ${e.localizedMessage ?: "Unknown error"}"
+                val prefix = if (priorCode != null) "GSI($priorCode) -> " else ""
+                authErrorState = "${prefix}Sign-In failed: ${e.localizedMessage ?: "Unknown error"}"
             }
     }
 
@@ -96,7 +97,7 @@ class MainActivity : ComponentActivity() {
             val account = task.getResult(ApiException::class.java)
             val idToken = account.idToken
             if (idToken == null) {
-                startWebGoogleFallback()
+                startWebGoogleFallback(null)
                 return@registerForActivityResult
             }
             auth.signInWithCredential(GoogleAuthProvider.getCredential(idToken, null))
@@ -114,8 +115,7 @@ class MainActivity : ComponentActivity() {
                 isSigningIn = false
                 authErrorState = "Sign-In cancelled. Please choose your Google account."
             } else {
-                // Fallback to Firebase OAuthProvider (works even if Play App Signing SHA-1 differs)
-                startWebGoogleFallback()
+                startWebGoogleFallback(e.statusCode)
             }
         } catch (e: Exception) {
             isSigningIn = false
