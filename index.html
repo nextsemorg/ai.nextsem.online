@@ -1341,6 +1341,9 @@
     setTheme(savedTheme);
     const savedDark = localStorage.getItem("nextsem_theme_darkness");
     if (savedDark) { document.getElementById("dark-slider").value = savedDark; setDarkness(savedDark); }
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("/sw.js").catch(() => {});
+    }
     loadLiveJobsCarousel();
     loadScopeVideosCarousel();
     renderMap();

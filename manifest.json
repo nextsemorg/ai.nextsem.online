@@ -2,13 +2,20 @@
   "name": "NextSem AI Adventure",
   "short_name": "NextSem AI",
   "description": "Learn Python and AI Engineering 2027 as an interactive adventure game with XP, streaks, and live tests.",
+  "id": "/",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#0b1120",
   "theme_color": "#6366f1",
   "icons": [
     {
-      "src": "/icon-512.png?v=2",
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any maskable"
