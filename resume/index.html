@@ -151,8 +151,21 @@
       <input id="f-role" type="text" oninput="render()" />
       <label>Email</label>
       <input id="f-email" type="text" oninput="render()" />
-      <label>Phone &amp; City</label>
-      <input id="f-phone" type="text" oninput="render()" />
+      <label>Phone Number <span style="color:#dc2626;">*</span> &amp; City</label>
+      <div style="display:grid;grid-template-columns:108px 1fr;gap:6px;margin-bottom:6px;">
+        <select id="f-cc" onchange="render()" style="padding:9px 6px;border-radius:8px;border:1px solid #cbd5e1;font-family:inherit;font-size:13px;background:#fff;">
+          <option value="+91">+91 (IN)</option>
+          <option value="+1">+1 (US)</option>
+          <option value="+44">+44 (UK)</option>
+          <option value="+971">+971 (AE)</option>
+          <option value="+65">+65 (SG)</option>
+          <option value="+61">+61 (AU)</option>
+          <option value="+49">+49 (DE)</option>
+        </select>
+        <input id="f-phone-num" type="tel" required placeholder="Required: 10-digit phone number" oninput="render()" />
+      </div>
+      <input id="f-city" type="text" placeholder="City, Country (e.g. Noida, India)" oninput="render()" />
+      <div id="phone-err" style="display:none;color:#dc2626;font-size:12px;font-weight:700;margin-top:4px;">Please enter a valid phone number (at least 7 digits) before downloading.</div>
       <label>GitHub URL</label>
       <input id="f-github" type="text" oninput="render()" />
       <label>LinkedIn URL</label>
@@ -183,12 +196,14 @@
     let activeTpl = 1;
     let currentUid = "anon";
     let currentPhoto = "";
-    const FIELDS = ["name", "role", "email", "phone", "github", "linkedin", "summary", "skills", "projects", "edu"];
+    const FIELDS = ["name", "role", "email", "cc", "phone-num", "city", "github", "linkedin", "summary", "skills", "projects", "edu"];
     const SAMPLE = {
       name: "Student Name",
       role: "Aspiring AI Engineer • BCA Student",
       email: "student@example.com",
-      phone: "+91 98765 43210 • India",
+      cc: "+91",
+      "phone-num": "9876543210",
+      city: "Noida, India",
       github: "https://github.com/username",
       linkedin: "https://linkedin.com/in/username",
       summary: "BCA student training daily in Python, FastAPI, Production Hybrid RAG, AI Agents, and Automated Evals to build reliable real-world AI applications.",
@@ -237,7 +252,12 @@
 
     function getData() {
       const d = {};
-      FIELDS.forEach((f) => { d[f] = document.getElementById("f-" + f).value.trim(); });
+      FIELDS.forEach((f) => {
+        const el = document.getElementById("f-" + f);
+        d[f] = el ? el.value.trim() : "";
+      });
+      const num = d["phone-num"] || "";
+      d.phone = num ? `${d.cc || "+91"} ${num}${d.city ? " • " + d.city : ""}` : (d.city || "");
       d.photo = currentPhoto;
       d.showPhoto = document.getElementById("f-show-photo").checked;
       localStorage.setItem(resumeKey(), JSON.stringify(d));
@@ -245,6 +265,18 @@
     }
 
     function printAndSaveResume() {
+      const numEl = document.getElementById("f-phone-num");
+      const errEl = document.getElementById("phone-err");
+      const digits = (numEl.value || "").replace(/\D/g, "");
+      if (digits.length < 7) {
+        if (errEl) errEl.style.display = "block";
+        numEl.style.borderColor = "#dc2626";
+        numEl.focus();
+        return;
+      }
+      if (errEl) errEl.style.display = "none";
+      numEl.style.borderColor = "#cbd5e1";
+
       const k = "ai_nextsem_onb_draft_" + currentUid;
       try {
         const dr = JSON.parse(localStorage.getItem(k) || "{}");
@@ -409,7 +441,9 @@
 
         document.getElementById("f-name").value = user.displayName || stu.name || SAMPLE.name;
         document.getElementById("f-email").value = user.email || SAMPLE.email;
-        document.getElementById("f-phone").value = "India (Add Phone & City)";
+        document.getElementById("f-cc").value = "+91";
+        document.getElementById("f-phone-num").value = "";
+        document.getElementById("f-city").value = "India";
         if (onb.gh) document.getElementById("f-github").value = `https://github.com/${onb.gh}`;
         if (onb.li) document.getElementById("f-linkedin").value = onb.li;
 
