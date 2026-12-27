@@ -694,7 +694,7 @@ fun PracticeTab(
 ) {
     val ctx = LocalContext.current
     var userInput by remember(lesson.id) { mutableStateOf(lesson.defaultInput) }
-    var codeText by remember(lesson.id) { mutableStateOf(lesson.starterCode) }
+    var codeText by remember(lesson.id) { mutableStateOf(lesson.starterCode.replace("{INPUT}", lesson.defaultInput)) }
     var outputMsg by remember(lesson.id) { mutableStateOf("") }
     var quizMsg by remember(lesson.id) { mutableStateOf("") }
 
@@ -736,18 +736,37 @@ fun PracticeTab(
 
         Card(shape = RoundedCornerShape(14.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
             Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("HANDS-ON LAB (+100 XP)", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = IndigoAccent)
+                Text("INTERACTIVE PYTHON LAB", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = IndigoAccent)
                 OutlinedTextField(
-                    value = userInput, onValueChange = { userInput = it },
-                    label = { Text(lesson.inputLabel) }, singleLine = true, modifier = Modifier.fillMaxWidth()
+                    value = userInput,
+                    onValueChange = {
+                        userInput = it
+                        codeText = lesson.starterCode.replace("{INPUT}", it)
+                    },
+                    label = { Text("Step 1 • ${lesson.inputLabel}") }, singleLine = true, modifier = Modifier.fillMaxWidth()
                 )
-                if (lesson.id != "00") {
-                    OutlinedTextField(
-                        value = codeText, onValueChange = { codeText = it },
-                        label = { Text("Python Logic") },
-                        textStyle = LocalTextStyle.current.copy(fontFamily = FontFamily.Monospace, fontSize = 12.5.sp),
-                        modifier = Modifier.fillMaxWidth().heightIn(min = 110.dp)
-                    )
+                OutlinedTextField(
+                    value = codeText, onValueChange = { codeText = it },
+                    label = { Text("Python Logic (Live)") },
+                    textStyle = LocalTextStyle.current.copy(fontFamily = FontFamily.Monospace, fontSize = 12.5.sp),
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 110.dp)
+                )
+                Card(colors = CardDefaults.cardColors(containerColor = IndigoAccent.copy(alpha = 0.08f)), shape = RoundedCornerShape(10.dp)) {
+                    Column(modifier = Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                        Text("📖 Line-by-Line Code Meaning", fontWeight = FontWeight.Bold, fontSize = 12.sp, color = IndigoAccent)
+                        codeText.lines().map { it.trim() }.filter { it.isNotEmpty() }.forEachIndexed { idx, ln ->
+                            val desc = when {
+                                ln.startsWith("print(") -> "Displays the result on screen."
+                                ln.startsWith("if ") -> "Checks a condition (runs if True)."
+                                ln.startsWith("else:") -> "Runs if the 'if' condition was False."
+                                ln.startsWith("for ") -> "Repeats code in a loop."
+                                ln.startsWith("def ") -> "Defines a reusable function."
+                                ln.contains("=") -> "Stores '${ln.substringBefore("=").trim()}' in a variable."
+                                else -> "Runs this AI/Python step."
+                            }
+                            Text("Line ${idx + 1}: $desc", fontSize = 11.5.sp)
+                        }
+                    }
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Button(
@@ -762,7 +781,7 @@ fun PracticeTab(
                         },
                         modifier = Modifier.weight(1f),
                         colors = ButtonDefaults.buttonColors(containerColor = EmeraldOk)
-                    ) { Text(if (isCodePassed) "✓ Passed (+100 XP)" else "Run & Claim XP") }
+                    ) { Text(if (isCodePassed) "✓ Passed (+100 XP)" else "▶ Run Code & Check") }
                     OutlinedButton(onClick = { onNextQuest() }) { Text("Next →") }
                 }
                 if (outputMsg.isNotEmpty()) {
