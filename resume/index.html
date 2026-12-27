@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Engineer Resume &amp; Portfolio Builder • ai.nextsem.online</title>
+  <link rel="icon" href="/icon-512.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Outfit:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    @page { size: A4 portrait; margin: 10mm; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+      background: #f1f5f9; color: #0f172a; overflow-x: hidden;
+    }
+    .topbar {
+      background: #ffffff; border-bottom: 1px solid #cbd5e1;
+      padding: 10px 16px; display: flex; align-items: center; justify-content: space-between;
+      gap: 10px; flex-wrap: wrap; position: sticky; top: 0; z-index: 20;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: #0f172a; }
+    .brand img { width: 34px; height: 34px; border-radius: 8px; }
+    .brand-title { font-family: "Outfit", sans-serif; font-weight: 800; font-size: 16px; }
+    .btn {
+      min-height: 44px; padding: 8px 14px; border-radius: 10px;
+      border: 1px solid #cbd5e1; background: #fff; color: #0f172a;
+      font-weight: 600; font-size: 13px; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px; text-decoration: none;
+    }
+    .btn-primary { background: #6366f1; border-color: #6366f1; color: #fff; }
+    .btn-ok { background: #10b981; border-color: #10b981; color: #fff; }
+    .wrap {
+      max-width: 1380px; margin: 0 auto; padding: 16px;
+      display: grid; grid-template-columns: 420px 1fr; gap: 18px; align-items: start;
+    }
+    .editor-card {
+      background: #fff; border: 1px solid #cbd5e1; border-radius: 14px;
+      padding: 16px; box-shadow: 0 4px 18px rgba(15,23,42,0.05);
+    }
+    h2 { font-family: "Outfit", sans-serif; font-size: 17px; margin: 0 0 10px; }
+    label { display: block; font-size: 12px; font-weight: 600; color: #475569; margin: 8px 0 4px; }
+    input, textarea {
+      width: 100%; padding: 9px 11px; border-radius: 8px;
+      border: 1px solid #cbd5e1; font-family: inherit; font-size: 13px;
+    }
+    textarea { min-height: 68px; resize: vertical; }
+    .tpl-bar {
+      display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px;
+    }
+    .tpl-btn {
+      min-height: 44px; padding: 8px 12px; border-radius: 10px;
+      border: 1px solid #cbd5e1; background: #fff; color: #0f172a;
+      font-size: 12.5px; font-weight: 700; cursor: pointer;
+    }
+    .tpl-btn.active { background: #6366f1; color: #fff; border-color: #6366f1; }
+
+    /* Resume Sheet Preview */
+    .sheet {
+      background: #fff; border: 1px solid #cbd5e1; border-radius: 12px;
+      padding: 28px 32px; min-height: 260mm; box-shadow: 0 8px 30px rgba(15,23,42,0.08);
+    }
+    .r-name { font-family: "Outfit", sans-serif; font-size: 26px; font-weight: 800; margin: 0; }
+    .r-role { font-size: 14px; font-weight: 600; color: #6366f1; margin: 2px 0 8px; }
+    .r-contact { font-size: 12px; color: #475569; display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
+    .r-sec { margin-top: 14px; }
+    .r-sec-title {
+      font-family: "Outfit", sans-serif; font-size: 13px; font-weight: 800;
+      text-transform: uppercase; letter-spacing: 0.06em; color: #0f172a;
+      border-bottom: 2px solid #e2e8f0; padding-bottom: 4px; margin-bottom: 8px;
+    }
+    .r-p { font-size: 13px; line-height: 1.55; margin: 0 0 6px; }
+    .skill-wrap { display: flex; flex-wrap: wrap; gap: 6px; }
+    .skill-pill {
+      padding: 4px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 600;
+      background: #eef2ff; color: #4338ca;
+    }
+
+    /* Template 2: Split Sidebar */
+    .tpl-2.sheet { padding: 0; display: grid; grid-template-columns: 230px 1fr; overflow: hidden; }
+    .tpl-2 .side { background: #1e1b4b; color: #f8fafc; padding: 24px 18px; }
+    .tpl-2 .side .r-name { font-size: 21px; color: #fff; }
+    .tpl-2 .side .r-role { color: #a5b4fc; font-size: 12.5px; }
+    .tpl-2 .side .r-sec-title { color: #c7d2fe; border-color: #3730a3; }
+    .tpl-2 .side .skill-pill { background: #312e81; color: #e0e7ff; }
+    .tpl-2 .main-col { padding: 24px 26px; }
+
+    /* Template 3: Tech Dark Portfolio */
+    .tpl-3.sheet { background: #0f172a; color: #f1f5f9; border-color: #334155; }
+    .tpl-3 .r-role { color: #34d399; }
+    .tpl-3 .r-contact { color: #94a3b8; }
+    .tpl-3 .r-sec-title { color: #38bdf8; border-color: #334155; }
+    .tpl-3 .skill-pill { background: #1e293b; color: #34d399; border: 1px solid #334155; }
+
+    /* Template 4: Compact 2-Column Startup */
+    .tpl-4 .cols-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    .tpl-4 .r-sec-title { border-color: #6366f1; color: #4f46e5; }
+
+    /* Template 5: Classic Academic Emerald */
+    .tpl-5.sheet { border-top: 8px solid #04aa6d; }
+    .tpl-5 .r-role { color: #047857; }
+    .tpl-5 .r-sec-title { color: #047857; border-color: #a7f3d0; }
+    .tpl-5 .skill-pill { background: #ecfdf5; color: #047857; }
+
+    @media (max-width: 960px) {
+      .wrap { grid-template-columns: 1fr; }
+      .tpl-2.sheet, .tpl-4 .cols-2 { grid-template-columns: 1fr; }
+      .sheet { padding: 18px 16px; min-height: auto; }
+    }
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #fff; }
+      .wrap { display: block; padding: 0; max-width: 100%; }
+      .sheet { border: none; box-shadow: none; margin: 0; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar no-print">
+    <a class="brand" href="/">
+      <img src="/icon-512.png" alt="NS" />
+      <div>
+        <div class="brand-title">AI Engineer Resume &amp; Portfolio Studio</div>
+        <div style="font-size:11px;color:#64748b;">ai.nextsem.online • 5 Modern Templates</div>
+      </div>
+    </a>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <a class="btn" href="/">← Back to Quests</a>
+      <button class="btn" onclick="loadSample()">Load Sample</button>
+      <button class="btn btn-ok" onclick="window.print()">Download / Print A4 PDF</button>
+    </div>
+  </header>
+
+  <div class="wrap">
+    <div class="editor-card no-print">
+      <h2>Enter Your Details</h2>
+      <label>Full Name</label>
+      <input id="f-name" type="text" oninput="render()" />
+      <label>Target Role</label>
+      <input id="f-role" type="text" oninput="render()" />
+      <label>Email</label>
+      <input id="f-email" type="text" oninput="render()" />
+      <label>Phone &amp; City</label>
+      <input id="f-phone" type="text" oninput="render()" />
+      <label>GitHub URL</label>
+      <input id="f-github" type="text" oninput="render()" />
+      <label>LinkedIn URL</label>
+      <input id="f-linkedin" type="text" oninput="render()" />
+      <label>Career Summary</label>
+      <textarea id="f-summary" oninput="render()"></textarea>
+      <label>Skills (comma separated)</label>
+      <input id="f-skills" type="text" oninput="render()" />
+      <label>Projects (one per line: Title | Description | Link)</label>
+      <textarea id="f-projects" oninput="render()"></textarea>
+      <label>Education</label>
+      <input id="f-edu" type="text" oninput="render()" />
+    </div>
+
+    <div>
+      <div class="tpl-bar no-print">
+        <button class="tpl-btn active" onclick="setTpl(1, this)">1. Minimal ATS</button>
+        <button class="tpl-btn" onclick="setTpl(2, this)">2. Split Sidebar</button>
+        <button class="tpl-btn" onclick="setTpl(3, this)">3. Tech Dark</button>
+        <button class="tpl-btn" onclick="setTpl(4, this)">4. Startup 2-Col</button>
+        <button class="tpl-btn" onclick="setTpl(5, this)">5. Emerald Fresher</button>
+      </div>
+      <div id="resume-sheet" class="sheet tpl-1"></div>
+    </div>
+  </div>
+
+  <script>
+    let activeTpl = 1;
+    const FIELDS = ["name", "role", "email", "phone", "github", "linkedin", "summary", "skills", "projects", "edu"];
+    const SAMPLE = {
+      name: "Manoj Kumar",
+      role: "Aspiring AI Engineer • BCA Student",
+      email: "nextsem.academy@gmail.com",
+      phone: "+91 98765 43210 • India",
+      github: "https://github.com/nextsemorg",
+      linkedin: "https://linkedin.com/in/nextsem",
+      summary: "BCA student training daily in Python, FastAPI, Production Hybrid RAG, AI Agents, and Automated Evals to build reliable real-world AI applications.",
+      skills: "Python, FastAPI, Pydantic, Hybrid RAG, BM25, AI Agents, MCP, Git, Docker, SQL",
+      projects: "Production Hybrid RAG Assistant | Built BM25 + Cosine RAG with line citations & 100% eval score | https://github.com/nextsemorg/NextSemVideotoPdf\nBecome AI Engineer Interactive Portal | Gamified 25-quest learning platform with Google Auth & Firestore | https://ai.nextsem.online",
+      edu: "Bachelor of Computer Applications (BCA) — 2026–2029"
+    };
+
+    function loadSample() {
+      FIELDS.forEach((f) => { document.getElementById("f-" + f).value = SAMPLE[f]; });
+      render();
+    }
+
+    function setTpl(n, btn) {
+      activeTpl = n;
+      document.querySelectorAll(".tpl-btn").forEach((b) => b.classList.remove("active"));
+      if (btn) btn.classList.add("active");
+      render();
+    }
+
+    function getData() {
+      const d = {};
+      FIELDS.forEach((f) => { d[f] = document.getElementById("f-" + f).value.trim(); });
+      localStorage.setItem("ai_nextsem_resume", JSON.stringify(d));
+      return d;
+    }
+
+    function render() {
+      const d = getData();
+      const sheet = document.getElementById("resume-sheet");
+      sheet.className = `sheet tpl-${activeTpl}`;
+
+      const skillsHtml = d.skills.split(",").map((s) => s.trim()).filter(Boolean)
+        .map((s) => `<span class="skill-pill">${s}</span>`).join("");
+
+      const projHtml = d.projects.split("\n").map((ln) => ln.trim()).filter(Boolean).map((ln) => {
+        const [title, desc, link] = ln.split("|").map((x) => (x || "").trim());
+        return `<div style="margin-bottom:8px;">
+          <div style="font-weight:700;font-size:13.5px;">${title}${link ? ` — <span style="font-weight:500;font-size:11.5px;">${link}</span>` : ""}</div>
+          ${desc ? `<p class="r-p">${desc}</p>` : ""}
+        </div>`;
+      }).join("");
+
+      if (activeTpl === 2) {
+        sheet.innerHTML = `
+          <div class="side">
+            <h1 class="r-name">${d.name}</h1>
+            <div class="r-role">${d.role}</div>
+            <div class="r-sec"><div class="r-sec-title">Contact</div><p class="r-p">${d.email}</p><p class="r-p">${d.phone}</p><p class="r-p" style="word-break:break-all;">${d.github}</p><p class="r-p" style="word-break:break-all;">${d.linkedin}</p></div>
+            <div class="r-sec"><div class="r-sec-title">Skills</div><div class="skill-wrap">${skillsHtml}</div></div>
+          </div>
+          <div class="main-col">
+            <div class="r-sec" style="margin-top:0;"><div class="r-sec-title">Summary</div><p class="r-p">${d.summary}</p></div>
+            <div class="r-sec"><div class="r-sec-title">AI Engineering Projects</div>${projHtml}</div>
+            <div class="r-sec"><div class="r-sec-title">Education</div><p class="r-p">${d.edu}</p></div>
+          </div>`;
+        return;
+      }
+
+      if (activeTpl === 4) {
+        sheet.innerHTML = `
+          <h1 class="r-name">${d.name}</h1>
+          <div class="r-role">${d.role}</div>
+          <div class="r-contact"><span>${d.email}</span><span>${d.phone}</span><span>${d.github}</span><span>${d.linkedin}</span></div>
+          <div class="r-sec"><div class="r-sec-title">Summary</div><p class="r-p">${d.summary}</p></div>
+          <div class="cols-2">
+            <div><div class="r-sec"><div class="r-sec-title">Projects</div>${projHtml}</div></div>
+            <div>
+              <div class="r-sec"><div class="r-sec-title">Skills</div><div class="skill-wrap">${skillsHtml}</div></div>
+              <div class="r-sec"><div class="r-sec-title">Education</div><p class="r-p">${d.edu}</p></div>
+            </div>
+          </div>`;
+        return;
+      }
+
+      sheet.innerHTML = `
+        <h1 class="r-name">${d.name}</h1>
+        <div class="r-role">${d.role}</div>
+        <div class="r-contact"><span>${d.email}</span><span>${d.phone}</span><span>${d.github}</span><span>${d.linkedin}</span></div>
+        <div class="r-sec"><div class="r-sec-title">Professional Summary</div><p class="r-p">${d.summary}</p></div>
+        <div class="r-sec"><div class="r-sec-title">Technical Skills</div><div class="skill-wrap">${skillsHtml}</div></div>
+        <div class="r-sec"><div class="r-sec-title">AI Engineering Projects</div>${projHtml}</div>
+        <div class="r-sec"><div class="r-sec-title">Education</div><p class="r-p">${d.edu}</p></div>`;
+    }
+
+    const saved = JSON.parse(localStorage.getItem("ai_nextsem_resume") || "null");
+    if (saved) {
+      FIELDS.forEach((f) => { document.getElementById("f-" + f).value = saved[f] || SAMPLE[f]; });
+      render();
+    } else {
+      loadSample();
+    }
+  </script>
+</body>
+</html>

@@ -1,5 +1,5 @@
-const CACHE_NAME = "nextsem-ai-adventure-v3";
-const ASSETS = ["/", "/index.html", "/lessons-data.js", "/manifest.json", "/icon-512.png"];
+const CACHE_NAME = "nextsem-ai-adventure-v4";
+const ASSETS = ["/", "/index.html", "/resume/", "/lessons-data.js", "/manifest.json", "/icon-512.png"];
 
 self.addEventListener("install", (event) => {
   self.skipWaiting();
