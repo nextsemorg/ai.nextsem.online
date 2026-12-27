@@ -46,6 +46,24 @@
       font-weight: 700; font-size: 14px; cursor: pointer; width: 100%;
     }
     .btn:hover { background: #059669; }
+    .btn-save {
+      min-height: 40px; padding: 8px 14px; border-radius: 8px; margin-top: 8px;
+      border: 1px solid #6366f1; background: #eef2ff; color: #4338ca;
+      font-weight: 700; font-size: 13px; cursor: pointer; width: auto;
+    }
+    .btn-save:hover { background: #e0e7ff; }
+    .step-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+    .step-badge {
+      font-size: 11.5px; font-weight: 700; padding: 3px 10px; border-radius: 999px;
+      background: #f1f5f9; color: #64748b;
+    }
+    .step-badge.done { background: #ecfdf5; color: #047857; border: 1px solid #10b981; }
+    .card.step-done { border-color: #10b981; }
+    .progress-guide {
+      background: #eef2ff; border: 1px solid #c7d2fe; color: #312e81;
+      border-radius: 10px; padding: 12px 14px; margin-bottom: 14px;
+      font-size: 13.5px; font-weight: 600; line-height: 1.5;
+    }
     .status {
       margin-top: 10px; padding: 10px 12px; border-radius: 8px;
       font-size: 13px; font-weight: 600; display: none;
@@ -57,7 +75,7 @@
 <body>
   <header class="topbar">
     <div class="brand">
-      <img src="/icon-512.png" alt="NS" />
+      <img src="/icon-512.png?v=3" alt="NS" />
       <div>
         <div class="brand-title">Become AI Engineer</div>
         <div style="font-size:11px;color:#64748b;">One-Time Day 1 Career Setup</div>
@@ -71,12 +89,16 @@
       <div style="font-size:11.5px;font-weight:700;color:#6366f1;text-transform:uppercase;">First-Time Login Step</div>
       <h1>Complete Your Job-Seeker Setup First</h1>
       <p class="muted">
-        Before starting <strong>Lesson 01</strong>, make sure you have active profiles on <strong>GitHub (with at least 1 public repo)</strong>, <strong>LinkedIn</strong>, and <strong>Naukri.com</strong>. You only need to do this <strong>once</strong>!
+        Save each step as you finish it — if you don't have LinkedIn or Naukri ready yet, save your GitHub first and come back anytime! Lesson 01 unlocks once all 3 steps are saved.
       </p>
+      <div id="progress-guide" class="progress-guide">Progress: 0/3 steps saved — Start with Step 1 (GitHub).</div>
     </div>
 
-    <div class="card">
-      <h2>1. GitHub Account + Public Repository</h2>
+    <div id="card-gh" class="card">
+      <div class="step-head">
+        <h2 style="margin:0;">1. GitHub Account + Public Repository</h2>
+        <span id="badge-gh" class="step-badge">Pending</span>
+      </div>
       <div class="guide-box">
         Don't have one yet?
         <a href="https://github.com/signup" target="_blank" rel="noopener">Step 1: Create GitHub Account →</a> &nbsp;|&nbsp;
@@ -84,26 +106,35 @@
       </div>
       <label>Your GitHub Username</label>
       <input id="gh-user" type="text" placeholder="e.g. manoj-bca" />
+      <button class="btn-save" onclick="saveStep('gh')">Verify &amp; Save GitHub Step</button>
     </div>
 
-    <div class="card">
-      <h2>2. LinkedIn Profile</h2>
+    <div id="card-li" class="card">
+      <div class="step-head">
+        <h2 style="margin:0;">2. LinkedIn Profile</h2>
+        <span id="badge-li" class="step-badge">Pending</span>
+      </div>
       <div class="guide-box">
         Don't have one yet?
         <a href="https://www.linkedin.com/signup" target="_blank" rel="noopener">Create LinkedIn Profile →</a> — add your photo &amp; headline: <em>"BCA Student | Aspiring AI Engineer"</em>.
       </div>
       <label>Your LinkedIn Profile URL</label>
       <input id="li-url" type="text" placeholder="https://www.linkedin.com/in/your-name" />
+      <button class="btn-save" onclick="saveStep('li')">Save LinkedIn Step</button>
     </div>
 
-    <div class="card">
-      <h2>3. Naukri.com Profile</h2>
+    <div id="card-nk" class="card">
+      <div class="step-head">
+        <h2 style="margin:0;">3. Naukri.com Profile</h2>
+        <span id="badge-nk" class="step-badge">Pending</span>
+      </div>
       <div class="guide-box">
         Don't have one yet?
         <a href="https://www.naukri.com/registration/createAccount" target="_blank" rel="noopener">Create Naukri.com Profile →</a> — add skills: <em>Python, Git, SQL, AI</em> (you can generate a fresher CV at <a href="/resume/" target="_blank">Resume Builder →</a>).
       </div>
       <label>Your Naukri.com Profile URL or Registered Email/ID</label>
       <input id="nk-url" type="text" placeholder="https://www.naukri.com/mnjuser/profile or your Naukri email" />
+      <button class="btn-save" onclick="saveStep('nk')">Save Naukri Step</button>
     </div>
 
     <button class="btn" onclick="verifyAndContinue()">Verify All Accounts &amp; Start Lesson 01 →</button>
@@ -126,6 +157,50 @@
     const auth = getAuth(fbApp);
     const db = getFirestore(fbApp);
     let currentUser = null;
+    let draft = { gh: "", ghOk: false, li: "", liOk: false, nk: "", nkOk: false };
+
+    function draftKey() { return "ai_nextsem_onb_draft_" + (currentUser ? currentUser.uid : "anon"); }
+
+    function renderOnboardingState() {
+      const doneCount = [draft.ghOk, draft.liOk, draft.nkOk].filter(Boolean).length;
+      const setCard = (k, ok) => {
+        const card = document.getElementById("card-" + k);
+        const badge = document.getElementById("badge-" + k);
+        if (card) card.classList.toggle("step-done", !!ok);
+        if (badge) {
+          badge.classList.toggle("done", !!ok);
+          badge.textContent = ok ? "✓ Saved" : "Pending";
+        }
+      };
+      setCard("gh", draft.ghOk);
+      setCard("li", draft.liOk);
+      setCard("nk", draft.nkOk);
+
+      const guide = document.getElementById("progress-guide");
+      if (doneCount === 3) {
+        guide.textContent = "Progress: 3/3 steps saved! Click 'Verify All Accounts & Start Lesson 01 →' below.";
+      } else {
+        const next = !draft.ghOk ? "Step 1 (GitHub + Public Repo)" : !draft.liOk ? "Step 2 (LinkedIn Profile)" : "Step 3 (Naukri.com Profile)";
+        guide.textContent = `Progress: ${doneCount}/3 steps saved — Next: Complete ${next}. You can save each step and come back anytime.`;
+      }
+    }
+
+    async function persistDraft() {
+      localStorage.setItem(draftKey(), JSON.stringify(draft));
+      renderOnboardingState();
+      if (currentUser) {
+        try {
+          await setDoc(doc(db, "students", currentUser.uid), {
+            uid: currentUser.uid,
+            name: currentUser.displayName || currentUser.email.split("@")[0],
+            email: currentUser.email || "",
+            photoURL: currentUser.photoURL || "",
+            onboardingDraft: draft,
+            updatedAt: new Date().toISOString()
+          }, { merge: true });
+        } catch {}
+      }
+    }
 
     onAuthStateChanged(auth, async (user) => {
       if (!user) {
@@ -135,13 +210,78 @@
       currentUser = user;
       document.getElementById("user-badge").textContent = user.displayName || user.email;
       try {
+        const local = JSON.parse(localStorage.getItem(draftKey()) || "{}");
+        Object.assign(draft, local);
+      } catch {}
+      try {
         const snap = await getDoc(doc(db, "students", user.uid));
-        if (snap.exists() && (snap.data().passedIds || []).includes("00")) {
-          localStorage.setItem("ai_nextsem_onboarded_" + user.uid, "1");
-          window.location.href = "/";
+        if (snap.exists()) {
+          const d = snap.data();
+          if ((d.passedIds || []).includes("00")) {
+            localStorage.setItem("ai_nextsem_onboarded_" + user.uid, "1");
+            window.location.href = "/";
+            return;
+          }
+          if (d.onboardingDraft) Object.assign(draft, d.onboardingDraft);
         }
       } catch {}
+      if (draft.gh) document.getElementById("gh-user").value = draft.gh;
+      if (draft.li) document.getElementById("li-url").value = draft.li;
+      if (draft.nk) document.getElementById("nk-url").value = draft.nk;
+      renderOnboardingState();
     });
+
+    async function validateGitHub(gh) {
+      if (!gh || gh.length < 2) return "Please enter your GitHub username (or create one using the link above).";
+      try {
+        const r = await fetch(`https://api.github.com/users/${encodeURIComponent(gh)}/repos?type=public&per_page=5`);
+        if (r.status === 404) return `GitHub account '${gh}' not found! Please create your GitHub account first.`;
+        if (r.ok) {
+          const repos = await r.json();
+          if (!Array.isArray(repos) || repos.length === 0) {
+            return `GitHub user '${gh}' has 0 public repos! Create at least 1 public repo at github.com/new first.`;
+          }
+        }
+      } catch {}
+      return null;
+    }
+
+    window.saveStep = async (step) => {
+      const st = document.getElementById("status-msg");
+      if (step === "gh") {
+        const gh = document.getElementById("gh-user").value.trim();
+        st.className = "status ok";
+        st.textContent = "Checking your GitHub public repositories...";
+        const err = await validateGitHub(gh);
+        if (err) { st.className = "status err"; st.textContent = err; return; }
+        draft.gh = gh; draft.ghOk = true;
+        await persistDraft();
+        st.className = "status ok";
+        st.textContent = "Step 1 (GitHub) saved! You can continue with Step 2 or come back later.";
+      } else if (step === "li") {
+        const li = document.getElementById("li-url").value.trim();
+        if (!/^https?:\/\/(www\.)?linkedin\.com\/in\/[A-Za-z0-9_-]{3,}\/?$/i.test(li)) {
+          st.className = "status err";
+          st.textContent = "Please paste a valid LinkedIn profile URL (e.g. https://www.linkedin.com/in/your-name).";
+          return;
+        }
+        draft.li = li; draft.liOk = true;
+        await persistDraft();
+        st.className = "status ok";
+        st.textContent = "Step 2 (LinkedIn) saved! Complete remaining steps anytime.";
+      } else if (step === "nk") {
+        const nk = document.getElementById("nk-url").value.trim();
+        if (!(/^https?:\/\/(www\.)?naukri\.com\/.+/i.test(nk) || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(nk) || /^[A-Za-z0-9_.-]{4,}$/.test(nk))) {
+          st.className = "status err";
+          st.textContent = "Please enter your Naukri.com profile URL or registered email/ID.";
+          return;
+        }
+        draft.nk = nk; draft.nkOk = true;
+        await persistDraft();
+        st.className = "status ok";
+        st.textContent = "Step 3 (Naukri.com) saved!";
+      }
+    };
 
     window.verifyAndContinue = async () => {
       const gh = document.getElementById("gh-user").value.trim();

@@ -814,6 +814,7 @@
           email: currentUser.email || "",
           photoURL: currentUser.photoURL || "",
           xp, streak, passedIds: passed, quizIds: quizzes, rank,
+          lastLessonId: localStorage.getItem("ai_nextsem_last_lesson") || "01",
           updatedAt: new Date().toISOString()
         }, { merge: true });
       } catch (e) { console.warn("Sync skipped:", e.message); }
@@ -1138,8 +1139,11 @@
       document.getElementById("input-area").innerHTML =
         `<label style="display:block;font-size:12px;color:#94a3b8;margin-bottom:4px;">${l.inputLabel}</label>
          <input id="user-input" type="text" placeholder="e.g. manoj-bca" value="${l.defaultInput.replace(/"/g, "&quot;")}" />` + extraChecks;
+      localStorage.setItem("ai_nextsem_last_lesson", l.id);
       const codeBox = document.getElementById("code-box");
-      codeBox.value = l.starterCode;
+      const savedDraft = localStorage.getItem("ai_nextsem_draft_" + l.id);
+      codeBox.value = savedDraft !== null ? savedDraft : l.starterCode;
+      codeBox.oninput = () => localStorage.setItem("ai_nextsem_draft_" + l.id, codeBox.value);
       codeBox.style.display = l.id === "00" ? "none" : "block";
       document.getElementById("output-box").textContent = "Output will appear here...";
       const ts = document.getElementById("test-status");
@@ -1253,8 +1257,11 @@
     }
     function resetCode() {
       const l = ALL_LESSONS.find((x) => x.id === activeId);
+      localStorage.setItem("ai_nextsem_last_lesson", l.id);
       const codeBox = document.getElementById("code-box");
-      codeBox.value = l.starterCode;
+      const savedDraft = localStorage.getItem("ai_nextsem_draft_" + l.id);
+      codeBox.value = savedDraft !== null ? savedDraft : l.starterCode;
+      codeBox.oninput = () => localStorage.setItem("ai_nextsem_draft_" + l.id, codeBox.value);
       codeBox.style.display = l.id === "00" ? "none" : "block";
     }
 
