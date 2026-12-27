@@ -121,6 +121,15 @@
       transition: border-color 0.15s ease, background 0.15s ease;
     }
     .icon-btn:hover { border-color: var(--accent); }
+    .theme-group {
+      display: inline-flex; align-items: center; padding: 3px;
+      border-radius: 10px; border: 1px solid var(--border); background: var(--outer-bg); gap: 3px;
+    }
+    .theme-opt {
+      min-height: 36px; padding: 6px 12px; border-radius: 7px; border: none;
+      background: transparent; color: var(--muted); font-size: 12.5px; font-weight: 600; cursor: pointer;
+    }
+    .theme-opt.active { background: var(--accent); color: #fff; }
     .drawer {
       display: none; padding: 12px 14px; background: var(--surface);
       border-bottom: 1px solid var(--border); gap: 8px; flex-wrap: wrap;
@@ -333,9 +342,11 @@
       <button class="btn btn-primary" onclick="switchTab('roadmap'); toggleDrawer();">Full Roadmap</button>
       <a class="btn btn-ok" href="/resume/">Resume Builder (5 Templates)</a>
       <button id="install-btn" class="btn btn-ok" style="display:none;" onclick="installApp()">Install App</button>
-      <button class="btn" onclick="setTheme('light')">Light</button>
-      <button class="btn" onclick="setTheme('dark')">Dark</button>
-      <button class="btn" onclick="setTheme('coffee')">Coffee</button>
+      <div class="theme-group" role="group" aria-label="Theme">
+        <button class="theme-opt" data-t="light" onclick="setTheme('light')">Light</button>
+        <button class="theme-opt" data-t="dark" onclick="setTheme('dark')">Dark</button>
+        <button class="theme-opt" data-t="coffee" onclick="setTheme('coffee')">Coffee</button>
+      </div>
       <label style="font-size:12px;display:inline-flex;align-items:center;gap:6px;color:var(--muted);">Darkness
         <input id="dark-slider" type="range" min="0" max="100" value="100" oninput="setDarkness(this.value)" />
       </label>
@@ -462,10 +473,10 @@
               <div style="font-family:'Outfit',sans-serif;font-size:20px;font-weight:800;" id="prof-done">0/25</div>
             </div>
           </div>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <button class="btn" onclick="setTheme('light')">Light</button>
-            <button class="btn" onclick="setTheme('dark')">Dark</button>
-            <button class="btn" onclick="setTheme('coffee')">Coffee</button>
+          <div class="theme-group" role="group" aria-label="Theme">
+            <button class="theme-opt" data-t="light" onclick="setTheme('light')">Light</button>
+            <button class="theme-opt" data-t="dark" onclick="setTheme('dark')">Dark</button>
+            <button class="theme-opt" data-t="coffee" onclick="setTheme('coffee')">Coffee</button>
           </div>
         </div>
 
@@ -662,9 +673,12 @@
     function setTheme(theme) {
       document.documentElement.setAttribute("data-theme", theme);
       localStorage.setItem("ai_nextsem_theme", theme);
+      document.querySelectorAll(".theme-opt").forEach((b) => {
+        b.classList.toggle("active", b.getAttribute("data-t") === theme);
+      });
     }
     function setDarkness(val) {
-      document.body.style.filter = `brightness(${0.75 + (val / 100) * 0.25})`;
+      document.body.style.filter = `brightness(${0.84 + (val / 100) * 0.16})`;
       localStorage.setItem("nextsem_theme_darkness", val);
     }
 
@@ -950,8 +964,8 @@
       codeBox.style.display = l.id === "00" ? "none" : "block";
     }
 
-    const savedTheme = localStorage.getItem("ai_nextsem_theme");
-    if (savedTheme) setTheme(savedTheme);
+    const savedTheme = localStorage.getItem("ai_nextsem_theme") || "light";
+    setTheme(savedTheme);
     const savedDark = localStorage.getItem("nextsem_theme_darkness");
     if (savedDark) { document.getElementById("dark-slider").value = savedDark; setDarkness(savedDark); }
     renderMap();
