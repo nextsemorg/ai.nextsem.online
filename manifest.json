@@ -4,11 +4,11 @@
   "description": "Learn Python and AI Engineering 2027 as an interactive adventure game with XP, streaks, and live tests.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#0f172a",
-  "theme_color": "#7c3aed",
+  "background_color": "#0b1120",
+  "theme_color": "#6366f1",
   "icons": [
     {
-      "src": "/icon-512.png",
+      "src": "/icon-512.png?v=2",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any maskable"
