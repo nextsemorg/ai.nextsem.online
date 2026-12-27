@@ -164,11 +164,23 @@
       <a class="btn-connect btn-nk" href="https://www.naukri.com/mnjuser/profile" target="_blank" rel="noopener">Connect Your Naukri Account →</a>
       <div class="guide-box">
         Don't have one yet?
-        <a href="https://www.naukri.com/registration/createAccount" target="_blank" rel="noopener">Create Naukri.com Profile →</a> — add skills: <em>Python, Git, SQL, AI</em> (generate CV at <a href="/resume/" target="_blank">Resume Builder →</a>).
+        <a href="https://www.naukri.com/registration/createAccount" target="_blank" rel="noopener">Create Naukri.com Profile →</a> — add skills: <em>Python, Git, SQL, AI</em>.
       </div>
       <label>Paste Your Naukri.com Profile URL or Registered Email/ID</label>
       <input id="nk-url" type="text" placeholder="https://www.naukri.com/mnjuser/profile or your Naukri email" />
       <button class="btn-save" onclick="saveStep('nk')">Save Naukri Step</button>
+    </div>
+
+    <div id="card-cv" class="card">
+      <div class="step-head">
+        <h2 style="margin:0;">4. AI Engineer Resume / Portfolio</h2>
+        <span id="badge-cv" class="step-badge">Pending</span>
+      </div>
+      <a class="btn-connect" style="background:#10b981;" href="/resume/" target="_blank" rel="noopener">Open Resume Builder (5 Designs) →</a>
+      <div class="guide-box">
+        Create your fresher AI Engineer CV in 2 minutes using our 5 templates (or confirm if your PDF resume is already uploaded on Naukri &amp; LinkedIn).
+      </div>
+      <button class="btn-save" onclick="saveStep('cv')">✓ Mark Resume Ready &amp; Save Step</button>
     </div>
 
     <button class="btn" onclick="verifyAndContinue()">Verify All Accounts &amp; Start Lesson 01 →</button>
@@ -205,12 +217,12 @@
       applyTheme(order[(order.indexOf(cur) + 1) % order.length]);
     };
     applyTheme(localStorage.getItem("ai_nextsem_theme") || "light");
-    let draft = { gh: "", ghOk: false, li: "", liOk: false, nk: "", nkOk: false };
+    let draft = { gh: "", ghOk: false, li: "", liOk: false, nk: "", nkOk: false, cvOk: false };
 
     function draftKey() { return "ai_nextsem_onb_draft_" + (currentUser ? currentUser.uid : "anon"); }
 
     function renderOnboardingState() {
-      const doneCount = [draft.ghOk, draft.liOk, draft.nkOk].filter(Boolean).length;
+      const doneCount = [draft.ghOk, draft.liOk, draft.nkOk, draft.cvOk].filter(Boolean).length;
       const setCard = (k, ok) => {
         const card = document.getElementById("card-" + k);
         const badge = document.getElementById("badge-" + k);
@@ -223,13 +235,17 @@
       setCard("gh", draft.ghOk);
       setCard("li", draft.liOk);
       setCard("nk", draft.nkOk);
+      setCard("cv", draft.cvOk);
 
       const guide = document.getElementById("progress-guide");
-      if (doneCount === 3) {
-        guide.textContent = "Progress: 3/3 steps saved! Click 'Verify All Accounts & Start Lesson 01 →' below.";
+      if (doneCount === 4) {
+        guide.textContent = "Progress: 4/4 steps saved! Click 'Verify All Accounts & Start Lesson 01 →' below.";
       } else {
-        const next = !draft.ghOk ? "Step 1 (GitHub + Public Repo)" : !draft.liOk ? "Step 2 (LinkedIn Profile)" : "Step 3 (Naukri.com Profile)";
-        guide.textContent = `Progress: ${doneCount}/3 steps saved — Next: Complete ${next}. You can save each step and come back anytime.`;
+        const next = !draft.ghOk ? "Step 1 (GitHub + Public Repo)"
+          : !draft.liOk ? "Step 2 (LinkedIn Profile)"
+          : !draft.nkOk ? "Step 3 (Naukri.com Profile)"
+          : "Step 4 (AI Engineer Resume / CV)";
+        guide.textContent = `Progress: ${doneCount}/4 steps saved — Next: Complete ${next}. You can save each step and come back anytime.`;
       }
     }
 
@@ -381,7 +397,12 @@
         draft.nk = nk; draft.nkOk = true;
         await persistDraft();
         st.className = "status ok";
-        st.textContent = "Step 3 (Naukri.com) saved!";
+        st.textContent = "Step 3 (Naukri.com) saved! Now complete Step 4 (Resume).";
+      } else if (step === "cv") {
+        draft.cvOk = true;
+        await persistDraft();
+        st.className = "status ok";
+        st.textContent = "Step 4 (Resume) saved! Click 'Verify All Accounts & Start Lesson 01 →' below.";
       }
     };
 
@@ -427,7 +448,18 @@
         return;
       }
 
+      if (!draft.cvOk) {
+        st.className = "status err";
+        st.textContent = "Please complete Step 4: build/confirm your AI Engineer Resume and click 'Mark Resume Ready & Save Step'.";
+        return;
+      }
+
       if (currentUser) {
+        draft.gh = gh; draft.ghOk = true;
+        draft.li = li; draft.liOk = true;
+        draft.nk = nk; draft.nkOk = true;
+        draft.cvOk = true;
+        localStorage.setItem(draftKey(), JSON.stringify(draft));
         const passed = new Set(JSON.parse(localStorage.getItem("ai_nextsem_passed") || "[]"));
         const quizzes = new Set(JSON.parse(localStorage.getItem("ai_nextsem_quiz") || "[]"));
         passed.add("00");
@@ -441,6 +473,7 @@
             name: currentUser.displayName || currentUser.email.split("@")[0],
             email: currentUser.email || "",
             photoURL: currentUser.photoURL || "",
+            onboardingDraft: draft,
             xp: passed.size * 100 + quizzes.size * 50,
             streak: 1,
             passedIds: [...passed],

@@ -782,6 +782,14 @@
           </div>
         </div>
 
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <span class="eyebrow">Career Connections Status</span>
+            <a href="/onboarding/" style="font-size:12px;font-weight:700;color:var(--accent);text-decoration:none;">Update Setup →</a>
+          </div>
+          <div id="dash-connections" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px;font-size:12.5px;"></div>
+        </div>
+
         <div id="class-board-card" class="card" style="display:none;">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
             <span class="eyebrow">Class Progress Board (Teacher Only)</span>
@@ -1011,6 +1019,7 @@
         await window.syncProgressToCloud();
         await window.loadActiveLearners();
         await window.loadClassProgress();
+        if (window.renderDashboardConnections) window.renderDashboardConnections();
       } else {
         if (landing) landing.style.display = "block";
         document.getElementById("app-frame").classList.add("landing-wide");
@@ -1487,6 +1496,31 @@
           </div>
         </a>`).join("");
     }
+
+    window.renderDashboardConnections = async () => {
+      const box = document.getElementById("dash-connections");
+      if (!box || !currentUser) return;
+      let d = {};
+      try { d = JSON.parse(localStorage.getItem("ai_nextsem_onb_draft_" + currentUser.uid) || "{}"); } catch {}
+      try {
+        const snap = await getDoc(doc(db, "students", currentUser.uid));
+        if (snap.exists() && snap.data().onboardingDraft) {
+          d = Object.assign(d, snap.data().onboardingDraft);
+          localStorage.setItem("ai_nextsem_onb_draft_" + currentUser.uid, JSON.stringify(d));
+        }
+      } catch {}
+      const items = [
+        { name: "GitHub", ok: !!d.ghOk, detail: d.gh ? `@${d.gh}` : "Not connected", url: d.gh ? `https://github.com/${d.gh}` : "/onboarding/" },
+        { name: "LinkedIn", ok: !!d.liOk, detail: d.liOk ? "Profile Connected" : "Not connected", url: d.li || "/onboarding/" },
+        { name: "Naukri.com", ok: !!d.nkOk, detail: d.nkOk ? "Profile Saved" : "Not connected", url: "/onboarding/" },
+        { name: "AI Resume", ok: !!d.cvOk, detail: d.cvOk ? "Resume Ready" : "Create in Studio", url: "/resume/" }
+      ];
+      box.innerHTML = items.map((it) => `
+        <a href="${it.url}" target="${it.url.startsWith("http") ? "_blank" : "_self"}" rel="noopener" style="text-decoration:none;color:var(--ink);padding:10px 12px;border-radius:10px;border:1px solid ${it.ok ? "var(--ok)" : "var(--border)"};background:${it.ok ? "var(--ok-soft)" : "var(--outer-bg)"};display:flex;align-items:center;justify-content:space-between;gap:8px;">
+          <div><strong>${it.name}</strong><div style="font-size:11.5px;color:var(--muted);">${it.detail}</div></div>
+          <span class="hud-pill" style="${it.ok ? "background:var(--ok);color:#fff;" : ""}">${it.ok ? "✓ Connected" : "Pending"}</span>
+        </a>`).join("");
+    };
 
     const savedTheme = localStorage.getItem("ai_nextsem_theme") || "light";
     setTheme(savedTheme);
