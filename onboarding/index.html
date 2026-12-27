@@ -146,7 +146,7 @@
         <h2 style="margin:0;">2. LinkedIn Profile</h2>
         <span id="badge-li" class="step-badge">Pending</span>
       </div>
-      <a class="btn-connect btn-li" href="https://www.linkedin.com/in/me" target="_blank" rel="noopener">Connect Your LinkedIn Account →</a>
+      <button class="btn-connect btn-li" onclick="connectLinkedIn()">Connect Your LinkedIn Account →</button>
       <div class="guide-box">
         Don't have one yet?
         <a href="https://www.linkedin.com/signup" target="_blank" rel="noopener">Create LinkedIn Profile →</a> — add your photo &amp; headline: <em>"BCA Student | Aspiring AI Engineer"</em>.
@@ -177,7 +177,7 @@
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-app.js";
-    import { getAuth, onAuthStateChanged, signOut, GithubAuthProvider, linkWithPopup } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-auth.js";
+    import { getAuth, onAuthStateChanged, signOut, GithubAuthProvider, OAuthProvider, linkWithPopup } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-auth.js";
     import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-firestore.js";
 
     const fbApp = initializeApp({
@@ -314,6 +314,38 @@
         }
       }
       window.open("https://github.com", "_blank", "noopener");
+    };
+
+    window.connectLinkedIn = async () => {
+      const st = document.getElementById("status-msg");
+      if (!currentUser) return;
+      try {
+        const res = await linkWithPopup(currentUser, new OAuthProvider("oidc.linkedin"));
+        const profile = res?.additionalUserInfo?.profile || {};
+        const vanity = profile.vanityName || profile.sub || "";
+        const liName = (profile.name || "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+        if (vanity && !vanity.includes(" ")) {
+          document.getElementById("li-url").value = `https://www.linkedin.com/in/${vanity}`;
+          await window.saveStep("li");
+          return;
+        } else if (liName) {
+          draft.li = `https://www.linkedin.com/in/${liName}`;
+          draft.liOk = true;
+          document.getElementById("li-url").value = draft.li;
+          await persistDraft();
+          st.className = "status ok";
+          st.textContent = "LinkedIn account connected & saved! Complete remaining steps anytime.";
+          return;
+        }
+      } catch (e) {
+        if (e.code === "auth/operation-not-allowed" || e.code === "auth/invalid-credential") {
+          window.open("https://www.linkedin.com/in/me", "_blank", "noopener");
+          st.className = "status ok";
+          st.textContent = "Opened LinkedIn — copy your /in/ profile URL below and click 'Save LinkedIn Step'.";
+          return;
+        }
+      }
+      window.open("https://www.linkedin.com/in/me", "_blank", "noopener");
     };
 
     window.saveStep = async (step) => {
