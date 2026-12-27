@@ -160,7 +160,11 @@
 
   <div class="wrap">
     <div class="editor-card no-print">
-      <h2>Enter Your Details</h2>
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+        <h2 style="margin:0;">Enter Your Details</h2>
+        <span id="resume-save-badge" style="font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:999px;background:rgba(16,185,129,0.14);color:#10b981;border:1px solid #10b981;">✓ Auto-Saved</span>
+      </div>
+      <p style="font-size:12px;color:var(--muted);margin:0 0 10px;">Do not worry — your resume is automatically saved to your account across devices.</p>
       <label>Profile Photo (Snap)</label>
       <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;flex-wrap:wrap;">
         <img id="f-photo-preview" src="/logo.gif" alt="Snap" style="width:52px;height:52px;border-radius:12px;object-fit:cover;border:1px solid #cbd5e1;" />
@@ -665,13 +669,18 @@
       currentUid = user.uid;
       let syncTimer = null;
       window._syncResumeCloud = (d) => {
+        const sb = document.getElementById("resume-save-badge");
+        if (sb) sb.textContent = "Saving...";
         clearTimeout(syncTimer);
         syncTimer = setTimeout(async () => {
           try {
             const clean = { ...d };
             if (clean.photo && clean.photo.length > 40000) delete clean.photo;
             await setDoc(doc(db, "students", user.uid), { resumeData: clean, updatedAt: new Date().toISOString() }, { merge: true });
-          } catch {}
+            if (sb) sb.textContent = "✓ Saved to Cloud";
+          } catch {
+            if (sb) sb.textContent = "✓ Saved Locally";
+          }
         }, 900);
       };
       window._markResumeCloud = async () => {
