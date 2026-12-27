@@ -22,6 +22,7 @@ service cloud.firestore {
     //   - quizIds: list (required, size <= 30) - Completed quiz IDs
     //   - rank: string (required, size 1..60) - Current student rank label
     //   - updatedAt: string (required, size 1..50) - Last sync timestamp string
+    //   - resumeData: map (optional, size <= 25) - Student resume data map
     //
     // Access Model Note:
     //   - Read (get/list) access to all `students` documents is restricted to
@@ -115,13 +116,18 @@ service cloud.firestore {
     // ===============================================================
 
     function isValidStudent(data, uid) {
-      let allowedFields = [
+      let requiredFields = [
         'uid', 'name', 'email', 'photoURL',
         'xp', 'streak', 'passedIds', 'quizIds',
         'rank', 'updatedAt'
       ];
+      let allowedFields = [
+        'uid', 'name', 'email', 'photoURL',
+        'xp', 'streak', 'passedIds', 'quizIds',
+        'rank', 'updatedAt', 'resumeData'
+      ];
       return hasOnlyAllowedFields(allowedFields) &&
-             hasRequiredFields(allowedFields) &&
+             hasRequiredFields(requiredFields) &&
              data.uid is string &&
              data.uid == uid &&
              data.uid == request.auth.uid &&
@@ -149,7 +155,8 @@ service cloud.firestore {
              data.rank.size() <= 60 &&
              data.updatedAt is string &&
              data.updatedAt.size() >= 1 &&
-             data.updatedAt.size() <= 50;
+             data.updatedAt.size() <= 50 &&
+             (!('resumeData' in data) || (data.resumeData is map && data.resumeData.size() <= 25));
     }
 
     function isValidLearner(data, uid) {

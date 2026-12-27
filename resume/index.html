@@ -152,6 +152,7 @@
     <div class="top-actions">
       <button id="res-theme-btn" class="btn" style="min-width:36px;padding:5px 8px;font-size:14px;" onclick="cycleTheme()" title="Switch Theme">☀️</button>
       <a class="btn" href="/">← Back</a>
+      <button class="btn" onclick="copyATSText()" title="Copy Plain ATS Text">Copy ATS</button>
       <button class="btn" onclick="loadSample()">Sample</button>
       <button class="btn btn-ok" onclick="printAndSaveResume()">PDF</button>
     </div>
@@ -232,6 +233,14 @@
       </div>
       <input id="f-hobbies" type="text" oninput="syncPillsFromInput('hobbies'); render()" />
 
+      <label>Languages Known (click pills or add your own)</label>
+      <div id="pills-lang" class="pill-box"></div>
+      <div class="add-row">
+        <input id="add-lang" type="text" placeholder="Add language (e.g. Marathi, Tamil)..." onkeydown="if(event.key==='Enter'){event.preventDefault();addCustomPill('lang');}" />
+        <button type="button" class="btn btn-primary" onclick="addCustomPill('lang')">+ Add</button>
+      </div>
+      <input id="f-lang" type="text" oninput="syncPillsFromInput('lang'); render()" />
+
       <label>Projects (one per line: Title | Description | Link)</label>
       <textarea id="f-projects" oninput="render()"></textarea>
       <label>Education</label>
@@ -266,12 +275,13 @@
     applyTheme(localStorage.getItem("ai_nextsem_theme") || "light");
     let currentUid = "anon";
     let currentPhoto = "";
-    const FIELDS = ["name", "role", "email", "cc", "phone-num", "city", "github", "linkedin", "summary", "skills", "exp", "ach", "hobbies", "projects", "edu"];
+    const FIELDS = ["name", "role", "email", "cc", "phone-num", "city", "github", "linkedin", "summary", "skills", "exp", "ach", "hobbies", "lang", "projects", "edu"];
     const PRESET_PILLS = {
       skills: ["Python", "FastAPI", "SQL", "Git", "GitHub", "Smart RAG", "AI Agents", "Docker", "JavaScript", "HTML/CSS"],
       exp: ["AI Engineering Trainee — NextSem Academy (2 hrs/day practical)", "Open Source Contributor on GitHub", "Freelance Python & Web Automation"],
       ach: ["Verified GitHub Public Portfolio", "Completed NextSem Day 1 Career Setup", "College Tech Hackathon Participant"],
-      hobbies: ["Building AI Tools", "Problem Solving", "Tech Blogging", "Reading AI Research", "Open Source"]
+      hobbies: ["Building AI Tools", "Problem Solving", "Tech Blogging", "Reading AI Research", "Open Source"],
+      lang: ["English", "Hindi", "Hinglish"]
     };
     const SAMPLE = {
       name: "Student Name",
@@ -287,6 +297,7 @@
       exp: "AI Engineering Trainee — NextSem Academy (2 hrs/day practical)",
       ach: "Verified GitHub Public Portfolio\nCompleted NextSem Day 1 Career Setup",
       hobbies: "Building AI Tools, Problem Solving, Open Source",
+      lang: "English, Hindi",
       projects: "Production Hybrid RAG Assistant | Built BM25 + Cosine RAG with line citations & 100% eval score | https://github.com/nextsemorg/NextSemVideotoPdf\nBecome AI Engineer Interactive Portal | Gamified 25-quest learning platform with Google Auth & Firestore | https://ai.nextsem.online",
       edu: "Bachelor of Computer Applications (BCA) — 2026–2029"
     };
@@ -333,7 +344,7 @@
       setSelectedPills(k, cur);
     }
     function syncPillsFromInput(k) { renderPillBar(k); }
-    function refreshAllPills() { ["skills", "exp", "ach", "hobbies"].forEach(renderPillBar); }
+    function refreshAllPills() { ["skills", "exp", "ach", "hobbies", "lang"].forEach(renderPillBar); }
 
     function resumeKey() { return "ai_nextsem_resume_" + currentUid; }
 
@@ -385,7 +396,48 @@
       d.photo = currentPhoto;
       d.showPhoto = document.getElementById("f-show-photo").checked;
       localStorage.setItem(resumeKey(), JSON.stringify(d));
+      if (window._syncResumeCloud) window._syncResumeCloud(d);
       return d;
+    }
+
+    function copyATSText() {
+      const d = getData();
+      const lines = [
+        d.name.toUpperCase(),
+        d.role,
+        [d.email, d.phone, d.github, d.linkedin].filter(Boolean).join(" | "),
+        "",
+        "EDUCATION",
+        d.edu,
+        "",
+        "EXPERIENCE & TRAINING",
+        ...(d.exp || "").split("\n").map((x) => x.trim()).filter(Boolean).map((x) => "- " + x),
+        "",
+        "TECHNICAL SKILLS",
+        d.skills,
+        "",
+        "PROJECTS",
+        ...(d.projects || "").split("\n").map((x) => x.trim()).filter(Boolean).map((x) => {
+          const [t, desc, lk] = x.split("|").map((p) => (p || "").trim());
+          return `- ${t}${lk ? " (" + lk + ")" : ""}${desc ? ": " + desc : ""}`;
+        }),
+        "",
+        "ACHIEVEMENTS",
+        ...(d.ach || "").split("\n").map((x) => x.trim()).filter(Boolean).map((x) => "- " + x),
+        "",
+        "LANGUAGES KNOWN",
+        d.lang || "English, Hindi",
+        "",
+        "HOBBIES & INTERESTS",
+        d.hobbies || "",
+        "",
+        "SUMMARY",
+        d.summary
+      ].join("\n");
+      navigator.clipboard.writeText(lines).then(() => {
+        const btns = document.querySelectorAll("button");
+        btns.forEach((b) => { if (b.textContent === "Copy ATS") { b.textContent = "Copied ✓"; setTimeout(() => { b.textContent = "Copy ATS"; }, 1800); } });
+      }).catch(() => alert("Copied text ready!"));
     }
 
     function printAndSaveResume() {
@@ -429,8 +481,10 @@
       const expList = (d.exp || "").split("\n").map((s) => s.trim()).filter(Boolean);
       const achList = (d.ach || "").split("\n").map((s) => s.trim()).filter(Boolean);
       const hobbiesText = (d.hobbies || "").split(",").map((s) => s.trim()).filter(Boolean).join(" • ");
+      const langText = (d.lang || "").split(",").map((s) => s.trim()).filter(Boolean).join(" • ");
       const expHtml = expList.length ? `<div class="r-sec"><div class="r-sec-title">Experience &amp; Training</div><ul class="r-ul">${expList.map((x) => `<li>${x}</li>`).join("")}</ul></div>` : "";
       const achHtml = achList.length ? `<div class="r-sec"><div class="r-sec-title">Achievements</div><ul class="r-ul">${achList.map((x) => `<li>${x}</li>`).join("")}</ul></div>` : "";
+      const langHtml = langText ? `<div class="r-sec"><div class="r-sec-title">Languages Known</div><p class="r-p">${langText}</p></div>` : "";
       const hobbiesHtml = hobbiesText ? `<div class="r-sec"><div class="r-sec-title">Hobbies &amp; Interests</div><p class="r-p">${hobbiesText}</p></div>` : "";
 
       const projHtml = d.projects.split("\n").map((ln) => ln.trim()).filter(Boolean).map((ln) => {
@@ -455,6 +509,7 @@
             <div class="r-sec"><div class="r-sec-title">Contact</div><p class="r-p">${d.email}</p><p class="r-p">${d.phone}</p><p class="r-p" style="word-break:break-all;">${d.github}</p><p class="r-p" style="word-break:break-all;">${d.linkedin}</p></div>
             <div class="r-sec"><div class="r-sec-title">Skills</div><p class="skill-line">${skillsText}</p></div>
             <div class="r-sec"><div class="r-sec-title">Education</div><p class="r-p">${d.edu}</p></div>
+            ${langHtml}
             ${hobbiesHtml}
           </div>
           <div class="main-col">
@@ -483,6 +538,7 @@
               <div class="r-sec" style="margin-top:0;"><div class="r-sec-title">Education</div><p class="r-p">${d.edu}</p></div>
               <div class="r-sec"><div class="r-sec-title">Technical Skills</div><p class="skill-line">${skillsText}</p></div>
               ${achHtml}
+              ${langHtml}
               ${hobbiesHtml}
             </div>
             <div>
@@ -518,6 +574,7 @@
         <div class="r-sec"><div class="r-sec-title">Technical Skills</div><p class="skill-line"><strong>Core Stack:</strong> ${skillsText}</p></div>
         <div class="r-sec"><div class="r-sec-title">Projects</div>${projHtml}</div>
         ${achHtml}
+        ${langHtml}
         ${hobbiesHtml}
         <div class="r-sec"><div class="r-sec-title">Summary</div><p class="r-p">${d.summary}</p></div>`;
     }
@@ -555,17 +612,33 @@
     onAuthStateChanged(auth, async (user) => {
       if (!user) return;
       currentUid = user.uid;
+      let syncTimer = null;
+      window._syncResumeCloud = (d) => {
+        clearTimeout(syncTimer);
+        syncTimer = setTimeout(async () => {
+          try {
+            const clean = { ...d };
+            if (clean.photo && clean.photo.length > 40000) delete clean.photo;
+            await setDoc(doc(db, "students", user.uid), { resumeData: clean, updatedAt: new Date().toISOString() }, { merge: true });
+          } catch {}
+        }, 900);
+      };
       window._markResumeCloud = async () => {
         try {
           await setDoc(doc(db, "students", user.uid), { onboardingDraft: { cvOk: true }, updatedAt: new Date().toISOString() }, { merge: true });
         } catch {}
       };
-      const uidSaved = JSON.parse(localStorage.getItem(resumeKey()) || "null");
+      let uidSaved = JSON.parse(localStorage.getItem(resumeKey()) || "null");
       let onb = {};
+      let stu = {};
       try { onb = JSON.parse(localStorage.getItem("ai_nextsem_onb_draft_" + user.uid) || "{}"); } catch {}
       try {
         const snap = await getDoc(doc(db, "students", user.uid));
-        if (snap.exists() && snap.data().onboardingDraft) Object.assign(onb, snap.data().onboardingDraft);
+        if (snap.exists()) {
+          stu = snap.data();
+          if (stu.onboardingDraft) Object.assign(onb, stu.onboardingDraft);
+          if (!uidSaved && stu.resumeData) uidSaved = stu.resumeData;
+        }
       } catch {}
 
       if (uidSaved) {
