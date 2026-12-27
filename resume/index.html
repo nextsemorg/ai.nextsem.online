@@ -199,7 +199,8 @@
       <input id="f-github" type="text" oninput="render()" />
       <label>LinkedIn URL</label>
       <input id="f-linkedin" type="text" oninput="render()" />
-      <label>Career Summary</label>
+      <label>Career Summary (click a preset or write your own)</label>
+      <div id="pills-summary" class="pill-box"></div>
       <textarea id="f-summary" oninput="render()"></textarea>
       <label>Skills (click pills or add your own)</label>
       <div id="pills-skills" class="pill-box"></div>
@@ -373,7 +374,28 @@
       setSelectedPills(k, cur);
     }
     function syncPillsFromInput(k) { renderPillBar(k); }
-    function refreshAllPills() { ["skills", "exp", "ach", "hobbies", "lang", "projects"].forEach(renderPillBar); }
+    const SUMMARY_PRESETS = [
+      { lbl: "BCA AI Fresher", txt: "BCA student training daily in Python, FastAPI, Smart RAG, and AI Agents to build reliable real-world AI applications." },
+      { lbl: "Python & Backend", txt: "Entry-level Python & FastAPI developer focused on clean APIs, SQL databases, Git workflows, and practical AI integrations." },
+      { lbl: "RAG & Agents", txt: "Applied AI Engineer fresher building Hybrid RAG search systems, tool-calling AI agents, and automated evaluation pipelines." },
+      { lbl: "Full-Stack AI", txt: "Aspiring Full-Stack AI Developer combining responsive web interfaces with Python backends and modern LLM APIs." }
+    ];
+    function renderSummaryPills() {
+      const box = document.getElementById("pills-summary");
+      const cur = (document.getElementById("f-summary")?.value || "").trim();
+      if (!box) return;
+      box.innerHTML = SUMMARY_PRESETS.map((p, idx) =>
+        `<button type="button" class="edit-pill ${cur === p.txt ? "selected" : ""}" onclick="pickSummary(${idx})">${cur === p.txt ? "✓ " : ""}${p.lbl}</button>`
+      ).join("");
+    }
+    function pickSummary(idx) {
+      const p = SUMMARY_PRESETS[idx];
+      if (!p) return;
+      document.getElementById("f-summary").value = p.txt;
+      renderSummaryPills();
+      render();
+    }
+    function refreshAllPills() { renderSummaryPills(); ["skills", "exp", "ach", "hobbies", "lang", "projects"].forEach(renderPillBar); }
 
     function resumeKey() { return "ai_nextsem_resume_" + currentUid; }
 
