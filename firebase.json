@@ -9,7 +9,10 @@
       "firebase.json",
       ".firebaserc",
       "firestore.rules",
-      "**/.*",
+      ".git/**",
+      ".firebase/**",
+      ".gitignore",
+      "android-app/**",
       "**/node_modules/**"
     ]
   }
