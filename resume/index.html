@@ -36,8 +36,13 @@
     .brand { display: flex; align-items: center; gap: 8px; text-decoration: none; color: var(--ink); min-width: 0; flex: 1; }
     .brand img { width: 32px; height: 32px; border-radius: 8px; flex-shrink: 0; }
     .brand-title { font-family: "Outfit", sans-serif; font-weight: 800; font-size: 14.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .top-actions { display: flex; gap: 6px; align-items: center; flex-shrink: 0; }
+    .top-actions { display: flex; gap: 6px; align-items: center; flex-shrink: 0; overflow-x: auto; max-width: 100%; scrollbar-width: none; }
+    .top-actions::-webkit-scrollbar { display: none; }
     .top-actions .btn { min-height: 36px; padding: 5px 10px; font-size: 12px; border-radius: 8px; white-space: nowrap; }
+    @media (max-width: 520px) {
+      .brand-title { font-size: 13px; }
+      .top-actions .btn { padding: 5px 8px; font-size: 11px; }
+    }
     .btn {
       min-height: 44px; padding: 8px 14px; border-radius: 10px;
       border: 1px solid var(--border); background: var(--card); color: var(--ink);
@@ -147,10 +152,10 @@
       .wrap { display: block; padding: 0; max-width: 100%; }
       .sheet {
         border: none; box-shadow: none; margin: 0; padding: 11mm 13mm;
-        min-height: 297mm; height: 297mm;
+        min-height: 297mm; height: auto;
         display: flex; flex-direction: column; justify-content: space-between;
       }
-      .tpl-4.sheet { display: grid; height: 297mm; min-height: 297mm; padding: 0; }
+      .tpl-4.sheet { display: grid; min-height: 297mm; height: auto; padding: 0; }
       .tpl-4 .side, .tpl-4 .main-col {
         height: 100%; padding: 11mm 10mm; display: flex; flex-direction: column; justify-content: space-between;
       }
@@ -394,16 +399,27 @@
       renderPillBar(k);
       render();
     }
+    function escHtml(s) {
+      return String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+    function fillMyDetails() { alert("Please sign in with Google on the home page first to auto-fill your details!"); }
+    function finishResumeAndStart() { alert("Please sign in with Google first!"); window.location.href = "/"; }
+
     function renderPillBar(k) {
       const box = document.getElementById("pills-" + k);
       if (!box) return;
       const selected = getSelectedPills(k);
       const all = [...new Set([...(PRESET_PILLS[k] || []), ...selected])];
-      box.innerHTML = all.map((item) => {
+      box.innerHTML = "";
+      all.forEach((item) => {
         const isSel = selected.includes(item);
-        const safe = item.replace(/'/g, "\\'");
-        return `<button type="button" class="edit-pill ${isSel ? "selected" : ""}" onclick="togglePill('${k}','${safe}')">${isSel ? "✓ " : "+ "}${item}</button>`;
-      }).join("");
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "edit-pill" + (isSel ? " selected" : "");
+        btn.textContent = (isSel ? "✓ " : "+ ") + item;
+        btn.onclick = () => togglePill(k, item);
+        box.appendChild(btn);
+      });
     }
     function togglePill(k, item) {
       const cur = getSelectedPills(k);
@@ -466,6 +482,8 @@
 
     function removeSnap() {
       document.getElementById("f-show-photo").checked = false;
+      const f = document.getElementById("f-photo-file");
+      if (f) f.value = "";
       setPhotoPreview("");
       render();
     }
