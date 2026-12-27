@@ -821,7 +821,9 @@
       document.getElementById("input-area").innerHTML =
         `<label style="display:block;font-size:12px;color:#94a3b8;margin-bottom:4px;">${l.inputLabel}</label>
          <input id="user-input" type="text" placeholder="e.g. manoj-bca" value="${l.defaultInput.replace(/"/g, "&quot;")}" />` + extraChecks;
-      document.getElementById("code-box").value = l.starterCode;
+      const codeBox = document.getElementById("code-box");
+      codeBox.value = l.starterCode;
+      codeBox.style.display = l.id === "00" ? "none" : "block";
       document.getElementById("output-box").textContent = "Output will appear here...";
       const ts = document.getElementById("test-status");
       ts.className = "banner";
@@ -934,7 +936,9 @@
     }
     function resetCode() {
       const l = ALL_LESSONS.find((x) => x.id === activeId);
-      document.getElementById("code-box").value = l.starterCode;
+      const codeBox = document.getElementById("code-box");
+      codeBox.value = l.starterCode;
+      codeBox.style.display = l.id === "00" ? "none" : "block";
     }
 
     const savedTheme = localStorage.getItem("ai_nextsem_theme");
