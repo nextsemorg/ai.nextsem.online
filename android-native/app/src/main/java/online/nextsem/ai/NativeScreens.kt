@@ -106,7 +106,7 @@ fun LandingHeroScreen(
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     StatChip("₹6–50 LPA", "India Salary", Modifier.weight(1f))
                     StatChip("2 Hrs/Day", "Daily Class", Modifier.weight(1f))
-                    StatChip("35 Quests", "Zero to Job", Modifier.weight(1f))
+                    StatChip("45 Quests", "Zero to Job", Modifier.weight(1f))
                 }
                 Button(
                     onClick = onSignIn,
