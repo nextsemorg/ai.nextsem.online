@@ -202,7 +202,7 @@
       role: "Aspiring AI Engineer • BCA Student",
       email: "student@example.com",
       cc: "+91",
-      "phone-num": "9876543210",
+      "phone-num": "",
       city: "Noida, India",
       github: "https://github.com/username",
       linkedin: "https://linkedin.com/in/username",
@@ -385,7 +385,9 @@
 
     const saved = JSON.parse(localStorage.getItem(resumeKey()) || "null");
     if (saved) {
-      FIELDS.forEach((f) => { document.getElementById("f-" + f).value = saved[f] || SAMPLE[f]; });
+      FIELDS.forEach((f) => {
+        document.getElementById("f-" + f).value = f === "phone-num" ? (saved[f] || "") : (saved[f] || SAMPLE[f]);
+      });
       if (saved.photo) setPhotoPreview(saved.photo);
       if (typeof saved.showPhoto === "boolean") document.getElementById("f-show-photo").checked = saved.showPhoto;
       render();
@@ -426,7 +428,9 @@
       } catch {}
 
       if (uidSaved) {
-        FIELDS.forEach((f) => { document.getElementById("f-" + f).value = uidSaved[f] || SAMPLE[f]; });
+        FIELDS.forEach((f) => {
+          document.getElementById("f-" + f).value = f === "phone-num" ? (uidSaved[f] || "") : (uidSaved[f] || SAMPLE[f]);
+        });
         if (uidSaved.photo) setPhotoPreview(uidSaved.photo);
         if (typeof uidSaved.showPhoto === "boolean") document.getElementById("f-show-photo").checked = uidSaved.showPhoto;
       } else {
