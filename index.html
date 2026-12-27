@@ -939,6 +939,16 @@
       } catch (e) { alert("Update failed: " + e.message); }
     };
 
+    window.setSpecificLessons = async (uid, currentCsv) => {
+      const val = prompt("Enter Lesson IDs to unlock (comma-separated, e.g. 05, 12, 20):", currentCsv || "");
+      if (val === null) return;
+      const ids = val.split(",").map((s) => s.trim()).filter(Boolean).map((s) => s.padStart(2, "0"));
+      try {
+        await updateDoc(doc(db, "students", uid), { unlockedIds: ids });
+        await window.loadClassProgress();
+      } catch (e) { alert("Update failed: " + e.message); }
+    };
+
     window.bypassStudentSetup = async (uid) => {
       try {
         const ref = doc(db, "students", uid);
@@ -986,7 +996,7 @@
             ? `<img class="class-avatar" src="${r.photoURL}" alt="" />`
             : `<div class="class-avatar">${(r.name || "S")[0].toUpperCase()}</div>`;
           const setupOk = (r.passedIds || []).includes("00");
-          const unlockedTag = r.unlockedAll ? " • 🔓 All Lessons Unlocked" : "";
+          const unlockedTag = r.unlockedAll ? " • 🔓 All Unlocked" : (Array.isArray(r.unlockedIds) && r.unlockedIds.length ? ` • 🎯 Unlocked: ${r.unlockedIds.join(",")}` : "");
           const naukriTag = (setupOk ? " • Setup ✓" : " • Setup Pending") + unlockedTag;
           div.innerHTML = `${avatar}
             <div class="class-meta">
@@ -995,6 +1005,7 @@
               <div class="class-bar"><div class="class-bar-fill" style="width:${pct}%"></div></div>
               <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;">
                 <button class="btn" style="min-height:30px;padding:3px 9px;font-size:11px;background:var(--accent);color:#fff;border:none;" onclick="toggleStudentUnlock('${r.uid}', ${!r.unlockedAll})">${r.unlockedAll ? "🔒 Lock Normal" : "🔓 Unlock All 45"}</button>
+                <button class="btn" style="min-height:30px;padding:3px 9px;font-size:11px;" onclick="setSpecificLessons('${r.uid}', '${(r.unlockedIds || []).join(", ")}')">🎯 Specific</button>
                 ${!setupOk ? `<button class="btn" style="min-height:30px;padding:3px 9px;font-size:11px;" onclick="bypassStudentSetup('${r.uid}')">⏭️ Skip Setup</button>` : ""}
                 <button class="btn" style="min-height:30px;padding:3px 9px;font-size:11px;background:#dc2626;color:#fff;border:none;" onclick="deleteStudentUser('${r.uid}', '${(r.email || r.name || "User").replace(/'/g, "")}')">🗑️ Delete</button>
               </div>
@@ -1002,6 +1013,37 @@
           board.appendChild(div);
         });
       } catch (e) { board.textContent = "Could not load users: " + e.message; }
+    };
+
+    window.showCareerSetupReminder = (uid) => {
+      try {
+        const d = JSON.parse(localStorage.getItem("ai_nextsem_onb_draft_" + uid) || "{}");
+        const pending = [];
+        if (!d.ghOk) pending.push("GitHub");
+        if (!d.liOk) pending.push("LinkedIn");
+        if (!d.nkOk) pending.push("Naukri");
+        if (!d.cvOk) pending.push("Resume");
+        const old = document.getElementById("career-reminder-bar");
+        if (old) old.remove();
+        if (!pending.length) return;
+        const mapPane = document.getElementById("pane-map");
+        if (!mapPane) return;
+        const bar = document.createElement("div");
+        bar.id = "career-reminder-bar";
+        bar.className = "card";
+        bar.style.cssText = "border-left:4px solid #f59e0b;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;";
+        bar.innerHTML = `<div style="font-size:13px;"><strong>🔔 Complete Your Career Setup:</strong> Pending: <span style="color:var(--accent);font-weight:700;">${pending.join(", ")}</span></div>
+          <div style="display:flex;gap:6px;"><a href="/onboarding/" class="btn btn-primary" style="min-height:32px;padding:4px 10px;font-size:12px;text-decoration:none;">Connect Now →</a>
+          <button class="btn" style="min-height:32px;padding:4px 8px;font-size:12px;" onclick="this.closest('#career-reminder-bar').remove()">Later</button></div>`;
+        mapPane.prepend(bar);
+        if ("Notification" in window && Notification.permission === "granted") {
+          const lastN = Number(localStorage.getItem("ai_nextsem_last_web_rem") || 0);
+          if (Date.now() - lastN > 12 * 3600 * 1000) {
+            localStorage.setItem("ai_nextsem_last_web_rem", String(Date.now()));
+            new Notification("NextSem AI: Complete Career Setup", { body: "Pending: " + pending.join(", ") + " — Tap to connect anytime!" });
+          }
+        }
+      } catch {}
     };
 
     onAuthStateChanged(auth, async (user) => {
@@ -1032,7 +1074,8 @@
         let draftLocal = {};
         try { draftLocal = JSON.parse(localStorage.getItem("ai_nextsem_onb_draft_" + user.uid) || "{}"); } catch {}
         let hasResume = !!draftLocal.cvOk;
-        let onboarded = (user.email || "").toLowerCase() === TEACHER_EMAIL || ((localStorage.getItem("ai_nextsem_onboarded_" + user.uid) === "1" || window._passedSet.has("00")) && hasResume);
+        let hasSkipped = localStorage.getItem("ai_nextsem_onb_skipped_" + user.uid) === "1" || !!draftLocal.skipped;
+        let onboarded = (user.email || "").toLowerCase() === TEACHER_EMAIL || hasSkipped || ((localStorage.getItem("ai_nextsem_onboarded_" + user.uid) === "1" || window._passedSet.has("00")) && hasResume);
         try {
           const snap = await getDoc(doc(db, "students", user.uid));
           if (snap.exists()) {
@@ -1044,9 +1087,11 @@
             if (d.onboardingDraft) {
               localStorage.setItem("ai_nextsem_onb_draft_" + user.uid, JSON.stringify(d.onboardingDraft));
               hasResume = !!d.onboardingDraft.cvOk;
+              if (d.onboardingDraft.skipped) hasSkipped = true;
             }
             window._unlockedAll = !!d.unlockedAll;
-            if (((d.passedIds || []).includes("00") && hasResume) || window._unlockedAll || (user.email || "").toLowerCase() === TEACHER_EMAIL) {
+            window._unlockedIds = new Set(Array.isArray(d.unlockedIds) ? d.unlockedIds : []);
+            if (((d.passedIds || []).includes("00") && hasResume) || hasSkipped || window._unlockedAll || (user.email || "").toLowerCase() === TEACHER_EMAIL) {
               onboarded = true;
               localStorage.setItem("ai_nextsem_onboarded_" + user.uid, "1");
             } else {
@@ -1070,6 +1115,7 @@
         await window.loadActiveLearners();
         await window.loadClassProgress();
         if (window.renderDashboardConnections) window.renderDashboardConnections();
+        if (window.showCareerSetupReminder) window.showCareerSetupReminder(user.uid);
       } else {
         if (landing) landing.style.display = "block";
         document.getElementById("app-frame").classList.add("landing-wide");
@@ -1256,7 +1302,7 @@
       return passedSet.has(id) && quizSet.has(id);
     }
     function isQuestUnlocked(lessonId) {
-      if (window._unlockedAll) return true;
+      if (window._unlockedAll || (window._unlockedIds && window._unlockedIds.has(lessonId))) return true;
       const idx = ALL_LESSONS.findIndex((x) => x.id === lessonId);
       if (idx <= 0) return true;
       return isQuestComplete(ALL_LESSONS[idx - 1].id);

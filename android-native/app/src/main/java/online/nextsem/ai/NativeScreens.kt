@@ -309,6 +309,7 @@ fun OnboardingScreen(
     onSaveNaukri: (String) -> Unit,
     onSaveResume: (Boolean, Boolean) -> Unit,
     onFinishAll: () -> Unit,
+    onSkipForNow: () -> Unit = {},
     onSignOut: () -> Unit
 ) {
     val ctx = LocalContext.current
@@ -502,6 +503,12 @@ fun OnboardingScreen(
         ) {
             Text("Start Lesson 01 →", fontWeight = FontWeight.Bold, fontSize = 15.sp)
         }
+        OutlinedButton(
+            onClick = onSkipForNow,
+            modifier = Modifier.fillMaxWidth().height(46.dp)
+        ) {
+            Text("Skip for Now (Connect Later & Start Learning) →", fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
+        }
     }
 }
 
@@ -532,6 +539,7 @@ fun PathTab(
     streak: Int,
     learners: List<LearnerPublic>,
     unlockAll: Boolean = false,
+    unlockedIds: Set<String> = emptySet(),
     onShiftChapter: (Int) -> Unit,
     onSelectLesson: (String) -> Unit,
     onContinueNext: () -> Unit
@@ -631,7 +639,7 @@ fun PathTab(
             items(curChap.lessons) { lesson ->
                 val isDone = passedSet.contains(lesson.id) && quizSet.contains(lesson.id)
                 val idx = allLessons.indexOfFirst { it.id == lesson.id }
-                val unlocked = unlockAll || idx <= 0 || (passedSet.contains(allLessons[idx - 1].id) && quizSet.contains(allLessons[idx - 1].id))
+                val unlocked = unlockAll || unlockedIds.contains(lesson.id) || idx <= 0 || (passedSet.contains(allLessons[idx - 1].id) && quizSet.contains(allLessons[idx - 1].id))
                 Card(
                     shape = RoundedCornerShape(12.dp),
                     colors = CardDefaults.cardColors(
@@ -851,9 +859,33 @@ fun AdminTab(
     totalLessons: Int,
     onRefresh: () -> Unit,
     onToggleUnlockAll: (AdminStudent) -> Unit,
+    onSetUnlockedIds: (AdminStudent, List<String>) -> Unit = { _, _ -> },
     onDeleteUser: (AdminStudent) -> Unit
 ) {
     var confirmDelete by remember { mutableStateOf<AdminStudent?>(null) }
+    var specificTarget by remember { mutableStateOf<AdminStudent?>(null) }
+    var specificInput by remember { mutableStateOf("") }
+
+    specificTarget?.let { target ->
+        AlertDialog(
+            onDismissRequest = { specificTarget = null },
+            title = { Text("Unlock Specific Lessons") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text("Enter lesson IDs for ${target.name} (comma-separated, e.g. 05, 12, 20):", fontSize = 13.sp)
+                    OutlinedTextField(value = specificInput, onValueChange = { specificInput = it }, singleLine = true, label = { Text("05, 12, 20") })
+                }
+            },
+            confirmButton = {
+                Button(onClick = {
+                    val ids = specificInput.split(",").map { it.trim() }.filter { it.isNotEmpty() }.map { it.padStart(2, '0') }
+                    onSetUnlockedIds(target, ids)
+                    specificTarget = null
+                }) { Text("Save") }
+            },
+            dismissButton = { OutlinedButton(onClick = { specificTarget = null }) { Text("Cancel") } }
+        )
+    }
     confirmDelete?.let { target ->
         AlertDialog(
             onDismissRequest = { confirmDelete = null },
@@ -896,23 +928,26 @@ fun AdminTab(
                             Text(s.name, fontWeight = FontWeight.Bold, fontSize = 15.sp)
                             Text(s.email, fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
                             Text(
-                                "XP: ${s.xp} • ${s.doneCount}/$totalLessons Quests • ${if (s.unlockedAll) "🔓 All Unlocked" else "Normal"}",
+                                "XP: ${s.xp} • ${s.doneCount}/$totalLessons Quests • ${if (s.unlockedAll) "🔓 All Unlocked" else if (s.unlockedIds.isNotEmpty()) "🎯 ${s.unlockedIds.joinToString(",")}" else "Normal"}",
                                 fontSize = 11.5.sp,
-                                color = if (s.unlockedAll) EmeraldOk else IndigoAccent,
+                                color = if (s.unlockedAll || s.unlockedIds.isNotEmpty()) EmeraldOk else IndigoAccent,
                                 fontWeight = FontWeight.SemiBold
                             )
                         }
                     }
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         Button(
                             onClick = { onToggleUnlockAll(s) },
                             modifier = Modifier.weight(1f),
                             colors = ButtonDefaults.buttonColors(containerColor = if (s.unlockedAll) Color(0xFF475569) else IndigoAccent)
-                        ) { Text(if (s.unlockedAll) "🔒 Lock Normal" else "🔓 Unlock All", fontSize = 12.sp) }
+                        ) { Text(if (s.unlockedAll) "🔒 Lock" else "🔓 All", fontSize = 11.5.sp) }
+                        OutlinedButton(
+                            onClick = { specificTarget = s; specificInput = s.unlockedIds.joinToString(", ") }
+                        ) { Text("🎯 Specific", fontSize = 11.5.sp) }
                         Button(
                             onClick = { confirmDelete = s },
                             colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFDC2626))
-                        ) { Text("🗑️ Delete", fontSize = 12.sp, color = Color.White) }
+                        ) { Text("🗑️", fontSize = 11.5.sp, color = Color.White) }
                     }
                 }
             }

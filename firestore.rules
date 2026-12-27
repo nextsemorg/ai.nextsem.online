@@ -26,12 +26,13 @@ service cloud.firestore {
     //   - resumeData: map (optional, size <= 25) - Student resume data map
     //   - onboardingDraft: map (optional, size <= 30) - Student onboarding draft map
     //   - unlockedAll: bool (optional, teacher-managed) - Admin override to unlock all quests
+    //   - unlockedIds: list (optional, size <= 60, teacher-managed) - Teacher-unlocked quest IDs
     //
     // Access Model Note:
     //   - Read (get/list) access to all `students` documents is restricted to
     //     the verified teacher/admin account (nextsem.academy@gmail.com).
     //   - Students can read and write (create/update) ONLY their own document,
-    //     and cannot set or escalate `unlockedAll`.
+    //     and cannot set or escalate `unlockedAll` or `unlockedIds`.
     //   - Other students cannot read or list other students' documents.
     //   - Verified teacher/admin can read, update, and delete any `students` document.
     //
@@ -129,7 +130,7 @@ service cloud.firestore {
         'uid', 'name', 'email', 'photoURL',
         'xp', 'streak', 'passedIds', 'quizIds',
         'rank', 'updatedAt', 'lastLessonId',
-        'resumeData', 'onboardingDraft', 'unlockedAll'
+        'resumeData', 'onboardingDraft', 'unlockedAll', 'unlockedIds'
       ];
       return hasOnlyAllowedFields(allowedFields) &&
              hasRequiredFields(requiredFields) &&
@@ -161,7 +162,8 @@ service cloud.firestore {
              (!('lastLessonId' in data) || (data.lastLessonId is string && data.lastLessonId.size() >= 1 && data.lastLessonId.size() <= 20)) &&
              (!('resumeData' in data) || (data.resumeData is map && data.resumeData.size() <= 25)) &&
              (!('onboardingDraft' in data) || (data.onboardingDraft is map && data.onboardingDraft.size() <= 30)) &&
-             (!('unlockedAll' in data) || data.unlockedAll is bool);
+             (!('unlockedAll' in data) || data.unlockedAll is bool) &&
+             (!('unlockedIds' in data) || isValidList(data.unlockedIds, 60));
     }
 
     function isValidLearner(data, uid) {
@@ -204,21 +206,22 @@ service cloud.firestore {
       allow read: if isOwner(uid) || isTeacher();
 
       // Only the authenticated owner can create their own student document with valid schema
-      // and cannot self-grant unlockedAll
+      // and cannot self-grant unlockedAll or non-empty unlockedIds
       allow create: if isOwner(uid) &&
                        uidUnchanged() &&
                        request.auth.token.email != null &&
                        request.resource.data.email == request.auth.token.email &&
                        (!('unlockedAll' in request.resource.data) || request.resource.data.unlockedAll == false) &&
+                       (!('unlockedIds' in request.resource.data) || (request.resource.data.unlockedIds is list && request.resource.data.unlockedIds.size() == 0)) &&
                        isValidStudent(request.resource.data, uid);
 
-      // Owner can update their own document (with uid, email, and unlockedAll immutable);
+      // Owner can update their own document (with uid, email, unlockedAll, and unlockedIds immutable);
       // verified teacher/admin can update any student document (with uid and email immutable)
       allow update: if (
                          (isOwner(uid) &&
                           isDocOwner() &&
                           uidNotModified() &&
-                          areImmutableFieldsUnchanged(['uid', 'email', 'unlockedAll'])) ||
+                          areImmutableFieldsUnchanged(['uid', 'email', 'unlockedAll', 'unlockedIds'])) ||
                          (isTeacher() &&
                           areImmutableFieldsUnchanged(['uid', 'email']))
                        ) &&

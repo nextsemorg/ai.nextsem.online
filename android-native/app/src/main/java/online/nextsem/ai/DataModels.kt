@@ -109,6 +109,7 @@ data class AdminStudent(
     val xp: Int = 0,
     val doneCount: Int = 0,
     val unlockedAll: Boolean = false,
+    val unlockedIds: List<String> = emptyList(),
     val setupDone: Boolean = false
 )
 

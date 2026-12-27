@@ -195,6 +195,7 @@
     </div>
 
     <button class="btn" onclick="verifyAndContinue()">Verify All Accounts &amp; Start Lesson 01 →</button>
+    <button class="btn" style="margin-top:8px;background:transparent;color:var(--ink);border:1.5px solid var(--border);" onclick="skipForNow()">Skip for Now (Connect Later &amp; Start Learning) →</button>
     <div id="status-msg" class="status"></div>
   </div>
 
@@ -509,6 +510,15 @@
       st.className = "status ok";
       st.textContent = "All profiles verified! Redirecting to Lesson 01...";
       setTimeout(() => { window.location.href = "/"; }, 700);
+    };
+    window.skipForNow = async () => {
+      draft.skipped = true;
+      if (currentUser) {
+        localStorage.setItem("ai_nextsem_onb_skipped_" + currentUser.uid, "1");
+        localStorage.setItem("ai_nextsem_onboarded_" + currentUser.uid, "1");
+        await persistDraft();
+      }
+      window.location.href = "/";
     };
     (function () {
       let lastY = window.scrollY;

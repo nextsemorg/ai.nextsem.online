@@ -238,6 +238,7 @@ class MainActivity : ComponentActivity() {
                     var learners by remember { mutableStateOf<List<LearnerPublic>>(emptyList()) }
                     var adminStudents by remember { mutableStateOf<List<AdminStudent>>(emptyList()) }
                     var unlockedAll by remember(user.uid) { mutableStateOf(false) }
+                    var unlockedIds by remember(user.uid) { mutableStateOf(setOf<String>()) }
                     val isAdmin = (user.email ?: "").equals("nextsem.academy@gmail.com", ignoreCase = true)
                     var onbMsg by remember { mutableStateOf("") }
                     var onbErr by remember { mutableStateOf(false) }
@@ -313,9 +314,28 @@ class MainActivity : ComponentActivity() {
                                 passedSet = p; quizSet = q; draft = dr
                                 streak = (snap.getLong("streak") ?: 1L).toInt()
                                 unlockedAll = snap.getBoolean("unlockedAll") ?: false
-                                forceOnboarding = !(isAdmin || unlockedAll || (p.contains("00") && dr.cvOk))
+                                unlockedIds = (snap.get("unlockedIds") as? List<*>)?.mapNotNull { it?.toString() }?.toSet() ?: emptySet()
+                                val skippedLocal = prefs.getBoolean("onb_skipped_${user.uid}", false) || (dMap?.get("skipped") as? Boolean ?: false)
+                                forceOnboarding = !(isAdmin || unlockedAll || skippedLocal || (p.contains("00") && dr.cvOk))
                             } else {
-                                forceOnboarding = !isAdmin
+                                val skippedLocal = prefs.getBoolean("onb_skipped_${user.uid}", false)
+                                forceOnboarding = !(isAdmin || skippedLocal)
+                            }
+                            val pendingItems = buildList {
+                                if (!draft.ghOk) add("GitHub")
+                                if (!draft.liOk) add("LinkedIn")
+                                if (!draft.nkOk) add("Naukri")
+                                if (!draft.cvOk) add("Resume")
+                            }.joinToString(", ")
+                            prefs.edit().putString("pending_setup_items", pendingItems).apply()
+                            if (pendingItems.isNotEmpty()) {
+                                WorkManager.getInstance(this@MainActivity).enqueueUniquePeriodicWork(
+                                    "nextsem_setup_reminder",
+                                    ExistingPeriodicWorkPolicy.KEEP,
+                                    PeriodicWorkRequestBuilder<SetupReminderWorker>(12, TimeUnit.HOURS).build()
+                                )
+                            } else {
+                                WorkManager.getInstance(this@MainActivity).cancelUniqueWork("nextsem_setup_reminder")
                             }
                             if (isAdmin) {
                                 val sSnap = db.collection("students").get().await()
@@ -329,6 +349,7 @@ class MainActivity : ComponentActivity() {
                                         xp = (d.getLong("xp") ?: 0L).toInt(),
                                         doneCount = pList.size,
                                         unlockedAll = d.getBoolean("unlockedAll") ?: false,
+                                        unlockedIds = (d.get("unlockedIds") as? List<*>)?.mapNotNull { it?.toString() } ?: emptyList(),
                                         setupDone = pList.contains("00")
                                     )
                                 }.sortedByDescending { it.xp }
@@ -433,11 +454,37 @@ class MainActivity : ComponentActivity() {
                                     val p = passedSet + "00"; val q = quizSet + "00"
                                     passedSet = p; quizSet = q
                                     scope.launch { syncCloud(p, q, draft) }
+                                    prefs.edit().putString("pending_setup_items", "").apply()
+                                    WorkManager.getInstance(this@MainActivity).cancelUniqueWork("nextsem_setup_reminder")
                                     forceOnboarding = false
                                     activeId = "01"
                                 } else {
-                                    onbErr = true; onbMsg = "Please save all 4 steps before starting Lesson 01."
+                                    onbErr = true; onbMsg = "Please save all 4 steps, or tap 'Skip for Now' below to start learning!"
                                 }
+                            },
+                            onSkipForNow = {
+                                prefs.edit().putBoolean("onb_skipped_${user.uid}", true).apply()
+                                val pendingItems = buildList {
+                                    if (!draft.ghOk) add("GitHub")
+                                    if (!draft.liOk) add("LinkedIn")
+                                    if (!draft.nkOk) add("Naukri")
+                                    if (!draft.cvOk) add("Resume")
+                                }.joinToString(", ")
+                                prefs.edit().putString("pending_setup_items", pendingItems).apply()
+                                if (pendingItems.isNotEmpty()) {
+                                    WorkManager.getInstance(this@MainActivity).enqueueUniquePeriodicWork(
+                                        "nextsem_setup_reminder",
+                                        ExistingPeriodicWorkPolicy.KEEP,
+                                        PeriodicWorkRequestBuilder<SetupReminderWorker>(12, TimeUnit.HOURS).build()
+                                    )
+                                }
+                                scope.launch {
+                                    try {
+                                        db.collection("students").document(user.uid)
+                                            .set(mapOf("onboardingDraft" to mapOf("skipped" to true)), SetOptions.merge()).await()
+                                    } catch (_: Exception) {}
+                                }
+                                forceOnboarding = false
                             },
                             onSignOut = {
                                 auth.signOut()
@@ -482,6 +529,7 @@ class MainActivity : ComponentActivity() {
                                         chapters = chapters, chapIdx = chapIdx, activeId = activeId,
                                         passedSet = passedSet, quizSet = quizSet, streak = streak, learners = learners,
                                         unlockAll = isAdmin || unlockedAll,
+                                        unlockedIds = unlockedIds,
                                         onShiftChapter = { delta -> chapIdx = (chapIdx + delta + chapters.size) % chapters.size },
                                         onSelectLesson = { id -> activeId = id; tab = 1 },
                                         onContinueNext = {
@@ -542,6 +590,7 @@ class MainActivity : ComponentActivity() {
                                                             xp = (d.getLong("xp") ?: 0L).toInt(),
                                                             doneCount = pList.size,
                                                             unlockedAll = d.getBoolean("unlockedAll") ?: false,
+                                                            unlockedIds = (d.get("unlockedIds") as? List<*>)?.mapNotNull { it?.toString() } ?: emptyList(),
                                                             setupDone = pList.contains("00")
                                                         )
                                                     }.sortedByDescending { it.xp }
@@ -553,6 +602,14 @@ class MainActivity : ComponentActivity() {
                                                 try {
                                                     db.collection("students").document(target.uid).update("unlockedAll", !target.unlockedAll).await()
                                                     adminStudents = adminStudents.map { if (it.uid == target.uid) it.copy(unlockedAll = !target.unlockedAll) else it }
+                                                } catch (_: Exception) {}
+                                            }
+                                        },
+                                        onSetUnlockedIds = { target, ids ->
+                                            scope.launch {
+                                                try {
+                                                    db.collection("students").document(target.uid).update("unlockedIds", ids).await()
+                                                    adminStudents = adminStudents.map { if (it.uid == target.uid) it.copy(unlockedIds = ids) else it }
                                                 } catch (_: Exception) {}
                                             }
                                         },
