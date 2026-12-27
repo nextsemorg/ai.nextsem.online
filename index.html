@@ -345,7 +345,7 @@
       <section id="pane-map" class="view-pane active">
         <div class="card">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;">
-            <span class="eyebrow">2.5-Year BCA Career Guide</span>
+            <span class="eyebrow">BCA Sem 1 to Sem 6 Career Guide</span>
             <button class="btn" style="min-height:32px;padding:4px 10px;font-size:11.5px;" onclick="const el=document.getElementById('hero-details'); el.style.display=el.style.display==='none'?'block':'none';">Show / Hide</button>
           </div>
           <h1 style="font-size:19px;margin:0 0 6px;">What is an AI Engineer?</h1>
@@ -355,10 +355,10 @@
           <div id="hero-details">
             <div class="visual-stage">
               <div class="human-flow">
-                <div class="flow-step"><strong>1. Python &amp; APIs</strong><span>Sem 2–3: Logic, JSON, FastAPI, Git</span></div>
-                <div class="flow-step"><strong>2. Smart RAG</strong><span>Sem 4: Search Notes, Caching, Grounding</span></div>
-                <div class="flow-step"><strong>3. AI Agents</strong><span>Sem 5: Tools, MCP, Human Approval</span></div>
-                <div class="flow-step"><strong>4. Live Jobs</strong><span>Sem 6: Evals, Docker, Naukri &amp; LinkedIn</span></div>
+                <div class="flow-step" style="border-color:var(--ok);background:var(--ok-soft);"><strong>Sem 1: Completed ✓</strong><span>Basic Computer Knowledge (Already Done)</span></div>
+                <div class="flow-step"><strong>Sem 2–3: Python &amp; APIs</strong><span>Logic, JSON, FastAPI, Git</span></div>
+                <div class="flow-step"><strong>Sem 4: Smart RAG</strong><span>Search Notes, Caching, Grounding</span></div>
+                <div class="flow-step"><strong>Sem 5–6: Agents &amp; Jobs</strong><span>Tools, Evals, Docker, Naukri/LinkedIn</span></div>
               </div>
             </div>
             <div class="brief-box">
@@ -426,7 +426,7 @@
       <!-- TAB 3: FULL ROADMAP -->
       <section id="pane-roadmap" class="view-pane">
         <div class="card">
-          <div class="eyebrow">2.5-Year BCA AI Engineer Track</div>
+          <div class="eyebrow">BCA Sem 1 to Sem 6 AI Engineer Track</div>
           <h1 style="font-size:20px;">Complete Learning &amp; Project Roadmap</h1>
           <p style="font-size:13px;color:var(--muted);margin:0;">Green = Completed / Built &nbsp;•&nbsp; Greyed = Upcoming</p>
         </div>
@@ -839,6 +839,12 @@
     function renderRoadmap() {
       const body = document.getElementById("roadmap-body");
       body.innerHTML = "";
+      const sem1 = document.createElement("div");
+      sem1.className = "card";
+      sem1.innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;"><span style="font-weight:700;font-size:15px;">SEM 1 • BASIC KNOWLEDGE OF COMPUTER</span><span class="hud-pill" style="background:var(--ok-soft);color:var(--ok-ink);">COMPLETED ✓</span></div>
+        <div class="rm-item done" style="cursor:default;"><span>Computer Fundamentals, OS, Office &amp; Internet Basics</span><span>COMPLETED</span></div>`;
+      body.appendChild(sem1);
       CHAPTERS.forEach((ch, cIdx) => {
         const done = ch.lessons.filter((l) => passedSet.has(l.id)).length;
         const card = document.createElement("div");
