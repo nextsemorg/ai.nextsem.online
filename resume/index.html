@@ -176,8 +176,8 @@
     <div class="top-actions">
       <button id="res-theme-btn" class="btn" style="min-width:36px;padding:5px 8px;font-size:14px;" onclick="cycleTheme()" title="Switch Theme">☀️</button>
       <a class="btn" href="/">← Back</a>
+      <button id="btn-fill-me" class="btn btn-primary" onclick="fillMyDetails()" title="Auto-fill from your Google, GitHub, LinkedIn & Quest data">Fill My Details</button>
       <button class="btn" onclick="copyATSText()" title="Copy Plain ATS Text">Copy ATS</button>
-      <button class="btn" onclick="loadSample()">Sample</button>
       <button class="btn btn-ok" onclick="printAndSaveResume()">PDF</button>
     </div>
   </header>
@@ -807,6 +807,56 @@
       }
       refreshAllPills();
       render();
+      window.fillMyDetails = async () => {
+        const btn = document.getElementById("btn-fill-me");
+        if (btn) btn.textContent = "Filling...";
+        let latestStu = stu;
+        let latestOnb = { ...onb };
+        try {
+          const snap = await getDoc(doc(db, "students", user.uid));
+          if (snap.exists()) {
+            latestStu = snap.data();
+            if (latestStu.onboardingDraft) Object.assign(latestOnb, latestStu.onboardingDraft);
+          }
+        } catch {}
+        const passed = latestStu.passedIds || [];
+        const xp = latestStu.xp || 0;
+        const rank = latestStu.rank || "Novice";
+        document.getElementById("f-name").value = user.displayName || latestStu.name || "";
+        document.getElementById("f-email").value = user.email || "";
+        if (latestOnb.gh) document.getElementById("f-github").value = `https://github.com/${latestOnb.gh}`;
+        if (latestOnb.li) document.getElementById("f-linkedin").value = latestOnb.li;
+        const dynSkills = ["Git", "GitHub", "Computer Basics"];
+        if (passed.some((id) => parseInt(id, 10) >= 1)) dynSkills.push("Python", "Logic Building");
+        if (passed.some((id) => parseInt(id, 10) >= 5)) dynSkills.push("Functions", "JSON", "APIs");
+        if (passed.some((id) => parseInt(id, 10) >= 10)) dynSkills.push("FastAPI", "SQL");
+        if (passed.some((id) => parseInt(id, 10) >= 13)) dynSkills.push("Smart RAG", "Vector Search");
+        if (passed.some((id) => parseInt(id, 10) >= 17)) dynSkills.push("AI Agents", "MCP");
+        if (passed.some((id) => parseInt(id, 10) >= 21)) dynSkills.push("AI Evals", "Docker");
+        document.getElementById("f-skills").value = dynSkills.join(", ");
+        document.getElementById("f-summary").value =
+          `BCA student & ${rank} (${passed.length}/25 quests completed, ${xp} XP) training daily at NextSem AI Engineer Academy to build production Python, API, and AI applications.`;
+        const projLines = [];
+        if (latestOnb.gh) {
+          try {
+            const rr = await fetch(`https://api.github.com/users/${encodeURIComponent(latestOnb.gh)}/repos?sort=updated&per_page=3`);
+            if (rr.ok) {
+              const repos = await rr.json();
+              if (Array.isArray(repos)) repos.forEach((r) => projLines.push(`${r.name} | ${r.description || "Public GitHub project"} | ${r.html_url}`));
+            }
+          } catch {}
+        }
+        projLines.push(`NextSem AI Engineer Track | Completed ${passed.length}/25 hands-on quests (${xp} XP) | https://ai.nextsem.online`);
+        document.getElementById("f-projects").value = projLines.join("\n");
+        if (user.photoURL) {
+          setPhotoPreview(user.photoURL);
+          document.getElementById("f-show-photo").checked = true;
+        }
+        refreshAllPills();
+        render();
+        if (btn) { btn.textContent = "Filled ✓"; setTimeout(() => { btn.textContent = "Fill My Details"; }, 1800); }
+      };
+
       window.finishResumeAndStart = async () => {
         const msg = document.getElementById("res-pub-msg");
         const liOk = document.getElementById("res-chk-li").checked;
