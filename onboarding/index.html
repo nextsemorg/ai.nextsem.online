@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Day 1 Career Setup • ai.nextsem.online</title>
-  <link rel="icon" href="/icon-512.png" />
+  <link rel="icon" href="/icon-512.png?v=4" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Outfit:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -75,13 +75,16 @@
 <body>
   <header class="topbar">
     <div class="brand">
-      <img src="/icon-512.png?v=3" alt="NS" />
+      <img src="/icon-512.png?v=4" alt="AI by NextSem" />
       <div>
         <div class="brand-title">Become AI Engineer</div>
         <div style="font-size:11px;color:#64748b;">One-Time Day 1 Career Setup</div>
       </div>
     </div>
-    <span id="user-badge" style="font-size:12px;font-weight:600;color:#4f46e5;">Checking login...</span>
+    <div style="display:flex;align-items:center;gap:8px;">
+      <span id="user-badge" style="font-size:12px;font-weight:600;color:#4f46e5;">Checking...</span>
+      <button onclick="logoutUser()" style="min-height:36px;padding:6px 12px;border-radius:8px;border:1px solid #cbd5e1;background:#fff;color:#0f172a;font-size:12px;font-weight:700;cursor:pointer;">Sign Out</button>
+    </div>
   </header>
 
   <div class="wrap">
@@ -143,7 +146,7 @@
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-app.js";
-    import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-auth.js";
+    import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-auth.js";
     import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-firestore.js";
 
     const fbApp = initializeApp({
@@ -157,6 +160,7 @@
     const auth = getAuth(fbApp);
     const db = getFirestore(fbApp);
     let currentUser = null;
+    window.logoutUser = async () => { await signOut(auth); window.location.href = "/"; };
     let draft = { gh: "", ghOk: false, li: "", liOk: false, nk: "", nkOk: false };
 
     function draftKey() { return "ai_nextsem_onb_draft_" + (currentUser ? currentUser.uid : "anon"); }
