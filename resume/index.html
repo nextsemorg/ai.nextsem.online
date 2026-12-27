@@ -128,13 +128,26 @@
     <div style="display:flex;gap:8px;flex-wrap:wrap;">
       <a class="btn" href="/">← Back to Quests</a>
       <button class="btn" onclick="loadSample()">Load Sample</button>
-      <button class="btn btn-ok" onclick="window.print()">Download / Print A4 PDF</button>
+      <button class="btn btn-ok" onclick="printAndSaveResume()">Download / Print A4 PDF</button>
     </div>
   </header>
 
   <div class="wrap">
     <div class="editor-card no-print">
       <h2>Enter Your Details</h2>
+      <label>Profile Photo (Snap)</label>
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;flex-wrap:wrap;">
+        <img id="f-photo-preview" src="/icon-512.png" alt="Snap" style="width:52px;height:52px;border-radius:12px;object-fit:cover;border:1px solid #cbd5e1;" />
+        <div style="display:flex;flex-direction:column;gap:4px;">
+          <input id="f-photo-file" type="file" accept="image/*" style="font-size:11.5px;padding:4px;" onchange="onPhotoUpload(event)" />
+          <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+            <label style="margin:0;display:inline-flex;align-items:center;gap:4px;font-size:11.5px;cursor:pointer;">
+              <input id="f-show-photo" type="checkbox" checked onchange="render()" /> Show Snap on Resume
+            </label>
+            <button type="button" class="btn" style="padding:3px 8px;font-size:11px;" onclick="removeSnap()">Remove</button>
+          </div>
+        </div>
+      </div>
       <label>Full Name</label>
       <input id="f-name" type="text" oninput="render()" />
       <label>Target Role</label>
@@ -171,19 +184,47 @@
 
   <script>
     let activeTpl = 1;
+    let currentUid = "anon";
+    let currentPhoto = "";
     const FIELDS = ["name", "role", "email", "phone", "github", "linkedin", "summary", "skills", "projects", "edu"];
     const SAMPLE = {
-      name: "Manoj Kumar",
+      name: "Student Name",
       role: "Aspiring AI Engineer • BCA Student",
-      email: "nextsem.academy@gmail.com",
+      email: "student@example.com",
       phone: "+91 98765 43210 • India",
-      github: "https://github.com/nextsemorg",
-      linkedin: "https://linkedin.com/in/nextsem",
+      github: "https://github.com/username",
+      linkedin: "https://linkedin.com/in/username",
       summary: "BCA student training daily in Python, FastAPI, Production Hybrid RAG, AI Agents, and Automated Evals to build reliable real-world AI applications.",
       skills: "Python, FastAPI, Pydantic, Hybrid RAG, BM25, AI Agents, MCP, Git, Docker, SQL",
       projects: "Production Hybrid RAG Assistant | Built BM25 + Cosine RAG with line citations & 100% eval score | https://github.com/nextsemorg/NextSemVideotoPdf\nBecome AI Engineer Interactive Portal | Gamified 25-quest learning platform with Google Auth & Firestore | https://ai.nextsem.online",
       edu: "Bachelor of Computer Applications (BCA) — 2026–2029"
     };
+
+    function resumeKey() { return "ai_nextsem_resume_" + currentUid; }
+
+    function setPhotoPreview(src) {
+      currentPhoto = src || "";
+      const prev = document.getElementById("f-photo-preview");
+      if (prev) prev.src = currentPhoto || "/icon-512.png";
+    }
+
+    function onPhotoUpload(e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        setPhotoPreview(reader.result);
+        document.getElementById("f-show-photo").checked = true;
+        render();
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function removeSnap() {
+      document.getElementById("f-show-photo").checked = false;
+      setPhotoPreview("");
+      render();
+    }
 
     function loadSample() {
       FIELDS.forEach((f) => { document.getElementById("f-" + f).value = SAMPLE[f]; });
@@ -200,14 +241,35 @@
     function getData() {
       const d = {};
       FIELDS.forEach((f) => { d[f] = document.getElementById("f-" + f).value.trim(); });
-      localStorage.setItem("ai_nextsem_resume", JSON.stringify(d));
+      d.photo = currentPhoto;
+      d.showPhoto = document.getElementById("f-show-photo").checked;
+      localStorage.setItem(resumeKey(), JSON.stringify(d));
       return d;
+    }
+
+    function printAndSaveResume() {
+      const k = "ai_nextsem_onb_draft_" + currentUid;
+      try {
+        const dr = JSON.parse(localStorage.getItem(k) || "{}");
+        dr.cvOk = true;
+        localStorage.setItem(k, JSON.stringify(dr));
+      } catch {}
+      if (window._markResumeCloud) window._markResumeCloud();
+      window.print();
     }
 
     function render() {
       const d = getData();
       const sheet = document.getElementById("resume-sheet");
       sheet.className = `sheet tpl-${activeTpl}`;
+
+      const showSnap = d.showPhoto && d.photo;
+      const snapSide = showSnap
+        ? `<img src="${d.photo}" alt="Photo" style="width:82px;height:82px;border-radius:14px;object-fit:cover;border:2px solid rgba(255,255,255,0.45);margin-bottom:10px;display:block;" />`
+        : "";
+      const snapHead = showSnap
+        ? `<img src="${d.photo}" alt="Photo" style="width:74px;height:74px;border-radius:14px;object-fit:cover;border:2px solid #cbd5e1;flex-shrink:0;" />`
+        : "";
 
       const skillsHtml = d.skills.split(",").map((s) => s.trim()).filter(Boolean)
         .map((s) => `<span class="skill-pill">${s}</span>`).join("");
@@ -223,6 +285,7 @@
       if (activeTpl === 2) {
         sheet.innerHTML = `
           <div class="side">
+            ${snapSide}
             <h1 class="r-name">${d.name}</h1>
             <div class="r-role">${d.role}</div>
             <div class="r-sec"><div class="r-sec-title">Contact</div><p class="r-p">${d.email}</p><p class="r-p">${d.phone}</p><p class="r-p" style="word-break:break-all;">${d.github}</p><p class="r-p" style="word-break:break-all;">${d.linkedin}</p></div>
@@ -236,11 +299,19 @@
         return;
       }
 
+      const headerBlock = `
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:14px;">
+          <div>
+            <h1 class="r-name">${d.name}</h1>
+            <div class="r-role">${d.role}</div>
+          </div>
+          ${snapHead}
+        </div>
+        <div class="r-contact"><span>${d.email}</span><span>${d.phone}</span><span>${d.github}</span><span>${d.linkedin}</span></div>`;
+
       if (activeTpl === 4) {
         sheet.innerHTML = `
-          <h1 class="r-name">${d.name}</h1>
-          <div class="r-role">${d.role}</div>
-          <div class="r-contact"><span>${d.email}</span><span>${d.phone}</span><span>${d.github}</span><span>${d.linkedin}</span></div>
+          ${headerBlock}
           <div class="r-sec"><div class="r-sec-title">Summary</div><p class="r-p">${d.summary}</p></div>
           <div class="cols-2">
             <div><div class="r-sec"><div class="r-sec-title">Projects</div>${projHtml}</div></div>
@@ -253,22 +324,71 @@
       }
 
       sheet.innerHTML = `
-        <h1 class="r-name">${d.name}</h1>
-        <div class="r-role">${d.role}</div>
-        <div class="r-contact"><span>${d.email}</span><span>${d.phone}</span><span>${d.github}</span><span>${d.linkedin}</span></div>
+        ${headerBlock}
         <div class="r-sec"><div class="r-sec-title">Professional Summary</div><p class="r-p">${d.summary}</p></div>
         <div class="r-sec"><div class="r-sec-title">Technical Skills</div><div class="skill-wrap">${skillsHtml}</div></div>
         <div class="r-sec"><div class="r-sec-title">AI Engineering Projects</div>${projHtml}</div>
         <div class="r-sec"><div class="r-sec-title">Education</div><p class="r-p">${d.edu}</p></div>`;
     }
 
-    const saved = JSON.parse(localStorage.getItem("ai_nextsem_resume") || "null");
+    const saved = JSON.parse(localStorage.getItem(resumeKey()) || "null");
     if (saved) {
       FIELDS.forEach((f) => { document.getElementById("f-" + f).value = saved[f] || SAMPLE[f]; });
+      if (saved.photo) setPhotoPreview(saved.photo);
+      if (typeof saved.showPhoto === "boolean") document.getElementById("f-show-photo").checked = saved.showPhoto;
       render();
     } else {
       loadSample();
     }
+  </script>
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-app.js";
+    import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-auth.js";
+    import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-firestore.js";
+
+    const fbApp = initializeApp({
+      apiKey: "AIzaSyDj74VFcx9p1HMIHpxVjXEIR8gYWB5SWs0",
+      authDomain: "ai-nextsem-online.firebaseapp.com",
+      projectId: "ai-nextsem-online",
+      storageBucket: "ai-nextsem-online.firebasestorage.app",
+      messagingSenderId: "454349991008",
+      appId: "1:454349991008:web:6800bbb9de6946cc922705"
+    });
+    const auth = getAuth(fbApp);
+    const db = getFirestore(fbApp);
+
+    onAuthStateChanged(auth, async (user) => {
+      if (!user) return;
+      currentUid = user.uid;
+      window._markResumeCloud = async () => {
+        try {
+          await setDoc(doc(db, "students", user.uid), { onboardingDraft: { cvOk: true }, updatedAt: new Date().toISOString() }, { merge: true });
+        } catch {}
+      };
+      const uidSaved = JSON.parse(localStorage.getItem(resumeKey()) || "null");
+      let onb = {};
+      try { onb = JSON.parse(localStorage.getItem("ai_nextsem_onb_draft_" + user.uid) || "{}"); } catch {}
+      try {
+        const snap = await getDoc(doc(db, "students", user.uid));
+        if (snap.exists() && snap.data().onboardingDraft) Object.assign(onb, snap.data().onboardingDraft);
+      } catch {}
+
+      if (uidSaved) {
+        FIELDS.forEach((f) => { document.getElementById("f-" + f).value = uidSaved[f] || SAMPLE[f]; });
+        if (uidSaved.photo) setPhotoPreview(uidSaved.photo);
+        if (typeof uidSaved.showPhoto === "boolean") document.getElementById("f-show-photo").checked = uidSaved.showPhoto;
+      } else {
+        document.getElementById("f-name").value = user.displayName || SAMPLE.name;
+        document.getElementById("f-email").value = user.email || SAMPLE.email;
+        if (onb.gh) document.getElementById("f-github").value = `https://github.com/${onb.gh}`;
+        if (onb.li) document.getElementById("f-linkedin").value = onb.li;
+        if (user.photoURL) {
+          setPhotoPreview(user.photoURL);
+          document.getElementById("f-show-photo").checked = true;
+        }
+      }
+      render();
+    });
   </script>
 </body>
 </html>
