@@ -74,56 +74,56 @@
     .pill-box { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 6px; }
     .edit-pill {
       padding: 4px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 600;
-      border: 1px solid #cbd5e1; background: #f8fafc; color: #334155; cursor: pointer;
+      border: 1px solid var(--border); background: var(--input-bg); color: var(--ink); cursor: pointer;
     }
     .edit-pill.selected { background: #6366f1; border-color: #6366f1; color: #fff; }
     .add-row { display: flex; gap: 6px; margin-bottom: 6px; }
     .add-row input { flex: 1; padding: 7px 10px; font-size: 12.5px; }
     .add-row button { min-height: 34px; padding: 4px 12px; font-size: 12px; }
 
-    /* Resume Sheet Preview — Real Industry A4 Standards */
+    /* Resume Sheet Preview — Theme-aware on screen, A4 white on print */
     .sheet {
-      background: #fff; border: 1px solid #cbd5e1; border-radius: 8px;
+      background: var(--card); border: 1px solid var(--border); border-radius: 8px;
       padding: 26px 32px; min-height: 260mm; box-shadow: 0 8px 30px rgba(15,23,42,0.08);
-      color: #111827;
+      color: var(--ink);
     }
-    .r-name { font-size: 24px; font-weight: 800; margin: 0; color: #111827; letter-spacing: -0.01em; }
-    .r-role { font-size: 13px; font-weight: 600; color: #374151; margin: 2px 0 6px; }
-    .r-contact { font-size: 11.5px; color: #374151; display: flex; flex-wrap: wrap; gap: 6px 12px; margin-bottom: 12px; }
+    .r-name { font-size: 24px; font-weight: 800; margin: 0; color: var(--ink); letter-spacing: -0.01em; }
+    .r-role { font-size: 13px; font-weight: 600; color: var(--muted); margin: 2px 0 6px; }
+    .r-contact { font-size: 11.5px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 6px 12px; margin-bottom: 12px; }
     .r-sec { margin-top: 12px; }
     .r-sec-title {
       font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em;
-      color: #111827; border-bottom: 1.5px solid #111827; padding-bottom: 2px; margin-bottom: 7px;
+      color: var(--ink); border-bottom: 1.5px solid var(--border); padding-bottom: 2px; margin-bottom: 7px;
     }
-    .r-p { font-size: 12.2px; line-height: 1.5; margin: 0 0 4px; color: #1f2937; }
-    .r-ul { margin: 3px 0 8px 16px; padding: 0; font-size: 12.2px; line-height: 1.48; color: #1f2937; }
+    .r-p { font-size: 12.2px; line-height: 1.5; margin: 0 0 4px; color: var(--ink); }
+    .r-ul { margin: 3px 0 8px 16px; padding: 0; font-size: 12.2px; line-height: 1.48; color: var(--ink); }
     .r-ul li { margin-bottom: 3px; }
-    .skill-line { font-size: 12.2px; line-height: 1.55; color: #1f2937; }
+    .skill-line { font-size: 12.2px; line-height: 1.55; color: var(--ink); }
 
-    /* 1. Jake's Resume (FAANG ATS) */
+    /* 1. Classic ATS Standard */
     .tpl-1 .r-head-center { text-align: center; border-bottom: none; margin-bottom: 8px; }
     .tpl-1 .r-name { font-family: Georgia, "Times New Roman", serif; font-size: 25px; letter-spacing: 0.02em; }
     .tpl-1 .r-contact { justify-content: center; font-size: 11.5px; }
 
-    /* 2. Harvard Classic (Academic) */
+    /* 2. Executive Serif */
     .tpl-2.sheet { font-family: Georgia, "Times New Roman", serif; }
-    .tpl-2 .r-sec-title { font-family: Georgia, "Times New Roman", serif; border-bottom: 1px solid #000; }
+    .tpl-2 .r-sec-title { font-family: Georgia, "Times New Roman", serif; border-bottom: 1px solid var(--ink); }
 
-    /* 3. Modern Tech (Single-Col) */
-    .tpl-3 .r-role { color: #1e40af; }
-    .tpl-3 .r-sec-title { color: #1e3a8a; border-bottom: 1.5px solid #1e40af; }
+    /* 3. Modern Tech Single-Col */
+    .tpl-3 .r-role { color: #6366f1; }
+    .tpl-3 .r-sec-title { color: #6366f1; border-bottom: 1.5px solid #6366f1; }
 
-    /* 4. Executive 2-Col (Naukri Pro) */
+    /* 4. Corporate 2-Column */
     .tpl-4.sheet { padding: 0; display: grid; grid-template-columns: 225px 1fr; overflow: hidden; }
-    .tpl-4 .side { background: #f8fafc; border-right: 1px solid #e2e8f0; padding: 24px 18px; }
+    .tpl-4 .side { background: var(--surface); border-right: 1px solid var(--border); padding: 24px 18px; }
     .tpl-4 .side .r-name { font-size: 20px; }
-    .tpl-4 .side .r-sec-title { border-color: #cbd5e1; color: #1e293b; }
+    .tpl-4 .side .r-sec-title { border-color: var(--border); color: var(--ink); }
     .tpl-4 .main-col { padding: 24px 26px; }
 
-    /* 5. Deedy Tech (IIT / BCA 2-Col) */
-    .tpl-5 .r-head-center { text-align: center; padding-bottom: 10px; border-bottom: 1.5px solid #111827; margin-bottom: 14px; }
+    /* 5. Engineering 2-Column */
+    .tpl-5 .r-head-center { text-align: center; padding-bottom: 10px; border-bottom: 1.5px solid var(--ink); margin-bottom: 14px; }
     .tpl-5 .cols-deedy { display: grid; grid-template-columns: 0.36fr 0.64fr; gap: 20px; }
-    .tpl-5 .r-sec-title { border-bottom: 1px solid #9ca3af; color: #111827; }
+    .tpl-5 .r-sec-title { border-bottom: 1px solid var(--border); color: var(--ink); }
 
     @media (max-width: 960px) {
       .wrap { grid-template-columns: 1fr; }
@@ -131,8 +131,11 @@
       .sheet { padding: 18px 16px; min-height: auto; }
     }
     @media print {
+      :root, html[data-theme="dark"], html[data-theme="coffee"] {
+        --bg: #ffffff; --surface: #f8fafc; --card: #ffffff; --ink: #111827; --muted: #374151; --border: #111827;
+      }
       .no-print { display: none !important; }
-      body { background: #fff; }
+      body { background: #fff; color: #111827; }
       .wrap { display: block; padding: 0; max-width: 100%; }
       .sheet { border: none; box-shadow: none; margin: 0; }
     }
@@ -434,8 +437,8 @@
         const [title, desc, link] = ln.split("|").map((x) => (x || "").trim());
         return `<div style="margin-bottom:8px;">
           <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap;">
-            <strong style="font-size:12.8px;color:#111827;">${title}</strong>
-            ${link ? `<span style="font-size:11px;color:#4b5563;">${link}</span>` : ""}
+            <strong style="font-size:12.8px;color:var(--ink);">${title}</strong>
+            ${link ? `<span style="font-size:11px;color:var(--muted);">${link}</span>` : ""}
           </div>
           ${desc ? `<ul class="r-ul"><li>${desc}</li></ul>` : ""}
         </div>`;
