@@ -278,8 +278,19 @@
     body.focus-mode .shell { grid-template-columns: 1fr; max-width: 960px; }
     .focus-exit { display: none; position: fixed; top: 12px; right: 12px; z-index: 50; }
     body.focus-mode .focus-exit { display: inline-flex; }
+    .mobile-view-tabs {
+      display: none;
+      gap: 8px;
+      padding: 10px 12px 0;
+      max-width: 1280px;
+      margin: 0 auto;
+    }
+    .mobile-view-tabs .btn { flex: 1; justify-content: center; }
     @media (max-width: 920px) {
+      .mobile-view-tabs { display: flex; }
       .shell { grid-template-columns: 1fr; padding: 12px; }
+      .shell[data-mobile-view="map"] main { display: none; }
+      .shell[data-mobile-view="practice"] .map-panel { display: none; }
       .controls { display: none; }
       .hamburger-btn { display: inline-flex; }
       h1 { font-size: 21px; }
@@ -344,7 +355,12 @@
     </div>
   </div>
 
-  <div class="shell">
+  <div class="mobile-view-tabs">
+    <button id="tab-map-btn" class="btn btn-primary" onclick="setMobileView('map')">Quest Map</button>
+    <button id="tab-prac-btn" class="btn" onclick="setMobileView('practice')">Lesson &amp; Test</button>
+  </div>
+
+  <div id="shell" class="shell" data-mobile-view="map">
     <aside class="map-panel">
       <div id="chapter-tabs" class="chapter-tabs"></div>
       <div class="map-header">
@@ -458,6 +474,16 @@
       document.body.style.filter = `brightness(${0.75 + (val / 100) * 0.25})`;
       localStorage.setItem("nextsem_theme_darkness", val);
     }
+    function setMobileView(view) {
+      const shell = document.getElementById("shell");
+      if (shell) shell.setAttribute("data-mobile-view", view);
+      const mBtn = document.getElementById("tab-map-btn");
+      const pBtn = document.getElementById("tab-prac-btn");
+      if (mBtn && pBtn) {
+        mBtn.classList.toggle("btn-primary", view === "map");
+        pBtn.classList.toggle("btn-primary", view === "practice");
+      }
+    }
     function toggleMobileMenu() {
       document.getElementById("mobile-drawer").classList.toggle("open");
     }
@@ -540,7 +566,7 @@
         const badge = isPassed ? "✓" : l.id;
         const tag = isActive ? '<span class="avatar-tag">YOU</span>' : "";
         btn.innerHTML = `<span class="node-badge">${badge}</span><span class="node-label">${l.title.replace(/^\d+\.\s*/, "")}</span>${tag}`;
-        btn.onclick = () => { activeId = l.id; renderMap(); renderLesson(); };
+        btn.onclick = () => { activeId = l.id; renderMap(); renderLesson(); setMobileView("practice"); };
         path.appendChild(btn);
       });
       updateHud();
