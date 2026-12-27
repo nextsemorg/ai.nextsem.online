@@ -1,19 +1,19 @@
 [
   {
     "id": "ch1",
-    "tab": "Ch 1: Zero Python",
     "title": "01 • ZERO-TO-PYTHON BASICS",
     "subtitle": "Day 1 Career Setup + 8 easy Python building blocks",
     "lessons": [
       {
         "id": "00",
-        "phase": "Chapter 1 • Day 1 Orientation (28 Dec 2026)",
         "title": "00. AI Engineer Future in India & Job-Seeker Setup",
-        "video": "https://www.naukri.com/registration/createAccount",
+        "phase": "Chapter 1 • Day 1 Orientation (28 Dec 2026)",
         "explain": "Before writing code, verify your Day 1 Job-Seeker Setup! Every student must create: (1) Clean Gmail, (2) GitHub Public Repo, (3) LinkedIn Profile, and (4) Naukri.com Profile. Enter your GitHub & LinkedIn/Naukri details below to verify!",
+        "starterCode": "profile = {\n    \"github\": \"https://github.com/{INPUT}\",\n    \"linkedin\": \"Ready\",\n    \"naukri\": \"Created\",\n    \"goal\": \"AI Engineer (India)\"\n}\nprint(\"Verified:\", profile[\"github\"])",
         "inputLabel": "Your GitHub Username (e.g. manoj-bca):",
         "defaultInput": "",
-        "starterCode": "profile = {\n    \"github\": \"https://github.com/{INPUT}\",\n    \"linkedin\": \"Ready\",\n    \"naukri\": \"Created\",\n    \"goal\": \"AI Engineer (India)\"\n}\nprint(\"Verified:\", profile[\"github\"])",
+        "expectedOut": "",
+        "video": "https://www.naukri.com/registration/createAccount",
         "quiz": {
           "q": "Which 3 platforms must every AI Engineer job seeker in India set up from Day 1?",
           "opts": [
@@ -26,13 +26,14 @@
       },
       {
         "id": "01",
-        "phase": "Chapter 1 • Day 1 (Variables & Print)",
         "title": "01. Store a Name and Print Output",
-        "video": "https://ai.nextsem.online",
+        "phase": "Chapter 1 • Day 1 (Variables & Print)",
         "explain": "Think of a Variable like a labeled box that holds your name or a number. print() displays it on the screen. Enter your name below and click CHECK!",
+        "starterCode": "name = \"{INPUT}\"\ngoal = \"AI Engineer\"\nprint(\"Hello \" + name + \"! Target: \" + goal)",
         "inputLabel": "Your Name:",
         "defaultInput": "Manoj",
-        "starterCode": "name = \"{INPUT}\"\ngoal = \"AI Engineer\"\nprint(\"Hello \" + name + \"! Target: \" + goal)",
+        "expectedOut": "",
+        "video": "https://ai.nextsem.online",
         "quiz": {
           "q": "What do we use in Python to store a name or number?",
           "opts": [
@@ -45,13 +46,14 @@
       },
       {
         "id": "02",
-        "phase": "Chapter 1 • Day 2 (Numbers & Math)",
         "title": "02. Numbers & Percentage Calculator",
-        "video": "https://ai.nextsem.online",
+        "phase": "Chapter 1 • Day 2 (Numbers & Math)",
         "explain": "Python works like a calculator using +, -, *, and /. Enter marks out of 500 below to calculate the percentage.",
+        "starterCode": "marks = {INPUT}\npercent = (marks / 500) * 100\nprint(\"Percentage:\", percent, \"%\")",
         "inputLabel": "Total Marks (0 to 500):",
         "defaultInput": "425",
-        "starterCode": "marks = {INPUT}\npercent = (marks / 500) * 100\nprint(\"Percentage:\", percent, \"%\")",
+        "expectedOut": "",
+        "video": "https://ai.nextsem.online",
         "quiz": {
           "q": "Which symbol is used to divide numbers in Python?",
           "opts": [
@@ -64,13 +66,14 @@
       },
       {
         "id": "03",
-        "phase": "Chapter 1 • Day 3 (Text / Strings)",
         "title": "03. Clean & Uppercase Text",
-        "video": "https://ai.nextsem.online",
+        "phase": "Chapter 1 • Day 3 (Text / Strings)",
         "explain": "Users often type extra spaces by mistake. .strip() removes extra spaces and .upper() converts text to CAPITAL letters.",
+        "starterCode": "raw = \"{INPUT}\"\nclean = raw.strip().upper()\nprint(clean)",
         "inputLabel": "Type a name with extra spaces:",
         "defaultInput": "  aashish bca  ",
-        "starterCode": "raw = \"{INPUT}\"\nclean = raw.strip().upper()\nprint(clean)",
+        "expectedOut": "",
+        "video": "https://ai.nextsem.online",
         "quiz": {
           "q": "Which method removes extra spaces from the start and end of text?",
           "opts": [
@@ -83,13 +86,14 @@
       },
       {
         "id": "04",
-        "phase": "Chapter 1 • Day 4 (If / Else)",
         "title": "04. If / Else: Making Decisions",
-        "video": "https://ai.nextsem.online",
+        "phase": "Chapter 1 • Day 4 (If / Else)",
         "explain": "Just like we decide: 'If marks are 40 or more, Pass; otherwise Try Again.' Python uses if and else to make decisions.",
+        "starterCode": "marks = {INPUT}\nif marks >= 40:\n    print(\"Result: PASS\")\nelse:\n    print(\"Result: TRY AGAIN\")",
         "inputLabel": "Student Marks (0-100):",
         "defaultInput": "55",
-        "starterCode": "marks = {INPUT}\nif marks >= 40:\n    print(\"Result: PASS\")\nelse:\n    print(\"Result: TRY AGAIN\")",
+        "expectedOut": "",
+        "video": "https://ai.nextsem.online",
         "quiz": {
           "q": "If marks = 25, which part runs in `if marks >= 40:`?",
           "opts": [
@@ -102,13 +106,14 @@
       },
       {
         "id": "05",
-        "phase": "Chapter 1 • Day 5 (For Loops)",
         "title": "05. Loops: Repeat Tasks Easily",
-        "video": "https://ai.nextsem.online",
+        "phase": "Chapter 1 • Day 5 (For Loops)",
         "explain": "To welcome 5 students, you do not need to write print() 5 times. A for loop repeats the task automatically!",
+        "starterCode": "for i in range(1, {INPUT} + 1):\n    print(\"Student #\" + str(i) + \" Present\")",
         "inputLabel": "How many times to repeat (1-10):",
         "defaultInput": "4",
-        "starterCode": "for i in range(1, {INPUT} + 1):\n    print(\"Student #\" + str(i) + \" Present\")",
+        "expectedOut": "",
+        "video": "https://ai.nextsem.online",
         "quiz": {
           "q": "What do we use in Python to repeat the same action many times?",
           "opts": [
@@ -121,13 +126,14 @@
       },
       {
         "id": "06",
-        "phase": "Chapter 1 • Day 6 (Dictionary)",
         "title": "06. Dictionary: Fast Key-Value Lookup",
-        "video": "https://ai.nextsem.online",
+        "phase": "Chapter 1 • Day 6 (Dictionary)",
         "explain": "Just like a phonebook stores Name -> Phone Number, a Dictionary stores Key -> Value pairs. Enter a Roll No to look up a student!",
+        "starterCode": "students = {\"101\": \"Aashish\", \"102\": \"Manisha\"}\nprint(students.get(\"{INPUT}\", \"Not Found\"))",
         "inputLabel": "Roll No (101 or 102):",
         "defaultInput": "101",
-        "starterCode": "students = {\"101\": \"Aashish\", \"102\": \"Manisha\"}\nprint(students.get(\"{INPUT}\", \"Not Found\"))",
+        "expectedOut": "",
+        "video": "https://ai.nextsem.online",
         "quiz": {
           "q": "Which Python structure stores Key -> Value pairs?",
           "opts": [
@@ -140,13 +146,14 @@
       },
       {
         "id": "07",
-        "phase": "Chapter 1 • Day 7 (Functions)",
         "title": "07. Functions (`def`): Reusable Shortcuts",
-        "video": "https://ai.nextsem.online",
+        "phase": "Chapter 1 • Day 7 (Functions)",
         "explain": "Instead of writing the same code again and again, give it a name using def and call it whenever you need it.",
+        "starterCode": "def welcome(name):\n    return \"Hello \" + name + \", welcome to NextSem!\"\nprint(welcome(\"{INPUT}\"))",
         "inputLabel": "Student Name:",
         "defaultInput": "Priya",
-        "starterCode": "def welcome(name):\n    return \"Hello \" + name + \", welcome to NextSem!\"\nprint(welcome(\"{INPUT}\"))",
+        "expectedOut": "",
+        "video": "https://ai.nextsem.online",
         "quiz": {
           "q": "Which keyword creates a reusable function in Python?",
           "opts": [
@@ -159,13 +166,14 @@
       },
       {
         "id": "08",
-        "phase": "Chapter 1 • Day 8 (Error Handling)",
         "title": "08. try / except: Prevent App Crashes",
-        "video": "https://ai.nextsem.online",
+        "phase": "Chapter 1 • Day 8 (Error Handling)",
         "explain": "If a user types letters instead of a number, your app should not crash. try / except catches the mistake gracefully.",
+        "starterCode": "try:\n    num = int(\"{INPUT}\")\n    print(\"Number:\", num)\nexcept ValueError:\n    print(\"Please enter digits only!\")",
         "inputLabel": "Enter a number or text (e.g. abc or 25):",
         "defaultInput": "abc",
-        "starterCode": "try:\n    num = int(\"{INPUT}\")\n    print(\"Number:\", num)\nexcept ValueError:\n    print(\"Please enter digits only!\")",
+        "expectedOut": "",
+        "video": "https://ai.nextsem.online",
         "quiz": {
           "q": "What prevents a Python program from crashing on bad input?",
           "opts": [
@@ -180,19 +188,19 @@
   },
   {
     "id": "ch2",
-    "tab": "Ch 2: APIs & AI",
     "title": "02 • REAL APPS, JSON & FIRST AI CALL",
     "subtitle": "Learn how apps talk over the internet using JSON, FastAPI & AI APIs",
     "lessons": [
       {
         "id": "09",
-        "phase": "Chapter 2 • Packages",
         "title": "09. Installing Packages (pip / uv)",
-        "video": "https://ai.nextsem.online",
+        "phase": "Chapter 2 • Packages",
         "explain": "Just like installing apps from a mobile store, Python uses pip or uv to install ready-made tools like FastAPI.",
+        "starterCode": "pip install {INPUT}\n# Faster alternative: uv pip install {INPUT}",
         "inputLabel": "Package Name (e.g. fastapi):",
         "defaultInput": "fastapi",
-        "starterCode": "pip install {INPUT}\n# Faster alternative: uv pip install {INPUT}",
+        "expectedOut": "",
+        "video": "https://ai.nextsem.online",
         "quiz": {
           "q": "What tool installs external libraries in Python?",
           "opts": [
@@ -205,13 +213,14 @@
       },
       {
         "id": "10",
-        "phase": "Chapter 2 • JSON Format",
         "title": "10. JSON: The Language of APIs",
-        "video": "https://ai.nextsem.online",
+        "phase": "Chapter 2 • JSON Format",
         "explain": "When your app talks to a server or an AI model, data is sent in JSON format — which looks just like a Python Dictionary {key: value}.",
+        "starterCode": "data = {\"student\": \"Manoj\", \"city\": \"{INPUT}\"}\nprint(data)",
         "inputLabel": "City Name:",
         "defaultInput": "Delhi",
-        "starterCode": "data = {\"student\": \"Manoj\", \"city\": \"{INPUT}\"}\nprint(data)",
+        "expectedOut": "",
+        "video": "https://ai.nextsem.online",
         "quiz": {
           "q": "Which Python data type looks almost identical to JSON?",
           "opts": [
@@ -224,13 +233,14 @@
       },
       {
         "id": "11",
-        "phase": "Chapter 2 • FastAPI",
         "title": "11. Build Your First Backend (FastAPI)",
-        "video": "https://ai.nextsem.online",
+        "phase": "Chapter 2 • FastAPI",
         "explain": "FastAPI lets you create a web URL (like /ask) where users can send a question and get an AI answer back.",
+        "starterCode": "@app.post(\"{INPUT}\")\ndef answer_question(q: str):\n    return {\"reply\": \"Hello from NextSem Server!\"}",
         "inputLabel": "URL Route (e.g. /ask):",
         "defaultInput": "/ask",
-        "starterCode": "@app.post(\"{INPUT}\")\ndef answer_question(q: str):\n    return {\"reply\": \"Hello from NextSem Server!\"}",
+        "expectedOut": "",
+        "video": "https://ai.nextsem.online",
         "quiz": {
           "q": "Which Python framework is best for building fast AI APIs?",
           "opts": [
@@ -243,13 +253,14 @@
       },
       {
         "id": "12",
-        "phase": "Chapter 2 • First AI Call",
         "title": "12. Your First AI API Call",
-        "video": "https://ai.nextsem.online",
+        "phase": "Chapter 2 • First AI Call",
         "explain": "To use Gemini or OpenAI, you send a text prompt and receive an answer. Enter any question below to simulate your first AI call!",
+        "starterCode": "prompt = \"{INPUT}\"\nanswer = ask_ai(prompt)\nprint(answer)",
         "inputLabel": "Ask the AI:",
         "defaultInput": "Explain Python in 1 line",
-        "starterCode": "prompt = \"{INPUT}\"\nanswer = ask_ai(prompt)\nprint(answer)",
+        "expectedOut": "",
+        "video": "https://ai.nextsem.online",
         "quiz": {
           "q": "What do we call the instruction or question sent to an AI model?",
           "opts": [
@@ -264,19 +275,19 @@
   },
   {
     "id": "ch3",
-    "tab": "Ch 3: Smart AI (RAG)",
     "title": "03 • ANSWER FROM YOUR OWN NOTES (RAG)",
     "subtitle": "Teach AI to read your documents and stop guessing",
     "lessons": [
       {
         "id": "13",
-        "phase": "Chapter 3 • AI Control",
         "title": "13. System Prompt: Set AI Behavior",
-        "video": "https://ai.nextsem.online",
+        "phase": "Chapter 3 • AI Control",
         "explain": "A System Prompt tells the AI how to behave — for example: 'You are a helpful BCA tutor. Give clear, step-by-step answers.'",
+        "starterCode": "system_prompt = \"You are a {INPUT}.\"\nprint(system_prompt)",
         "inputLabel": "AI Role:",
         "defaultInput": "Helpful BCA Tutor",
-        "starterCode": "system_prompt = \"You are a {INPUT}.\"\nprint(system_prompt)",
+        "expectedOut": "",
+        "video": "https://ai.nextsem.online",
         "quiz": {
           "q": "What sets the personality and rules for an AI assistant?",
           "opts": [
@@ -289,13 +300,14 @@
       },
       {
         "id": "14",
-        "phase": "Chapter 3 • Save Money",
         "title": "14. Caching: Save Time and API Cost",
-        "video": "https://ai.nextsem.online",
+        "phase": "Chapter 3 • Save Money",
         "explain": "If 100 students ask the exact same question, save (cache) the first answer and reuse it for free! Click CHECK twice on the same question.",
+        "starterCode": "if question in saved_answers:\n    return saved_answers[question]  # Free & Instant!",
         "inputLabel": "Ask a Question:",
         "defaultInput": "What is AI?",
-        "starterCode": "if question in saved_answers:\n    return saved_answers[question]  # Free & Instant!",
+        "expectedOut": "",
+        "video": "https://ai.nextsem.online",
         "quiz": {
           "q": "What is saving previous answers so we don't pay twice called?",
           "opts": [
@@ -308,13 +320,14 @@
       },
       {
         "id": "15",
-        "phase": "Chapter 3 • Document Search",
         "title": "15. RAG: Answer From Your Notes",
-        "video": "https://ai.nextsem.online",
+        "phase": "Chapter 3 • Document Search",
         "explain": "RAG simply means: First search your own notes/PDFs for the matching line, then give that line to the AI so it answers accurately.",
+        "starterCode": "line = search_notes(\"{INPUT}\")\nanswer = ask_ai(\"Answer using only: \" + line)",
         "inputLabel": "Roll No / Policy ID (101 or 102):",
         "defaultInput": "101",
-        "starterCode": "line = search_notes(\"{INPUT}\")\nanswer = ask_ai(\"Answer using only: \" + line)",
+        "expectedOut": "",
+        "video": "https://ai.nextsem.online",
         "quiz": {
           "q": "What does an AI system do first in RAG?",
           "opts": [
@@ -327,13 +340,14 @@
       },
       {
         "id": "16",
-        "phase": "Chapter 3 • Honesty",
         "title": "16. 'I Don't Know' Rule (No Guessing)",
-        "video": "https://ai.nextsem.online",
+        "phase": "Chapter 3 • Honesty",
         "explain": "If the answer is not in your notes, the AI should honestly say 'I don't know' instead of making up a fake answer.",
+        "starterCode": "if not found_in_notes:\n    return \"I don't know — not found in the notes.\"",
         "inputLabel": "Ask an unrelated question:",
         "defaultInput": "What is the weather today?",
-        "starterCode": "if not found_in_notes:\n    return \"I don't know — not found in the notes.\"",
+        "expectedOut": "",
+        "video": "https://ai.nextsem.online",
         "quiz": {
           "q": "What should the AI say when an answer is missing from the documents?",
           "opts": [
@@ -348,19 +362,19 @@
   },
   {
     "id": "ch4",
-    "tab": "Ch 4: AI Agents",
     "title": "04 • ACTION-TAKING AI (AGENTS)",
     "subtitle": "Upgrade AI from chatting to completing real tasks with tools",
     "lessons": [
       {
         "id": "17",
-        "phase": "Chapter 4 • Agent Basics",
         "title": "17. Chatbot vs AI Agent",
-        "video": "https://ai.nextsem.online",
+        "phase": "Chapter 4 • Agent Basics",
         "explain": "A Chatbot only replies with text. An AI Agent uses tools to take actions — like checking a database, editing a file, or sending an email.",
+        "starterCode": "run_agent_tool(\"{INPUT}\")",
         "inputLabel": "Agent Task (send_email or check_marks):",
         "defaultInput": "check_marks",
-        "starterCode": "run_agent_tool(\"{INPUT}\")",
+        "expectedOut": "",
+        "video": "https://ai.nextsem.online",
         "quiz": {
           "q": "What is the main difference between a Chatbot and an AI Agent?",
           "opts": [
@@ -373,13 +387,14 @@
       },
       {
         "id": "18",
-        "phase": "Chapter 4 • Step Limit",
         "title": "18. Keeping Agents Safe (Max Steps)",
-        "video": "https://ai.nextsem.online",
+        "phase": "Chapter 4 • Step Limit",
         "explain": "Agents run in a loop until a task is done. We always add a max_steps limit (like 5) so the agent never gets stuck forever.",
+        "starterCode": "max_steps = {INPUT}\nfor step in range(1, max_steps + 1):\n    print(\"Step\", step)",
         "inputLabel": "Max Steps (1-10):",
         "defaultInput": "5",
-        "starterCode": "max_steps = {INPUT}\nfor step in range(1, max_steps + 1):\n    print(\"Step\", step)",
+        "expectedOut": "",
+        "video": "https://ai.nextsem.online",
         "quiz": {
           "q": "How do we prevent an AI Agent from running in an infinite loop?",
           "opts": [
@@ -392,13 +407,14 @@
       },
       {
         "id": "19",
-        "phase": "Chapter 4 • Human Check",
         "title": "19. Human Approval for Big Actions",
-        "video": "https://ai.nextsem.online",
+        "phase": "Chapter 4 • Human Check",
         "explain": "An agent can auto-approve small tasks (Rs 500), but for big amounts (like Rs 50,000), it should pause and ask a human first.",
+        "starterCode": "if amount > 10000:\n    print(\"Paused: Human approval required!\")",
         "inputLabel": "Amount (INR):",
         "defaultInput": "50000",
-        "starterCode": "if amount > 10000:\n    print(\"Paused: Human approval required!\")",
+        "expectedOut": "",
+        "video": "https://ai.nextsem.online",
         "quiz": {
           "q": "What should an agent do before transferring a large amount of money?",
           "opts": [
@@ -411,13 +427,14 @@
       },
       {
         "id": "20",
-        "phase": "Chapter 4 • MCP Simple",
         "title": "20. MCP: One Standard Cable for All Tools",
-        "video": "https://ai.nextsem.online",
+        "phase": "Chapter 4 • MCP Simple",
         "explain": "Just like a USB-C cable connects any device, MCP (Model Context Protocol) is one standard way to connect AI to Google Drive, GitHub, and Databases.",
+        "starterCode": "connect_mcp_tool(\"{INPUT}\")",
         "inputLabel": "Tool Name (drive or github):",
         "defaultInput": "github",
-        "starterCode": "connect_mcp_tool(\"{INPUT}\")",
+        "expectedOut": "",
+        "video": "https://ai.nextsem.online",
         "quiz": {
           "q": "What is MCP used for?",
           "opts": [
@@ -432,19 +449,19 @@
   },
   {
     "id": "ch5",
-    "tab": "Ch 5: Launch & Jobs",
     "title": "05 • TESTING, SAFETY & LIVE PROJECT",
     "subtitle": "Test your AI with evals, protect privacy, and launch live",
     "lessons": [
       {
         "id": "21",
-        "phase": "Chapter 5 • Testing",
         "title": "21. Testing Your AI Automatically (Evals)",
-        "video": "https://ai.nextsem.online",
+        "phase": "Chapter 5 • Testing",
         "explain": "Never guess if your AI works well. Run a list of 20-50 test questions automatically and check the accuracy percentage!",
+        "starterCode": "score = run_test_questions({INPUT})\nprint(\"Accuracy:\", score, \"%\")",
         "inputLabel": "Number of Test Questions:",
         "defaultInput": "20",
-        "starterCode": "score = run_test_questions({INPUT})\nprint(\"Accuracy:\", score, \"%\")",
+        "expectedOut": "",
+        "video": "https://ai.nextsem.online",
         "quiz": {
           "q": "How should you measure your AI app's quality?",
           "opts": [
@@ -457,13 +474,14 @@
       },
       {
         "id": "22",
-        "phase": "Chapter 5 • Cost Control",
         "title": "22. Save Money: Local Free AI vs Cloud",
-        "video": "https://ai.nextsem.online",
+        "phase": "Chapter 5 • Cost Control",
         "explain": "Don't use an expensive cloud model for simple tasks. Run free open models locally using Ollama for basic jobs.",
+        "starterCode": "model = \"local-ollama\" if \"{INPUT}\" == \"simple\" else \"cloud-api\"",
         "inputLabel": "Task Type (simple or complex):",
         "defaultInput": "simple",
-        "starterCode": "model = \"local-ollama\" if \"{INPUT}\" == \"simple\" else \"cloud-api\"",
+        "expectedOut": "",
+        "video": "https://ai.nextsem.online",
         "quiz": {
           "q": "Which tool lets you run free open-source AI models on your laptop?",
           "opts": [
@@ -476,13 +494,14 @@
       },
       {
         "id": "23",
-        "phase": "Chapter 5 • Privacy",
         "title": "23. Privacy Guardrail (Block Sensitive IDs)",
-        "video": "https://ai.nextsem.online",
+        "phase": "Chapter 5 • Privacy",
         "explain": "If a user types a 12-digit Aadhaar or private ID, your guardrail should block it immediately so sensitive data never leaks.",
+        "starterCode": "if has_12_digits(\"{INPUT}\"):\n    print(\"BLOCKED: Do not share private IDs!\")",
         "inputLabel": "Test Text (try 1234 5678 9012):",
         "defaultInput": "My ID is 1234 5678 9012",
-        "starterCode": "if has_12_digits(\"{INPUT}\"):\n    print(\"BLOCKED: Do not share private IDs!\")",
+        "expectedOut": "",
+        "video": "https://ai.nextsem.online",
         "quiz": {
           "q": "What stops sensitive ID numbers from leaking to an AI?",
           "opts": [
@@ -495,19 +514,234 @@
       },
       {
         "id": "24",
-        "phase": "Chapter 5 • Final Launch",
         "title": "24. Launch Your Live AI Project",
-        "video": "https://ai.nextsem.online",
+        "phase": "Chapter 5 • Final Launch",
         "explain": "Now you have 3 real portfolio projects: (1) Notes Q&A App, (2) Tool/MCP Agent, and (3) Live Deployed Web App. Share your live link on GitHub!",
+        "starterCode": "project = \"{INPUT}\"\nprint(\"Live & Ready on GitHub + Web:\", project)",
         "inputLabel": "Your Final Project Name:",
         "defaultInput": "NextSem BCA AI Helper",
-        "starterCode": "project = \"{INPUT}\"\nprint(\"Live & Ready on GitHub + Web:\", project)",
+        "expectedOut": "",
+        "video": "https://ai.nextsem.online",
         "quiz": {
           "q": "What impresses recruiters most on your resume?",
           "opts": [
             "A live working project link + automated tests",
             "Just a certificate",
             "A copy-paste clone"
+          ],
+          "ans": 0
+        }
+      }
+    ]
+  },
+  {
+    "id": "ch6",
+    "title": "06 • VECTOR DB, STREAMING & CLOUD DEPLOY",
+    "subtitle": "Scale your AI app with Vector DBs, Streaming, Docker & CI/CD",
+    "lessons": [
+      {
+        "id": "25",
+        "title": "25. Vector Database (Chroma / FAISS) Search",
+        "phase": "Chapter 6 • Vector DB",
+        "explain": "Normal keyword search misses synonyms like 'exam' vs 'test'. A Vector DB converts sentences into numbers (embeddings) so AI finds meaning-based matches fast!",
+        "starterCode": "results = vector_db.similarity_search(\"{INPUT}\", top_k=3)\nprint(results)",
+        "inputLabel": "Search Query:",
+        "defaultInput": "BCA semester exam dates",
+        "expectedOut": "",
+        "video": "https://ai.nextsem.online",
+        "quiz": {
+          "q": "Why do AI apps use a Vector Database like Chroma or FAISS?",
+          "opts": [
+            "To search by meaning using embeddings",
+            "To store MP3 songs",
+            "To style CSS buttons"
+          ],
+          "ans": 0
+        }
+      },
+      {
+        "id": "26",
+        "title": "26. Real-Time Token Streaming (SSE)",
+        "phase": "Chapter 6 • Streaming",
+        "explain": "Users hate staring at a blank spinner for 8 seconds. Server-Sent Events (SSE) stream AI words one by one just like ChatGPT!",
+        "starterCode": "for chunk in llm.stream(\"{INPUT}\"):\n    yield f\"data: {chunk}\\n\\n\"",
+        "inputLabel": "Prompt to Stream:",
+        "defaultInput": "Explain RAG in 1 line",
+        "expectedOut": "",
+        "video": "https://ai.nextsem.online",
+        "quiz": {
+          "q": "What makes AI replies appear word-by-word instead of waiting till the end?",
+          "opts": [
+            "Streaming (SSE)",
+            "Sleep timer",
+            "Static HTML"
+          ],
+          "ans": 0
+        }
+      },
+      {
+        "id": "27",
+        "title": "27. Package Your AI App in Docker",
+        "phase": "Chapter 6 • Docker",
+        "explain": "Never say 'it works on my laptop'. A Dockerfile packs Python, FastAPI, and all libraries into one portable container that runs anywhere.",
+        "starterCode": "FROM python:3.11-slim\nCOPY . /app\nCMD [\"uvicorn\", \"main:app\", \"--port\", \"8000\"]",
+        "inputLabel": "Container Name:",
+        "defaultInput": "nextsem-ai-api",
+        "expectedOut": "",
+        "video": "https://ai.nextsem.online",
+        "quiz": {
+          "q": "What problem does Docker solve for AI engineers?",
+          "opts": [
+            "App runs identically on laptop and cloud servers",
+            "It increases RAM",
+            "It draws logos"
+          ],
+          "ans": 0
+        }
+      },
+      {
+        "id": "28",
+        "title": "28. Deploy FastAPI + Frontend to Cloud",
+        "phase": "Chapter 6 • Cloud Deploy",
+        "explain": "Deploy your FastAPI container to Cloud Run / Render / Railway and keep API keys safely inside Environment Variables — never hardcode keys in GitHub!",
+        "starterCode": "import os\napi_key = os.environ.get(\"{INPUT}\")",
+        "inputLabel": "Cloud Environment Key Name:",
+        "defaultInput": "GEMINI_API_KEY",
+        "expectedOut": "",
+        "video": "https://ai.nextsem.online",
+        "quiz": {
+          "q": "Where should you store secret API keys in production?",
+          "opts": [
+            "Environment Variables / Secret Manager",
+            "Inside public GitHub repo",
+            "Inside index.html"
+          ],
+          "ans": 0
+        }
+      },
+      {
+        "id": "29",
+        "title": "29. GitHub Actions Auto-Test & Deploy",
+        "phase": "Chapter 6 • CI/CD",
+        "explain": "With GitHub Actions, every 'git push' automatically runs your pytest evals and deploys to production only when all tests pass.",
+        "starterCode": "on:\n  push:\n    branches: [\"{INPUT}\"]\njobs:\n  test_and_deploy:\n    run: pytest && firebase deploy",
+        "inputLabel": "Branch Name:",
+        "defaultInput": "main",
+        "expectedOut": "",
+        "video": "https://ai.nextsem.online",
+        "quiz": {
+          "q": "What happens when a GitHub Actions CI/CD test fails?",
+          "opts": [
+            "Broken code is blocked before reaching users",
+            "Passwords are deleted",
+            "Nothing"
+          ],
+          "ans": 0
+        }
+      }
+    ]
+  },
+  {
+    "id": "ch7",
+    "title": "07 • MULTIMODAL, MULTI-AGENT & INTERVIEWS",
+    "subtitle": "Build Vision/Voice AI, Multi-Agent Teams & crack ₹12–30 LPA interviews",
+    "lessons": [
+      {
+        "id": "30",
+        "title": "30. Vision & Voice Multimodal AI",
+        "phase": "Chapter 7 • Multimodal",
+        "explain": "Modern AI reads screenshots, PDFs, invoices, and voice notes—not just plain text! Pass an image + prompt together to extract structured JSON.",
+        "starterCode": "res = model.generate([\"Extract marks table as JSON\", \"{INPUT}\"])\nprint(res)",
+        "inputLabel": "Input Type (screenshot or voice):",
+        "defaultInput": "screenshot",
+        "expectedOut": "",
+        "video": "https://ai.nextsem.online",
+        "quiz": {
+          "q": "What does Multimodal AI mean?",
+          "opts": [
+            "AI that understands text, images, audio, and video together",
+            "AI with 2 themes",
+            "Only numbers"
+          ],
+          "ans": 0
+        }
+      },
+      {
+        "id": "31",
+        "title": "31. Multi-Agent Team (Planner + Coder + Reviewer)",
+        "phase": "Chapter 7 • Multi-Agent",
+        "explain": "One giant prompt gets confused on big tasks. Split work across specialized agents: a Researcher gathers facts, a Coder writes code, and a Reviewer checks bugs.",
+        "starterCode": "plan = planner.run(\"{INPUT}\")\ncode = coder.run(plan)\nreview = reviewer.verify(code)",
+        "inputLabel": "Task for Agent Team:",
+        "defaultInput": "Build Resume Parser API",
+        "expectedOut": "",
+        "video": "https://ai.nextsem.online",
+        "quiz": {
+          "q": "Why use multiple specialized agents instead of one huge prompt?",
+          "opts": [
+            "Higher accuracy, cleaner roles, and self-review",
+            "More bugs",
+            "Slower UI"
+          ],
+          "ans": 0
+        }
+      },
+      {
+        "id": "32",
+        "title": "32. AI System Design (Latency, Cache & Cost)",
+        "phase": "Chapter 7 • System Design",
+        "explain": "In interviews, companies ask: 'How do you handle 10,000 users cheaply?' Answer: Redis semantic cache + cheap router model for easy queries + rate limits!",
+        "starterCode": "architecture = {\"cache\": \"Redis\", \"users\": {INPUT}, \"router\": \"small-first\"}",
+        "inputLabel": "Monthly Users:",
+        "defaultInput": "10000",
+        "expectedOut": "",
+        "video": "https://ai.nextsem.online",
+        "quiz": {
+          "q": "Which combo cuts AI API cost and latency for 10,000+ users?",
+          "opts": [
+            "Semantic Cache + Small-Model Routing + Rate Limits",
+            "Calling the biggest model for 'Hi'",
+            "No caching"
+          ],
+          "ans": 0
+        }
+      },
+      {
+        "id": "33",
+        "title": "33. Technical Interview: Explain RAG & Hallucinations",
+        "phase": "Chapter 7 • Mock Interview",
+        "explain": "Top interview question: 'How do you stop LLM hallucinations?' Explain: Hybrid Search (BM25 + Vector) + Strict Grounding Prompt + Automated Evals!",
+        "starterCode": "answer = \"{INPUT}\"\nprint(\"Interviewer Score:\", evaluate_answer(answer))",
+        "inputLabel": "Your Key Solution:",
+        "defaultInput": "Hybrid RAG + Strict Grounding + Evals",
+        "expectedOut": "",
+        "video": "https://ai.nextsem.online",
+        "quiz": {
+          "q": "What is the best production answer to 'How do you reduce AI hallucinations?'",
+          "opts": [
+            "Hybrid RAG + Citations + Automated Evals",
+            "Increase temperature to 2.0",
+            "Remove system prompt"
+          ],
+          "ans": 0
+        }
+      },
+      {
+        "id": "34",
+        "title": "34. 30-Day Job Application & Referral Sprint",
+        "phase": "Chapter 7 • Career Sprint",
+        "explain": "Apply smartly: 5 tailored applications/day on Naukri + LinkedIn using your ATS Resume, attach live GitHub demo links, and message hiring managers directly!",
+        "starterCode": "daily_apps = {INPUT}\nprint(\"30-Day Pipeline:\", daily_apps * 30, \"targeted AI applications!\")",
+        "inputLabel": "Daily Target Applications:",
+        "defaultInput": "5",
+        "expectedOut": "",
+        "video": "https://ai.nextsem.online",
+        "quiz": {
+          "q": "Which habit gets freshers shortlisted fastest in India?",
+          "opts": [
+            "Targeted apps with live GitHub project links + clean ATS resume",
+            "Applying without a resume",
+            "Zero projects"
           ],
           "ans": 0
         }

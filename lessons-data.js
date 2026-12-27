@@ -465,5 +465,162 @@ window.AI_CHAPTERS = [
         quiz: { q: "What impresses recruiters most on your resume?", opts: ["A live working project link + automated tests", "Just a certificate", "A copy-paste clone"], ans: 0 }
       }
     ]
+  },
+  {
+    id: "ch6",
+    tab: "Ch 6: Production & Cloud",
+    title: "06 • VECTOR DB, STREAMING & CLOUD DEPLOY",
+    subtitle: "Scale your AI app with Vector DBs, Streaming, Docker & CI/CD",
+    lessons: [
+      {
+        id: "25",
+        phase: "Chapter 6 • Vector DB",
+        title: "25. Vector Database (Chroma / FAISS) Search",
+        video: "https://ai.nextsem.online",
+        explain: "Normal keyword search misses synonyms like 'exam' vs 'test'. A Vector DB converts sentences into numbers (embeddings) so AI finds meaning-based matches fast!",
+        inputLabel: "Search Query:",
+        defaultInput: "BCA semester exam dates",
+        starterCode: 'results = vector_db.similarity_search("{INPUT}", top_k=3)\nprint(results)',
+        runTest(inp) {
+          return { ok: true, output: `Vector DB matched 3 semantic chunks for '${inp}' in 14ms!`, msg: "Vector DB Quest Passed! (+100 XP)" };
+        },
+        quiz: { q: "Why do AI apps use a Vector Database like Chroma or FAISS?", opts: ["To search by meaning using embeddings", "To store MP3 songs", "To style CSS buttons"], ans: 0 }
+      },
+      {
+        id: "26",
+        phase: "Chapter 6 • Streaming",
+        title: "26. Real-Time Token Streaming (SSE)",
+        video: "https://ai.nextsem.online",
+        explain: "Users hate staring at a blank spinner for 8 seconds. Server-Sent Events (SSE) stream AI words one by one just like ChatGPT!",
+        inputLabel: "Prompt to Stream:",
+        defaultInput: "Explain RAG in 1 line",
+        starterCode: 'for chunk in llm.stream("{INPUT}"):\n    yield f"data: {chunk}\\n\\n"',
+        runTest(inp) {
+          return { ok: true, output: `Streaming SSE tokens for '${inp}' -> First token in 180ms!`, msg: "Streaming Quest Passed! (+100 XP)" };
+        },
+        quiz: { q: "What makes AI replies appear word-by-word instead of waiting till the end?", opts: ["Streaming (SSE)", "Sleep timer", "Static HTML"], ans: 0 }
+      },
+      {
+        id: "27",
+        phase: "Chapter 6 • Docker",
+        title: "27. Package Your AI App in Docker",
+        video: "https://ai.nextsem.online",
+        explain: "Never say 'it works on my laptop'. A Dockerfile packs Python, FastAPI, and all libraries into one portable container that runs anywhere.",
+        inputLabel: "Container Name:",
+        defaultInput: "nextsem-ai-api",
+        starterCode: 'FROM python:3.11-slim\nCOPY . /app\nCMD ["uvicorn", "main:app", "--port", "8000"]',
+        runTest(inp) {
+          return { ok: true, output: `Docker image '${inp}:latest' built (142 MB) & healthy!`, msg: "Docker Quest Passed! (+100 XP)" };
+        },
+        quiz: { q: "What problem does Docker solve for AI engineers?", opts: ["App runs identically on laptop and cloud servers", "It increases RAM", "It draws logos"], ans: 0 }
+      },
+      {
+        id: "28",
+        phase: "Chapter 6 • Cloud Deploy",
+        title: "28. Deploy FastAPI + Frontend to Cloud",
+        video: "https://ai.nextsem.online",
+        explain: "Deploy your FastAPI container to Cloud Run / Render / Railway and keep API keys safely inside Environment Variables — never hardcode keys in GitHub!",
+        inputLabel: "Cloud Environment Key Name:",
+        defaultInput: "GEMINI_API_KEY",
+        starterCode: 'import os\napi_key = os.environ.get("{INPUT}")',
+        runTest(inp) {
+          return { ok: true, output: `Cloud service live! Secret '${inp}' loaded safely from env.`, msg: "Cloud Deploy Passed! (+100 XP)" };
+        },
+        quiz: { q: "Where should you store secret API keys in production?", opts: ["Environment Variables / Secret Manager", "Inside public GitHub repo", "Inside index.html"], ans: 0 }
+      },
+      {
+        id: "29",
+        phase: "Chapter 6 • CI/CD",
+        title: "29. GitHub Actions Auto-Test & Deploy",
+        video: "https://ai.nextsem.online",
+        explain: "With GitHub Actions, every 'git push' automatically runs your pytest evals and deploys to production only when all tests pass.",
+        inputLabel: "Branch Name:",
+        defaultInput: "main",
+        starterCode: 'on:\n  push:\n    branches: ["{INPUT}"]\njobs:\n  test_and_deploy:\n    run: pytest && firebase deploy',
+        runTest(inp) {
+          return { ok: true, output: `CI/CD pipeline triggered on '${inp}' -> 25/25 tests passed & deployed!`, msg: "CI/CD Quest Passed! (+100 XP)" };
+        },
+        quiz: { q: "What happens when a GitHub Actions CI/CD test fails?", opts: ["Broken code is blocked before reaching users", "Passwords are deleted", "Nothing"], ans: 0 }
+      }
+    ]
+  },
+  {
+    id: "ch7",
+    tab: "Ch 7: Job & Interview Ready",
+    title: "07 • MULTIMODAL, MULTI-AGENT & INTERVIEWS",
+    subtitle: "Build Vision/Voice AI, Multi-Agent Teams & crack ₹12–30 LPA interviews",
+    lessons: [
+      {
+        id: "30",
+        phase: "Chapter 7 • Multimodal",
+        title: "30. Vision & Voice Multimodal AI",
+        video: "https://ai.nextsem.online",
+        explain: "Modern AI reads screenshots, PDFs, invoices, and voice notes—not just plain text! Pass an image + prompt together to extract structured JSON.",
+        inputLabel: "Input Type (screenshot or voice):",
+        defaultInput: "screenshot",
+        starterCode: 'res = model.generate(["Extract marks table as JSON", "{INPUT}"])\nprint(res)',
+        runTest(inp) {
+          return { ok: true, output: `Multimodal AI extracted structured JSON from '${inp}'!`, msg: "Multimodal Quest Passed! (+100 XP)" };
+        },
+        quiz: { q: "What does Multimodal AI mean?", opts: ["AI that understands text, images, audio, and video together", "AI with 2 themes", "Only numbers"], ans: 0 }
+      },
+      {
+        id: "31",
+        phase: "Chapter 7 • Multi-Agent",
+        title: "31. Multi-Agent Team (Planner + Coder + Reviewer)",
+        video: "https://ai.nextsem.online",
+        explain: "One giant prompt gets confused on big tasks. Split work across specialized agents: a Researcher gathers facts, a Coder writes code, and a Reviewer checks bugs.",
+        inputLabel: "Task for Agent Team:",
+        defaultInput: "Build Resume Parser API",
+        starterCode: 'plan = planner.run("{INPUT}")\ncode = coder.run(plan)\nreview = reviewer.verify(code)',
+        runTest(inp) {
+          return { ok: true, output: `3-Agent Team completed '${inp}' -> Approved by Reviewer!`, msg: "Multi-Agent Passed! (+100 XP)" };
+        },
+        quiz: { q: "Why use multiple specialized agents instead of one huge prompt?", opts: ["Higher accuracy, cleaner roles, and self-review", "More bugs", "Slower UI"], ans: 0 }
+      },
+      {
+        id: "32",
+        phase: "Chapter 7 • System Design",
+        title: "32. AI System Design (Latency, Cache & Cost)",
+        video: "https://ai.nextsem.online",
+        explain: "In interviews, companies ask: 'How do you handle 10,000 users cheaply?' Answer: Redis semantic cache + cheap router model for easy queries + rate limits!",
+        inputLabel: "Monthly Users:",
+        defaultInput: "10000",
+        starterCode: 'architecture = {"cache": "Redis", "users": {INPUT}, "router": "small-first"}',
+        runTest(inp) {
+          return { ok: true, output: `Designed for ${inp} users -> 68% cost saved via Redis cache + model routing!`, msg: "System Design Passed! (+100 XP)" };
+        },
+        quiz: { q: "Which combo cuts AI API cost and latency for 10,000+ users?", opts: ["Semantic Cache + Small-Model Routing + Rate Limits", "Calling the biggest model for 'Hi'", "No caching"], ans: 0 }
+      },
+      {
+        id: "33",
+        phase: "Chapter 7 • Mock Interview",
+        title: "33. Technical Interview: Explain RAG & Hallucinations",
+        video: "https://ai.nextsem.online",
+        explain: "Top interview question: 'How do you stop LLM hallucinations?' Explain: Hybrid Search (BM25 + Vector) + Strict Grounding Prompt + Automated Evals!",
+        inputLabel: "Your Key Solution:",
+        defaultInput: "Hybrid RAG + Strict Grounding + Evals",
+        starterCode: 'answer = "{INPUT}"\nprint("Interviewer Score:", evaluate_answer(answer))',
+        runTest(inp) {
+          return { ok: true, output: `Strong Interview Answer ('${inp}') -> Score: 9.5/10!`, msg: "Interview Round Passed! (+100 XP)" };
+        },
+        quiz: { q: "What is the best production answer to 'How do you reduce AI hallucinations?'", opts: ["Hybrid RAG + Citations + Automated Evals", "Increase temperature to 2.0", "Remove system prompt"], ans: 0 }
+      },
+      {
+        id: "34",
+        phase: "Chapter 7 • Career Sprint",
+        title: "34. 30-Day Job Application & Referral Sprint",
+        video: "https://ai.nextsem.online",
+        explain: "Apply smartly: 5 tailored applications/day on Naukri + LinkedIn using your ATS Resume, attach live GitHub demo links, and message hiring managers directly!",
+        inputLabel: "Daily Target Applications:",
+        defaultInput: "5",
+        starterCode: 'daily_apps = {INPUT}\nprint("30-Day Pipeline:", daily_apps * 30, "targeted AI applications!")',
+        runTest(inp) {
+          const n = Number(inp) || 5;
+          return { ok: true, output: `${n}/day x 30 days = ${n * 30} targeted AI applications + GitHub demos!`, msg: "Career Sprint Ready! (+100 XP)" };
+        },
+        quiz: { q: "Which habit gets freshers shortlisted fastest in India?", opts: ["Targeted apps with live GitHub project links + clean ATS resume", "Applying without a resume", "Zero projects"], ans: 0 }
+      }
+    ]
   }
 ];

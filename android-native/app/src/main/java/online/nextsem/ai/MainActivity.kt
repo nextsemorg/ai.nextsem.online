@@ -1,7 +1,11 @@
 package online.nextsem.ai
 
+import android.Manifest
 import android.content.Context
+import android.content.pm.PackageManager
+import android.os.Build
 import android.os.Bundle
+import androidx.core.content.ContextCompat
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
@@ -32,6 +36,7 @@ import com.google.firebase.auth.FirebaseUser
 import com.google.firebase.auth.GoogleAuthProvider
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.SetOptions
+import com.google.firebase.messaging.FirebaseMessaging
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.tasks.await
@@ -54,6 +59,8 @@ class MainActivity : ComponentActivity() {
     private lateinit var googleSignInClient: GoogleSignInClient
 
     private var currentUserState by mutableStateOf<FirebaseUser?>(null)
+
+    private val notifPermLauncher = registerForActivityResult(ActivityResultContracts.RequestPermission()) { _ -> }
 
     private val signInLauncher = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { res ->
         val task = GoogleSignIn.getSignedInAccountFromIntent(res.data)
@@ -85,6 +92,16 @@ class MainActivity : ComponentActivity() {
                     @Suppress("DEPRECATION")
                     appUpdateManager.startUpdateFlowForResult(info, AppUpdateType.IMMEDIATE, this, 9001)
                 }
+            }
+        } catch (_: Exception) {}
+
+        // Subscribe to FCM topic for broadcast update & lesson notifications + ask Android 13+ permission
+        try {
+            FirebaseMessaging.getInstance().subscribeToTopic("all_users")
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+                ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+            ) {
+                notifPermLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
             }
         } catch (_: Exception) {}
 
