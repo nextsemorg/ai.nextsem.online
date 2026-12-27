@@ -241,8 +241,13 @@
       </div>
       <input id="f-lang" type="text" oninput="syncPillsFromInput('lang'); render()" />
 
-      <label>Projects (one per line: Title | Description | Link)</label>
-      <textarea id="f-projects" oninput="render()"></textarea>
+      <label>Projects (click pills or add your own: Title | Description | Link)</label>
+      <div id="pills-projects" class="pill-box"></div>
+      <div class="add-row">
+        <input id="add-projects" type="text" placeholder="Title | Description | https://github.com/..." onkeydown="if(event.key==='Enter'){event.preventDefault();addCustomPill('projects');}" />
+        <button type="button" class="btn btn-primary" onclick="addCustomPill('projects')">+ Add</button>
+      </div>
+      <textarea id="f-projects" oninput="syncPillsFromInput('projects'); render()"></textarea>
       <label>Education</label>
       <input id="f-edu" type="text" oninput="render()" />
 
@@ -300,7 +305,12 @@
       exp: ["AI Engineering Trainee — NextSem Academy (2 hrs/day practical)", "Open Source Contributor on GitHub", "Freelance Python & Web Automation"],
       ach: ["Verified GitHub Public Portfolio", "Completed NextSem Day 1 Career Setup", "College Tech Hackathon Participant"],
       hobbies: ["Building AI Tools", "Problem Solving", "Tech Blogging", "Reading AI Research", "Open Source"],
-      lang: ["English", "Hindi", "Hinglish"]
+      lang: ["English", "Hindi", "Hinglish"],
+      projects: [
+        "AI Study Notes Assistant | Python & FastAPI app for Q&A over PDF notes | https://ai.nextsem.online",
+        "Personal GitHub Portfolio | Public Python & AI mini-projects repository | https://github.com",
+        "Smart Resume Studio | ATS-friendly A4 resume builder with live preview | https://ai.nextsem.online/resume/"
+      ]
     };
     const SAMPLE = {
       name: "Student Name",
@@ -321,7 +331,7 @@
       edu: "Bachelor of Computer Applications (BCA) — 2026–2029"
     };
 
-    function getPillSep(k) { return (k === "exp" || k === "ach") ? "\n" : ","; }
+    function getPillSep(k) { return (k === "exp" || k === "ach" || k === "projects") ? "\n" : ","; }
     function getSelectedPills(k) {
       const el = document.getElementById("f-" + k);
       if (!el) return [];
@@ -363,7 +373,7 @@
       setSelectedPills(k, cur);
     }
     function syncPillsFromInput(k) { renderPillBar(k); }
-    function refreshAllPills() { ["skills", "exp", "ach", "hobbies", "lang"].forEach(renderPillBar); }
+    function refreshAllPills() { ["skills", "exp", "ach", "hobbies", "lang", "projects"].forEach(renderPillBar); }
 
     function resumeKey() { return "ai_nextsem_resume_" + currentUid; }
 
