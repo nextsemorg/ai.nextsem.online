@@ -660,6 +660,9 @@ fun PathTab(
                         Column(modifier = Modifier.weight(1f)) {
                             Text(lesson.title, fontWeight = FontWeight.Bold, fontSize = 14.5.sp)
                             Text(lesson.phase, fontSize = 11.5.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            if (lesson.explain.isNotEmpty()) {
+                                Text("🎯 ${lesson.explain}", fontSize = 11.5.sp, color = IndigoAccent, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                            }
                         }
                     }
                 }
@@ -694,6 +697,7 @@ fun PracticeTab(
             Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(lesson.phase, fontSize = 11.sp, fontWeight = FontWeight.Bold, color = IndigoAccent)
                 Text(lesson.title, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
+                Text("🎯 WHAT YOU WILL LEARN", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = EmeraldOk)
                 Text(lesson.explain, fontSize = 14.5.sp, lineHeight = 22.sp)
                 if (lesson.video.isNotEmpty()) {
                     TextButton(onClick = { ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(lesson.video))) }) {

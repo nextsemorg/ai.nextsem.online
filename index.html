@@ -1342,7 +1342,7 @@
           : (!unlocked ? '<span class="pill-tag" style="background:#64748b;">LOCKED</span>' : (isCur ? '<span class="pill-tag">START</span>' : ""));
         btn.innerHTML =
           `<span class="node-circle">${isDone ? "✓" : (!unlocked ? "🔒" : l.id)}</span>` +
-          `<div class="node-info"><div class="node-title">${l.title.replace(/^\d+\.\s*/, "")}</div><div class="node-meta">${l.phase}</div></div>` +
+          `<div class="node-info"><div class="node-title">${l.title.replace(/^\d+\.\s*/, "")}</div><div class="node-meta">${l.phase}</div><div style="font-size:11.5px;color:var(--accent);margin-top:3px;line-height:1.35;">🎯 ${(l.explain || "").slice(0, 95)}${(l.explain || "").length > 95 ? "..." : ""}</div></div>` +
           tag;
         btn.onclick = () => {
           if (!unlocked) {
@@ -1363,41 +1363,55 @@
       const ch = CHAPTERS[chapIdx].id;
       let html = "";
       let brief = "";
-      if (ch === "ch1") {
+      if (l.id === "00") {
+        html = `<div class="human-flow">
+          <div class="flow-step"><strong>1. Target Role</strong><span>₹6–50 LPA AI Engineer (India)</span></div>
+          <div class="flow-step"><strong>2. Daily Habit</strong><span>2 Hrs/Day • 45 Hands-On Quests</span></div>
+          <div class="flow-step"><strong>3. Career Profiles</strong><span>GitHub + LinkedIn + Naukri + Resume</span></div>
+        </div>`;
+        brief = `<strong>🎯 What You Will Learn:</strong> Understand what AI Engineers actually build in Noida/Gurugram/Bengaluru startups, set up your developer &amp; job profiles (now or later), and unlock your 45-Quest coding journey!`;
+      } else if (ch === "ch1") {
         html = `<div class="human-flow">
           <div class="flow-step"><strong>1. Input</strong><span>Your data (e.g. "${(l.defaultInput || "Manoj").trim().slice(0,14)}")</span></div>
           <div class="flow-step"><strong>2. Python Code</strong><span>Processes the variable cleanly</span></div>
           <div class="flow-step"><strong>3. Output</strong><span>Shows the exact verified result</span></div>
         </div>`;
-        brief = `<strong>Quick Knowledge:</strong> Python reads almost like plain English. In <strong>${l.title}</strong>, you practice storing and processing real data step by step.`;
+        brief = `<strong>🎯 What You Will Learn:</strong> ${l.explain}`;
       } else if (ch === "ch2") {
         html = `<div class="human-flow">
           <div class="flow-step"><strong>1. User / App</strong><span>Sends a question in JSON</span></div>
           <div class="flow-step"><strong>2. FastAPI Server</strong><span>Receives &amp; validates request</span></div>
           <div class="flow-step"><strong>3. AI Response</strong><span>Returns clean JSON answer</span></div>
         </div>`;
-        brief = `<strong>Quick Knowledge:</strong> Websites and AI models communicate using <strong>JSON</strong> and <strong>APIs</strong>. Your Python backend (FastAPI) receives a question and returns the AI's reply.`;
+        brief = `<strong>🎯 What You Will Learn:</strong> ${l.explain}`;
       } else if (ch === "ch3") {
         html = `<div class="human-flow">
           <div class="flow-step"><strong>1. Your Notes</strong><span>PDFs, policies, or class notes</span></div>
           <div class="flow-step"><strong>2. Search First</strong><span>Finds the exact matching line</span></div>
           <div class="flow-step"><strong>3. Grounded AI</strong><span>Answers without guessing</span></div>
         </div>`;
-        brief = `<strong>Quick Knowledge:</strong> Standard AI can sometimes guess wrong (hallucinate). <strong>RAG</strong> searches your own notes first and uses those exact facts so the AI gives accurate answers.`;
+        brief = `<strong>🎯 What You Will Learn:</strong> ${l.explain}`;
       } else if (ch === "ch4") {
         html = `<div class="human-flow">
           <div class="flow-step"><strong>1. AI Agent</strong><span>Plans what action is needed</span></div>
           <div class="flow-step"><strong>2. Tools &amp; Check</strong><span>Runs DB/Email + Human approval</span></div>
           <div class="flow-step"><strong>3. Safe Result</strong><span>Completes task reliably</span></div>
         </div>`;
-        brief = `<strong>Quick Knowledge:</strong> An AI Agent doesn't just chat — it uses tools to complete tasks and pauses for human approval before risky actions.`;
+        brief = `<strong>🎯 What You Will Learn:</strong> ${l.explain}`;
+      } else if (ch === "ch6" || ch === "ch8") {
+        html = `<div class="human-flow">
+          <div class="flow-step"><strong>1. Vector DB / Cache</strong><span>Fast hybrid search &amp; pgvector</span></div>
+          <div class="flow-step"><strong>2. Secure Backend</strong><span>Docker, Queues, JWT &amp; Rate Limits</span></div>
+          <div class="flow-step"><strong>3. Live Cloud</strong><span>CI/CD &amp; Token Cost Tracing</span></div>
+        </div>`;
+        brief = `<strong>🎯 What You Will Learn:</strong> ${l.explain}`;
       } else {
         html = `<div class="human-flow">
-          <div class="flow-step"><strong>1. Guardrail</strong><span>Blocks sensitive IDs / PII</span></div>
-          <div class="flow-step"><strong>2. Auto Evals</strong><span>Tests 20–50 questions</span></div>
-          <div class="flow-step"><strong>3. Production</strong><span>Safe, tested, and live</span></div>
+          <div class="flow-step"><strong>1. Guardrail</strong><span>Blocks sensitive IDs / Prompt Injection</span></div>
+          <div class="flow-step"><strong>2. Auto Evals</strong><span>Tests accuracy &amp; system design</span></div>
+          <div class="flow-step"><strong>3. Job Offer</strong><span>Live Capstone + Interview Prep</span></div>
         </div>`;
-        brief = `<strong>Quick Knowledge:</strong> Production AI is reliable and job-ready only when protected by <strong>Automated Evals (Tests)</strong> and <strong>Privacy Guardrails</strong>.`;
+        brief = `<strong>🎯 What You Will Learn:</strong> ${l.explain}`;
       }
       return { svg: html, brief };
     }
