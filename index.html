@@ -478,6 +478,16 @@
       .icon-btn { min-width: 38px; min-height: 38px; }
       .hero-h1 { font-size: 26px; }
     }
+    .btn-duo { border-radius: 14px !important; border-bottom: 4px solid rgba(0,0,0,0.22) !important; transition: transform 0.12s cubic-bezier(.2,.8,.2,1), filter 0.12s ease !important; }
+    .btn-duo:active { transform: translateY(2px); border-bottom-width: 2px !important; }
+    .tap-chip { width: 100%; text-align: left; padding: 13px 15px; border-radius: 14px; border: 1.5px solid var(--border); border-bottom-width: 3px; background: var(--outer-bg); color: var(--ink); font-weight: 700; font-size: 14px; cursor: pointer; transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease; margin-bottom: 8px; display: flex; align-items: center; justify-content: space-between; }
+    .tap-chip:hover { border-color: var(--accent); transform: translateY(-1px); }
+    .tap-chip.correct { border-color: var(--ok); background: var(--ok-soft); color: var(--ok-ink); }
+    .tap-chip.wrong { border-color: #ef4444; background: rgba(239,68,68,0.12); color: #f87171; }
+    .code-blank { display: inline-block; min-width: 74px; padding: 2px 10px; border-radius: 8px; border: 1.5px dashed var(--accent); background: rgba(99,102,241,0.15); color: #a5b4fc; font-weight: 800; text-align: center; transition: all 0.2s ease; }
+    .code-blank.filled { border-style: solid; border-color: var(--ok); background: rgba(16,185,129,0.2); color: #34d399; }
+    @keyframes duoPop { 0% { opacity: 0; transform: translateY(10px) scale(0.98); } 100% { opacity: 1; transform: translateY(0) scale(1); } }
+    .duo-anim { animation: duoPop 0.26s cubic-bezier(.2,.8,.2,1); }
   </style>
 </head>
 <body>
@@ -641,61 +651,35 @@
     <div id="app-main-area" class="view-area" style="display:none;">
       <!-- TAB 1: LEARNING PATH -->
       <section id="pane-map" class="view-pane active">
-        <div id="home-progress-hero" class="card" style="border-left:4px solid var(--ok);">
-          <div style="display:flex;align-items:center;gap:12px;margin-bottom:10px;padding:10px;border-radius:12px;background:var(--outer-bg);border:1px solid var(--border);">
-            <img src="/assets/hero-ai-engineer.jpg" alt="AI Engineer" style="width:68px;height:52px;object-fit:cover;border-radius:10px;flex-shrink:0;" />
-            <div style="min-width:0;">
-              <div style="font-size:13.5px;font-weight:800;">AI Engineer Practical Track</div>
-              <div style="font-size:11.5px;color:var(--muted);">₹6–50 LPA India Target • 2 Hrs/Day • 44 Quests</div>
+        <div id="home-progress-hero" class="card duo-anim" style="border-left:4px solid var(--ok);padding:16px;">
+          <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px;">
+            <img src="/assets/hero-ai-engineer.jpg" alt="AI Engineer" style="width:62px;height:62px;object-fit:cover;border-radius:14px;flex-shrink:0;border:1.5px solid var(--border);" />
+            <div style="flex:1;min-width:0;">
+              <div class="eyebrow" id="hp-rank" style="margin-bottom:2px;">YOUR LIVE PROGRESS • NOVICE</div>
+              <strong id="hp-summary" style="font-size:17px;display:block;">0/44 Quests Completed</strong>
+              <span id="hp-next-rank" style="font-size:12px;color:var(--muted);">400 XP to Python Explorer</span>
             </div>
+            <span class="hud-pill" id="hp-streak" style="background:var(--ok-soft);color:var(--ok-ink);flex-shrink:0;">🔥 1D</span>
           </div>
-          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
-            <span class="eyebrow" id="hp-rank">YOUR LIVE PROGRESS • NOVICE</span>
-            <span class="hud-pill" id="hp-streak" style="background:var(--ok-soft);color:var(--ok-ink);">🔥 1 Day Streak</span>
-          </div>
-          <div style="display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:6px;">
-            <strong id="hp-summary" style="font-size:16px;">0/25 Quests Completed (0%)</strong>
-            <span id="hp-next-rank" style="font-size:12px;color:var(--muted);">400 XP to Python Explorer</span>
-          </div>
-          <div class="class-bar" style="height:9px;margin:0 0 10px;"><div id="hp-bar-fill" class="class-bar-fill" style="width:0%;"></div></div>
-          <div id="hp-badges" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px;"></div>
-          <button id="hp-continue-btn" class="btn btn-primary" style="width:100%;font-size:14.5px;" onclick="continueNextQuest()">Continue Next Quest →</button>
+          <div class="class-bar" style="height:9px;margin:0 0 12px;"><div id="hp-bar-fill" class="class-bar-fill" style="width:0%;"></div></div>
+          <div id="hp-badges" style="display:none;"></div>
+          <button id="hp-continue-btn" class="btn btn-ok btn-duo" style="width:100%;font-size:15px;padding:13px;" onclick="continueNextQuest()">▶ Continue Lesson 01 →</button>
         </div>
 
-        <div id="active-learners-card" class="card">
-          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;">
-            <span class="eyebrow">Active Learners (Tap Photo for Status)</span>
-            <span id="learners-count" style="font-size:11.5px;color:var(--muted);font-weight:600;">0 joined</span>
+        <div id="active-learners-card" class="card" style="padding:12px 14px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;">
+            <span class="eyebrow">Active Learners (Tap Photo)</span>
+            <span id="learners-count" style="font-size:11.5px;color:var(--muted);font-weight:600;">0 active</span>
           </div>
           <div id="learners-strip" class="learner-strip">Loading learners...</div>
           <div id="learner-status-box" class="learner-status-card"></div>
         </div>
 
-        <div class="card">
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;">
-            <span class="eyebrow">BCA Sem 1 to Sem 6 Career Guide</span>
-            <button class="btn" style="min-height:32px;padding:4px 10px;font-size:11.5px;" onclick="const el=document.getElementById('hero-details'); el.style.display=el.style.display==='none'?'block':'none';">Show / Hide</button>
-          </div>
-          <div id="hero-details" style="display:none;">
-            <div class="visual-stage">
-              <div class="human-flow">
-                <div class="flow-step" style="border-color:var(--ok);background:var(--ok-soft);"><strong>Sem 1: Completed ✓</strong><span>Basic Computer Knowledge (Already Done)</span></div>
-                <div class="flow-step"><strong>Sem 2–3: Python &amp; APIs</strong><span>Logic, JSON, FastAPI, Git</span></div>
-                <div class="flow-step"><strong>Sem 4: Smart RAG</strong><span>Search Notes, Caching, Grounding</span></div>
-                <div class="flow-step"><strong>Sem 5–6: Agents &amp; Jobs</strong><span>Tools, Evals, Docker, Naukri/LinkedIn</span></div>
-              </div>
-            </div>
-            <div class="brief-box">
-              <strong>Day 1 Setup:</strong> Create a clean <strong>Gmail</strong>, <strong>GitHub</strong> (first public repo), <strong>LinkedIn</strong> profile, and <strong>Naukri.com</strong> ID — then practice <strong>2 hours daily</strong>.
-            </div>
-          </div>
-        </div>
-
         <div class="chap-header">
           <div>
-            <div class="chap-kicker" id="chap-num">CHAPTER 01 • 0/9 DONE</div>
+            <div class="chap-kicker" id="chap-num">CHAPTER 01 • 0/8 DONE</div>
             <div class="chap-title" id="chap-title">ZERO-TO-PYTHON BASICS</div>
-            <div class="chap-sub" id="chap-sub">Day 1 Career Setup + 8 easy Python building blocks</div>
+            <div class="chap-sub" id="chap-sub">Bite-sized 2-min lessons — tap &amp; learn step by step</div>
           </div>
           <div class="chap-arrows">
             <button onclick="shiftChapter(-1)" aria-label="Previous Chapter">‹</button>
@@ -703,64 +687,43 @@
           </div>
         </div>
         <div id="path-list" class="path-list"></div>
-
-        <div class="card" style="margin-top:12px;">
-          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;">
-            <span class="eyebrow">Live AI Jobs (Naukri, LinkedIn &amp; Global)</span>
-            <button class="btn" style="min-height:30px;padding:3px 9px;font-size:11px;" onclick="loadLiveJobsCarousel(true)">↻ Refresh</button>
-          </div>
-          <div class="marquee-wrap"><div id="jobs-marquee-track-home" class="marquee-track"></div></div>
-        </div>
-
-        <div class="card">
-          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;">
-            <span class="eyebrow">AI Engineer Scope 2027 &amp; Ahead (YouTube)</span>
-            <button class="btn" style="min-height:30px;padding:3px 9px;font-size:11px;" onclick="loadScopeVideosCarousel(true)">↻ Shuffle</button>
-          </div>
-          <div class="marquee-wrap"><div id="yt-marquee-track-home" class="marquee-track slow"></div></div>
-        </div>
       </section>
 
       <!-- TAB 2: LESSON & PRACTICE -->
       <section id="pane-practice" class="view-pane">
         <div id="step-bar" class="step-bar"></div>
-        <div class="card">
+        <div class="card duo-anim">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
             <span class="eyebrow" id="l-phase">CHAPTER 1</span>
             <a id="l-video" href="#" target="_blank" rel="noopener" style="color:var(--accent);font-size:12px;font-weight:700;text-decoration:none;">Reference →</a>
           </div>
-          <h1 id="l-title"></h1>
-          <p class="lead" id="l-explain"></p>
-        </div>
-
-        <div class="card">
-          <div class="eyebrow" style="margin-bottom:8px;">Visual Concept &amp; Brief Knowledge</div>
+          <h1 id="l-title" style="margin-bottom:8px;"></h1>
+          <p class="lead" id="l-explain" style="margin-bottom:12px;"></p>
           <div id="visual-stage" class="visual-stage"></div>
           <div id="brief-box" class="brief-box"></div>
         </div>
 
-        <div class="card">
-          <div class="eyebrow" style="margin-bottom:8px;">Interactive Python Lab</div>
-          <div class="code-editor-wrap">
+        <div class="card duo-anim">
+          <div class="eyebrow" style="margin-bottom:8px;">🎯 Tap to Complete the Code</div>
+          <div id="tap-puzzle-code" style="font-family:monospace;font-size:13.5px;line-height:1.7;padding:12px 14px;border-radius:12px;background:#0f172a;color:#e2e8f0;border:1px solid var(--border);white-space:pre-wrap;margin-bottom:10px;"></div>
+          <div id="tap-puzzle-prompt" style="font-size:13.5px;font-weight:700;margin-bottom:8px;"></div>
+          <div id="tap-puzzle-choices"></div>
+          <div id="code-explain-box" style="margin-top:8px;padding:10px 12px;border-radius:10px;background:rgba(99,102,241,0.08);border:1px solid rgba(99,102,241,0.25);font-size:12px;line-height:1.55;"></div>
+          <div id="xp-pop" class="xp-pop">🎉 +100 XP Earned!</div>
+          <div id="output-box" class="out-box" style="display:none;margin-top:8px;"></div>
+          <div id="test-status" class="banner"></div>
+          <div style="display:none;">
             <div id="input-area"></div>
             <textarea id="code-box" spellcheck="false"></textarea>
-            <div id="code-explain-box" style="margin-top:8px;padding:10px 12px;border-radius:10px;background:rgba(99,102,241,0.08);border:1px solid rgba(99,102,241,0.25);font-size:12px;line-height:1.55;"></div>
-            <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;">
-              <button class="btn btn-ok" style="flex:1;" onclick="runLessonTest()">▶ Run Code &amp; Check</button>
-              <button class="btn" onclick="resetCode()">Reset</button>
-              <button class="btn btn-primary" onclick="nextQuest()">Next →</button>
-            </div>
-            <div id="xp-pop" class="xp-pop">Quest Cleared! +100 XP Earned</div>
-            <div id="output-box" class="out-box">Output will appear here...</div>
-            <div id="test-status" class="banner"></div>
           </div>
         </div>
 
-        <div class="card">
-          <div class="eyebrow" style="margin-bottom:8px;">Quick Concept Check (+50 XP)</div>
-          <p id="q-prompt" style="font-size:14px;font-weight:700;margin:0 0 10px;"></p>
+        <div class="card duo-anim">
+          <div class="eyebrow" style="margin-bottom:8px;">⚡ Quick Concept Check (+50 XP)</div>
+          <p id="q-prompt" style="font-size:14.5px;font-weight:700;margin:0 0 10px;"></p>
           <div id="q-options"></div>
           <div id="q-status" class="banner"></div>
+          <button class="btn btn-primary btn-duo" style="width:100%;margin-top:10px;" onclick="nextQuest()">Continue to Next Lesson →</button>
         </div>
       </section>
 
@@ -1520,10 +1483,49 @@
         explainCodeLines(codeBox.value);
       };
       codeBox.style.display = l.id === "00" ? "none" : "block";
-      document.getElementById("output-box").textContent = "Output will appear here...";
+      const outBox = document.getElementById("output-box");
+      if (outBox) { outBox.style.display = "none"; outBox.textContent = ""; }
       const ts = document.getElementById("test-status");
       ts.className = "banner";
       ts.textContent = "";
+
+      // Duolingo-style Tap-to-Solve Code Puzzle
+      const rawAns = (l.defaultInput || "AI").trim();
+      const blankCode = l.starterCode.includes("{INPUT}")
+        ? l.starterCode.replace(/\{INPUT\}/g, '<span id="code-blank-slot" class="code-blank">?</span>')
+        : l.starterCode + '\n<span id="code-blank-slot" class="code-blank">?</span>';
+      const codePre = document.getElementById("tap-puzzle-code");
+      const promptEl = document.getElementById("tap-puzzle-prompt");
+      const choicesEl = document.getElementById("tap-puzzle-choices");
+      if (codePre && promptEl && choicesEl) {
+        codePre.innerHTML = blankCode;
+        promptEl.textContent = `Tap the right value for "${l.inputLabel.replace(/[:?]/g, "")}" to run this code:`;
+        const distractors = ["error_404", "0", "skip()"].filter((d) => d !== rawAns).slice(0, 2);
+        const opts = [rawAns, ...distractors].sort(() => Math.random() - 0.5);
+        choicesEl.innerHTML = "";
+        opts.forEach((opt) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "tap-chip";
+          btn.innerHTML = `<span><code>${opt}</code></span><span style="font-size:12px;color:var(--muted);">Tap →</span>`;
+          btn.onclick = () => {
+            if (opt === rawAns) {
+              btn.classList.add("correct");
+              const slot = document.getElementById("code-blank-slot");
+              if (slot) { slot.textContent = opt; slot.classList.add("filled"); }
+              if (inpEl) inpEl.value = rawAns;
+              codeBox.value = l.starterCode.replace(/\{INPUT\}/g, rawAns);
+              explainCodeLines(codeBox.value);
+              runLessonTest();
+              if (outBox) outBox.style.display = "block";
+            } else {
+              btn.classList.add("wrong");
+              setTimeout(() => btn.classList.remove("wrong"), 600);
+            }
+          };
+          choicesEl.appendChild(btn);
+        });
+      }
 
       document.getElementById("q-prompt").textContent = l.quiz.q;
       const qOpts = document.getElementById("q-options");
