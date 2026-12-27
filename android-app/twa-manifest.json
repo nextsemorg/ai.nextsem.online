@@ -20,8 +20,8 @@
     "path": "c:\\Users\\Manoj\\nextsemorg\\ai.nextsem.online\\android-app\\android.keystore",
     "alias": "nextsem"
   },
-  "appVersionName": "1.0.2",
-  "appVersionCode": 4,
+  "appVersionName": "1.0.3",
+  "appVersionCode": 5,
   "shortcuts": [],
   "generatorApp": "bubblewrap-cli",
   "webManifestUrl": "https://ai.nextsem.online/manifest.json",
@@ -45,5 +45,5 @@
   "additionalTrustedOrigins": [],
   "retainedBundles": [],
   "displayOverride": [],
-  "appVersion": "1.0.2"
+  "appVersion": "1.0.3"
 }
