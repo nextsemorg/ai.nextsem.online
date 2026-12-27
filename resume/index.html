@@ -30,8 +30,9 @@
     .topbar {
       background: var(--surface); border-bottom: 1px solid var(--border);
       padding: 8px 12px; display: flex; align-items: center; justify-content: space-between;
-      gap: 8px; flex-wrap: nowrap; position: sticky; top: 0; z-index: 20;
+      gap: 8px; flex-wrap: nowrap; position: sticky; top: 0; z-index: 20; transition: transform 0.22s ease;
     }
+    .topbar.nav-hidden { transform: translateY(-110%); }
     .brand { display: flex; align-items: center; gap: 8px; text-decoration: none; color: var(--ink); min-width: 0; flex: 1; }
     .brand img { width: 32px; height: 32px; border-radius: 8px; flex-shrink: 0; }
     .brand-title { font-family: "Outfit", sans-serif; font-weight: 800; font-size: 14.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -628,6 +629,17 @@
       refreshAllPills();
       render();
     });
+    (function () {
+      let lastY = window.scrollY;
+      const bar = document.querySelector(".topbar");
+      window.addEventListener("scroll", () => {
+        if (!bar) return;
+        const y = window.scrollY;
+        if (y > 56 && y > lastY + 8) bar.classList.add("nav-hidden");
+        else if (y < lastY - 8 || y <= 30) bar.classList.remove("nav-hidden");
+        lastY = y;
+      }, { passive: true });
+    })();
   </script>
 </body>
 </html>

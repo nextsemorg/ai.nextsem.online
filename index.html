@@ -100,7 +100,9 @@
       position: sticky;
       top: 0;
       z-index: 30;
+      transition: transform 0.22s ease;
     }
+    .topbar.nav-hidden { transform: translateY(-110%); }
     .topbar-nav {
       display: none; align-items: center; gap: 4px;
       background: var(--outer-bg); padding: 4px; border-radius: 999px;
@@ -1542,6 +1544,17 @@
     loadScopeVideosCarousel();
     renderMap();
     renderLesson();
+    (function () {
+      let lastY = window.scrollY;
+      const bar = document.querySelector(".topbar");
+      window.addEventListener("scroll", () => {
+        if (!bar) return;
+        const y = window.scrollY;
+        if (y > 64 && y > lastY + 8) bar.classList.add("nav-hidden");
+        else if (y < lastY - 8 || y <= 40) bar.classList.remove("nav-hidden");
+        lastY = y;
+      }, { passive: true });
+    })();
   </script>
 </body>
 </html>

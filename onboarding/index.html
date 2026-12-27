@@ -35,7 +35,9 @@
     .topbar {
       background: var(--surface); border-bottom: 1px solid var(--border);
       padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      position: sticky; top: 0; z-index: 20; transition: transform 0.22s ease;
     }
+    .topbar.nav-hidden { transform: translateY(-110%); }
     .brand { display: flex; align-items: center; gap: 10px; }
     .brand img { width: 36px; height: 36px; border-radius: 8px; }
     .brand-title { font-family: "Outfit", sans-serif; font-weight: 800; font-size: 16px; }
@@ -508,6 +510,17 @@
       st.textContent = "All profiles verified! Redirecting to Lesson 01...";
       setTimeout(() => { window.location.href = "/"; }, 700);
     };
+    (function () {
+      let lastY = window.scrollY;
+      const bar = document.querySelector(".topbar");
+      window.addEventListener("scroll", () => {
+        if (!bar) return;
+        const y = window.scrollY;
+        if (y > 56 && y > lastY + 8) bar.classList.add("nav-hidden");
+        else if (y < lastY - 8 || y <= 30) bar.classList.remove("nav-hidden");
+        lastY = y;
+      }, { passive: true });
+    })();
   </script>
 </body>
 </html>
