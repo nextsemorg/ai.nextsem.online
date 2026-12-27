@@ -1058,6 +1058,15 @@
       const topSignIn = document.getElementById("top-signin-btn");
 
       if (user) {
+        window._currentUid = user.uid;
+        localStorage.removeItem("ai_nextsem_passed");
+        localStorage.removeItem("ai_nextsem_quiz");
+        window._passedSet.clear();
+        window._quizSet.clear();
+        try { JSON.parse(localStorage.getItem("ai_nextsem_passed_" + user.uid) || "[]").forEach((id) => window._passedSet.add(id)); } catch {}
+        try { JSON.parse(localStorage.getItem("ai_nextsem_quiz_" + user.uid) || "[]").forEach((id) => window._quizSet.add(id)); } catch {}
+        window._unlockedAll = false;
+        window._unlockedIds = new Set();
         if (topSignIn) topSignIn.style.display = "none";
         const gNav = document.getElementById("topbar-guest-nav");
         const aNav = document.getElementById("topbar-app-nav");
@@ -1082,8 +1091,8 @@
             const d = snap.data();
             (d.passedIds || []).forEach((id) => window._passedSet.add(id));
             (d.quizIds || []).forEach((id) => window._quizSet.add(id));
-            localStorage.setItem("ai_nextsem_passed", JSON.stringify([...window._passedSet]));
-            localStorage.setItem("ai_nextsem_quiz", JSON.stringify([...window._quizSet]));
+            localStorage.setItem("ai_nextsem_passed_" + user.uid, JSON.stringify([...window._passedSet]));
+            localStorage.setItem("ai_nextsem_quiz_" + user.uid, JSON.stringify([...window._quizSet]));
             if (d.onboardingDraft) {
               localStorage.setItem("ai_nextsem_onb_draft_" + user.uid, JSON.stringify(d.onboardingDraft));
               hasResume = !!d.onboardingDraft.cvOk;
@@ -1117,6 +1126,11 @@
         if (window.renderDashboardConnections) window.renderDashboardConnections();
         if (window.showCareerSetupReminder) window.showCareerSetupReminder(user.uid);
       } else {
+        window._currentUid = null;
+        window._passedSet.clear();
+        window._quizSet.clear();
+        window._unlockedAll = false;
+        window._unlockedIds = new Set();
         if (landing) landing.style.display = "block";
         document.getElementById("app-frame").classList.add("landing-wide");
         if (appArea) appArea.style.display = "none";
@@ -1138,8 +1152,8 @@
     const ALL_LESSONS = CHAPTERS.flatMap((c) => c.lessons);
     let chapIdx = 0;
     let activeId = ALL_LESSONS[0].id;
-    let passedSet = new Set(JSON.parse(localStorage.getItem("ai_nextsem_passed") || "[]"));
-    let quizSet = new Set(JSON.parse(localStorage.getItem("ai_nextsem_quiz") || "[]"));
+    let passedSet = new Set();
+    let quizSet = new Set();
     window._passedSet = passedSet;
     window._quizSet = quizSet;
     window._refreshAllUI = () => { renderMap(); renderLesson(); };
@@ -1447,7 +1461,7 @@
             qs.className = "banner ok";
             qs.textContent = "Correct! +50 Bonus XP earned.";
             quizSet.add(l.id);
-            localStorage.setItem("ai_nextsem_quiz", JSON.stringify([...quizSet]));
+            localStorage.setItem("ai_nextsem_quiz_" + (window._currentUid || "anon"), JSON.stringify([...quizSet]));
             updateHud();
             if (window.syncProgressToCloud) window.syncProgressToCloud();
           } else {
@@ -1515,7 +1529,7 @@
         ts.textContent = res.msg;
         document.getElementById("xp-pop").classList.add("show");
         passedSet.add(l.id);
-        localStorage.setItem("ai_nextsem_passed", JSON.stringify([...passedSet]));
+        localStorage.setItem("ai_nextsem_passed_" + (window._currentUid || "anon"), JSON.stringify([...passedSet]));
         renderMap();
         if (window.syncProgressToCloud) window.syncProgressToCloud();
       } else {
