@@ -1,0 +1,158 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Assumed Data Model
+    // ===============================================================
+    //
+    // This security rules file assumes the following data structures:
+    //
+    // Collection: students
+    // Document ID: {uid} (Firebase Auth UID from Google Sign-In)
+    // Fields:
+    //   - uid: string (required, immutable, must equal {uid} and request.auth.uid)
+    //   - name: string (required, size 1..100) - Student display name
+    //   - email: string (required, immutable, size 3..150, must equal request.auth.token.email)
+    //   - photoURL: string (required, size 0..600) - Profile photo URL or empty string
+    //   - xp: int (required, 0..5000) - Total experience points
+    //   - streak: int (required, 1..3650) - Active learning streak in days
+    //   - passedIds: list (required, size <= 30) - Completed lesson IDs
+    //   - quizIds: list (required, size <= 30) - Completed quiz IDs
+    //   - rank: string (required, size 1..60) - Current student rank label
+    //   - updatedAt: string (required, size 1..50) - Last sync timestamp string
+    //
+    // Access Model Note:
+    //   - Read access to `students` is granted to all authenticated users
+    //     so teachers (nextsem.academy@gmail.com, nextsemorg@gmail.com) and
+    //     signed-in classmates can view the classroom progress board/leaderboard.
+    //   - Write access (create/update) is restricted strictly to the document owner.
+    //   - Delete access is denied for all clients.
+    //
+    // ===============================================================
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+
+    // Check if the user is authenticated
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    // Check if user owns the resource (for user-owned documents)
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    // Check if user is owner based on document's uid field
+    function isDocOwner() {
+      return isAuthenticated() && request.auth.uid == resource.data.uid;
+    }
+
+    // Verify UID hasn't been tampered with on create
+    function uidUnchanged() {
+      return !('uid' in request.resource.data) ||
+        request.resource.data.uid == request.auth.uid;
+    }
+
+    // Ensure uid field is not modified on update
+    function uidNotModified() {
+      return !('uid' in request.resource.data) ||
+        request.resource.data.uid == resource.data.uid;
+    }
+
+    // Validate required fields exist
+    function hasRequiredFields(fields) {
+      return request.resource.data.keys().hasAll(fields);
+    }
+
+    // Validate that the document contains only the allowed fields
+    function hasOnlyAllowedFields(fields) {
+      return request.resource.data.keys().hasOnly(fields);
+    }
+
+    // Validate that immutable fields haven't changed on update
+    function areImmutableFieldsUnchanged(fields) {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
+    }
+
+    // Validate that a list is a list and enforces size limits
+    function isValidList(listData, maxSize) {
+      return listData is list && listData.size() <= maxSize;
+    }
+
+    // ===============================================================
+    // Domain Validators (Called in BOTH create and update)
+    // ===============================================================
+
+    function isValidStudent(data, uid) {
+      let allowedFields = [
+        'uid', 'name', 'email', 'photoURL',
+        'xp', 'streak', 'passedIds', 'quizIds',
+        'rank', 'updatedAt'
+      ];
+      return hasOnlyAllowedFields(allowedFields) &&
+             hasRequiredFields(allowedFields) &&
+             data.uid is string &&
+             data.uid == uid &&
+             data.uid == request.auth.uid &&
+             data.name is string &&
+             data.name.size() >= 1 &&
+             data.name.size() <= 100 &&
+             data.email is string &&
+             data.email.size() >= 3 &&
+             data.email.size() <= 150 &&
+             request.auth.token.email != null &&
+             data.email == request.auth.token.email &&
+             data.photoURL is string &&
+             data.photoURL.size() >= 0 &&
+             data.photoURL.size() <= 600 &&
+             data.xp is int &&
+             data.xp >= 0 &&
+             data.xp <= 5000 &&
+             data.streak is int &&
+             data.streak >= 1 &&
+             data.streak <= 3650 &&
+             isValidList(data.passedIds, 30) &&
+             isValidList(data.quizIds, 30) &&
+             data.rank is string &&
+             data.rank.size() >= 1 &&
+             data.rank.size() <= 60 &&
+             data.updatedAt is string &&
+             data.updatedAt.size() >= 1 &&
+             data.updatedAt.size() <= 50;
+    }
+
+    // ===============================================================
+    // Collection Rules
+    // ===============================================================
+
+    match /students/{uid} {
+      // Any authenticated user (teachers & classmates) can view the leaderboard/progress board
+      allow read: if isAuthenticated();
+
+      // Only the authenticated owner can create their own student document with valid schema
+      allow create: if isOwner(uid) &&
+                       uidUnchanged() &&
+                       isValidStudent(request.resource.data, uid);
+
+      // Only the authenticated owner can update their own student document with valid schema
+      // and immutable identity fields (uid, email)
+      allow update: if isOwner(uid) &&
+                       isDocOwner() &&
+                       uidNotModified() &&
+                       areImmutableFieldsUnchanged(['uid', 'email']) &&
+                       isValidStudent(request.resource.data, uid);
+
+      // Client-side deletion is denied
+      allow delete: if false;
+    }
+
+    // Default deny all other paths
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

@@ -259,6 +259,21 @@
     }
     .rm-item.done { background: #dcfce7; color: #166534; border-color: #04aa6d; }
     .rm-item.upcoming { background: transparent; color: var(--muted); opacity: 0.55; }
+    .class-row {
+      display: flex; align-items: center; gap: 10px; padding: 8px 10px;
+      border: 2px solid var(--border); background: var(--card); margin-bottom: 8px;
+      box-shadow: 2px 2px 0 var(--border);
+    }
+    .class-avatar {
+      width: 34px; height: 34px; border-radius: 50%; border: 2px solid var(--border);
+      object-fit: cover; flex-shrink: 0; background: #04aa6d; color: #fff;
+      display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 13px;
+    }
+    .class-meta { flex: 1; min-width: 0; }
+    .class-name { font-size: 13px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .class-sub { font-family: "JetBrains Mono", monospace; font-size: 11px; color: var(--muted); }
+    .class-bar { height: 6px; background: #e2e8f0; border: 1px solid var(--border); margin-top: 4px; }
+    .class-bar-fill { height: 100%; background: #04aa6d; }
     /* 4-Tab Bottom Navigation Bar (W3Schools Adventure Style) */
     .bottom-nav {
       position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
@@ -379,12 +394,18 @@
         <div id="roadmap-body"></div>
       </section>
 
-      <!-- TAB 4: PROFILE & SETTINGS -->
+      <!-- TAB 4: PROFILE & CLASS PROGRESS -->
       <section id="pane-profile" class="view-pane">
         <div class="rm-card">
-          <div class="rm-head"><span>LEARNER PROFILE</span><span id="prof-rank">Novice</span></div>
-          <p style="margin:6px 0;font-size:14px;"><strong>Total XP:</strong> <span id="prof-xp">0</span> | <strong>Completed:</strong> <span id="prof-done">0/24</span></p>
-          <p style="margin:6px 0;font-size:13px;color:var(--muted);">Same unified experience across Desktop Web, Small Screen, Mobile PWA &amp; Android APK.</p>
+          <div class="rm-head"><span>GOOGLE ACCOUNT &amp; PROGRESS</span><span id="prof-rank">Novice</span></div>
+          <div id="auth-box" style="margin:8px 0;">
+            <p id="auth-user-line" style="font-size:13px;margin:0 0 8px;">Not signed in (progress saved locally only).</p>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button id="login-btn" class="btn btn-green" onclick="signInGoogle()">Sign in with Google</button>
+              <button id="logout-btn" class="btn" style="display:none;" onclick="signOutGoogle()">Sign Out</button>
+            </div>
+          </div>
+          <p style="margin:8px 0 4px;font-size:13.5px;"><strong>Total XP:</strong> <span id="prof-xp">0</span> | <strong>Completed:</strong> <span id="prof-done">0/24</span></p>
           <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
             <button class="btn" onclick="setTheme('light')">Light</button>
             <button class="btn" onclick="setTheme('dark')">Dark</button>
@@ -392,6 +413,15 @@
             <button id="install-btn-p" class="btn btn-green" style="display:none;" onclick="installApp()">Install Mobile App</button>
           </div>
         </div>
+
+        <div class="rm-card">
+          <div class="rm-head">
+            <span>CLASS PROGRESS BOARD</span>
+            <button class="btn" style="min-height:32px;padding:4px 8px;font-size:11px;" onclick="loadClassProgress()">Refresh</button>
+          </div>
+          <div id="class-board" style="font-size:12.5px;color:var(--muted);">Sign in with Google to sync your score &amp; view all students' progress.</div>
+        </div>
+
         <div class="legal-links">
           <a href="/about/">About</a>
           <a href="/contact/">Contact</a>
@@ -410,6 +440,135 @@
     </nav>
   </div>
 
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-app.js";
+    import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-auth.js";
+    import { getFirestore, doc, setDoc, getDoc, getDocs, collection } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyDj74VFcx9p1HMIHpxVjXEIR8gYWB5SWs0",
+      authDomain: "ai-nextsem-online.firebaseapp.com",
+      projectId: "ai-nextsem-online",
+      storageBucket: "ai-nextsem-online.firebasestorage.app",
+      messagingSenderId: "454349991008",
+      appId: "1:454349991008:web:6800bbb9de6946cc922705"
+    };
+
+    const fbApp = initializeApp(firebaseConfig);
+    const auth = getAuth(fbApp);
+    const db = getFirestore(fbApp);
+    const provider = new GoogleAuthProvider();
+    let currentUser = null;
+
+    window.signInGoogle = async () => {
+      try {
+        await signInWithPopup(auth, provider);
+      } catch (err) {
+        alert("Google Sign-In error: " + (err.message || err));
+      }
+    };
+    window.signOutGoogle = async () => {
+      await signOut(auth);
+    };
+
+    window.syncProgressToCloud = async () => {
+      if (!currentUser) return;
+      const passed = [...(window._passedSet || [])];
+      const quizzes = [...(window._quizSet || [])];
+      const xp = passed.length * 100 + quizzes.length * 50;
+      const streak = parseInt(localStorage.getItem("ai_nextsem_streak") || "1", 10);
+      let rank = "Novice";
+      if (xp >= 2800) rank = "AI Engineer 2027";
+      else if (xp >= 2000) rank = "Agent Architect";
+      else if (xp >= 1200) rank = "RAG Builder";
+      else if (xp >= 400) rank = "Python Explorer";
+
+      try {
+        await setDoc(doc(db, "students", currentUser.uid), {
+          uid: currentUser.uid,
+          name: currentUser.displayName || currentUser.email.split("@")[0],
+          email: currentUser.email || "",
+          photoURL: currentUser.photoURL || "",
+          xp,
+          streak,
+          passedIds: passed,
+          quizIds: quizzes,
+          rank,
+          updatedAt: new Date().toISOString()
+        }, { merge: true });
+      } catch (e) {
+        console.warn("Firestore sync skipped:", e.message);
+      }
+    };
+
+    window.loadClassProgress = async () => {
+      const board = document.getElementById("class-board");
+      if (!currentUser) {
+        board.textContent = "Sign in with Google to view all students' progress.";
+        return;
+      }
+      board.textContent = "Loading class progress...";
+      try {
+        const snap = await getDocs(collection(db, "students"));
+        const rows = [];
+        snap.forEach((d) => rows.push(d.data()));
+        rows.sort((a, b) => (b.xp || 0) - (a.xp || 0));
+        if (rows.length === 0) {
+          board.textContent = "No student progress saved yet. Complete Quest 01!";
+          return;
+        }
+        board.innerHTML = "";
+        rows.forEach((r, idx) => {
+          const doneCount = (r.passedIds || []).length;
+          const pct = Math.round((doneCount / 24) * 100);
+          const div = document.createElement("div");
+          div.className = "class-row";
+          const avatar = r.photoURL
+            ? `<img class="class-avatar" src="${r.photoURL}" alt="" />`
+            : `<div class="class-avatar">${(r.name || "S")[0].toUpperCase()}</div>`;
+          div.innerHTML = `${avatar}
+            <div class="class-meta">
+              <div class="class-name">#${idx + 1} ${r.name || "Student"} (${r.email || ""})</div>
+              <div class="class-sub">XP: ${r.xp || 0} • ${doneCount}/24 Quests (${pct}%) • ${r.rank || "Novice"}</div>
+              <div class="class-bar"><div class="class-bar-fill" style="width:${pct}%"></div></div>
+            </div>`;
+          board.appendChild(div);
+        });
+      } catch (e) {
+        board.textContent = "Could not load leaderboard: " + e.message;
+      }
+    };
+
+    onAuthStateChanged(auth, async (user) => {
+      currentUser = user;
+      const line = document.getElementById("auth-user-line");
+      const inBtn = document.getElementById("login-btn");
+      const outBtn = document.getElementById("logout-btn");
+      if (user) {
+        line.innerHTML = `Signed in as <strong>${user.displayName || user.email}</strong> (${user.email})`;
+        inBtn.style.display = "none";
+        outBtn.style.display = "inline-flex";
+        try {
+          const snap = await getDoc(doc(db, "students", user.uid));
+          if (snap.exists()) {
+            const d = snap.data();
+            (d.passedIds || []).forEach((id) => window._passedSet.add(id));
+            (d.quizIds || []).forEach((id) => window._quizSet.add(id));
+            localStorage.setItem("ai_nextsem_passed", JSON.stringify([...window._passedSet]));
+            localStorage.setItem("ai_nextsem_quiz", JSON.stringify([...window._quizSet]));
+            window._refreshAllUI();
+          }
+        } catch {}
+        await window.syncProgressToCloud();
+        await window.loadClassProgress();
+      } else {
+        line.textContent = "Not signed in (progress saved locally only).";
+        inBtn.style.display = "inline-flex";
+        outBtn.style.display = "none";
+        document.getElementById("class-board").textContent = "Sign in with Google to sync your score & view all students' progress.";
+      }
+    });
+  </script>
   <script src="/lessons-data.js"></script>
   <script>
     const CHAPTERS = window.AI_CHAPTERS || [];
@@ -418,6 +577,9 @@
     let activeId = ALL_LESSONS[0].id;
     let passedSet = new Set(JSON.parse(localStorage.getItem("ai_nextsem_passed") || "[]"));
     let quizSet = new Set(JSON.parse(localStorage.getItem("ai_nextsem_quiz") || "[]"));
+    window._passedSet = passedSet;
+    window._quizSet = quizSet;
+    window._refreshAllUI = () => { renderMap(); renderLesson(); };
     let deferredPrompt = null;
 
     if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(() => {});
@@ -451,6 +613,7 @@
         document.getElementById("nav-" + t).classList.toggle("active", t === tab);
       });
       if (tab === "roadmap") renderRoadmap();
+      if (tab === "profile" && window.loadClassProgress) window.loadClassProgress();
     }
 
     function shiftChapter(delta) {
@@ -558,6 +721,7 @@
             quizSet.add(l.id);
             localStorage.setItem("ai_nextsem_quiz", JSON.stringify([...quizSet]));
             updateHud();
+            if (window.syncProgressToCloud) window.syncProgressToCloud();
           } else {
             qs.className = "banner err";
             qs.textContent = "Dobara try karein — upar Tutor note dekhein.";
@@ -612,6 +776,7 @@
         passedSet.add(l.id);
         localStorage.setItem("ai_nextsem_passed", JSON.stringify([...passedSet]));
         renderMap();
+        if (window.syncProgressToCloud) window.syncProgressToCloud();
       } else {
         ts.className = "banner err";
         ts.textContent = res.msg;
