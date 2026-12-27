@@ -1,6 +1,5 @@
 {
   "hosting": {
-    "target": "ai",
     "public": ".",
     "cleanUrls": true,
     "ignore": [

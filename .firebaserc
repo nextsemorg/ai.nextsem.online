@@ -1,14 +1,5 @@
 {
   "projects": {
-    "default": "bca-nextsem"
-  },
-  "targets": {
-    "bca-nextsem": {
-      "hosting": {
-        "ai": [
-          "nextsem-ai"
-        ]
-      }
-    }
+    "default": "ai-nextsem-online"
   }
 }
