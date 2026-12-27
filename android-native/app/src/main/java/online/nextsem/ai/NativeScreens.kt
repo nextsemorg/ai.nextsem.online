@@ -697,6 +697,21 @@ fun PracticeTab(
             Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(lesson.phase, fontSize = 11.sp, fontWeight = FontWeight.Bold, color = IndigoAccent)
                 Text(lesson.title, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
+                val imgRes = when (lesson.id) {
+                    "01" -> R.drawable.lesson_01_variables
+                    "02" -> R.drawable.lesson_02_math
+                    "03" -> R.drawable.lesson_03_strings
+                    "04" -> R.drawable.lesson_04_ifelse
+                    else -> null
+                }
+                if (imgRes != null) {
+                    Image(
+                        painter = painterResource(id = imgRes),
+                        contentDescription = lesson.title,
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier.fillMaxWidth().height(175.dp).clip(RoundedCornerShape(12.dp))
+                    )
+                }
                 Text("🎯 WHAT YOU WILL LEARN", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = EmeraldOk)
                 Text(lesson.explain, fontSize = 14.5.sp, lineHeight = 22.sp)
                 if (lesson.video.isNotEmpty()) {

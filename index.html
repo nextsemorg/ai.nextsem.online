@@ -1361,57 +1361,59 @@
 
     function getLessonVisualAndBrief(l) {
       const ch = CHAPTERS[chapIdx].id;
+      const imgMap = {
+        "01": "/assets/lesson-01-variables.jpg",
+        "02": "/assets/lesson-02-math.jpg",
+        "03": "/assets/lesson-03-strings.jpg",
+        "04": "/assets/lesson-04-ifelse.jpg"
+      };
+      const imgHtml = imgMap[l.id]
+        ? `<img src="${imgMap[l.id]}" alt="${l.title}" style="width:100%;max-height:230px;object-fit:cover;border-radius:12px;border:1px solid var(--border);margin-bottom:10px;display:block;" />`
+        : "";
       let html = "";
       let brief = "";
-      if (l.id === "00") {
-        html = `<div class="human-flow">
-          <div class="flow-step"><strong>1. Target Role</strong><span>₹6–50 LPA AI Engineer (India)</span></div>
-          <div class="flow-step"><strong>2. Daily Habit</strong><span>2 Hrs/Day • 45 Hands-On Quests</span></div>
-          <div class="flow-step"><strong>3. Career Profiles</strong><span>GitHub + LinkedIn + Naukri + Resume</span></div>
-        </div>`;
-        brief = `<strong>🎯 What You Will Learn:</strong> Understand what AI Engineers actually build in Noida/Gurugram/Bengaluru startups, set up your developer &amp; job profiles (now or later), and unlock your 45-Quest coding journey!`;
-      } else if (ch === "ch1") {
-        html = `<div class="human-flow">
+      if (ch === "ch1") {
+        html = imgHtml + `<div class="human-flow">
           <div class="flow-step"><strong>1. Input</strong><span>Your data (e.g. "${(l.defaultInput || "Manoj").trim().slice(0,14)}")</span></div>
           <div class="flow-step"><strong>2. Python Code</strong><span>Processes the variable cleanly</span></div>
           <div class="flow-step"><strong>3. Output</strong><span>Shows the exact verified result</span></div>
         </div>`;
-        brief = `<strong>🎯 What You Will Learn:</strong> ${l.explain}`;
+        brief = `<strong>💡 Quick Tip:</strong> Edit the input box below, watch how the Python code updates automatically, and click <strong>Run &amp; Claim XP</strong>!`;
       } else if (ch === "ch2") {
         html = `<div class="human-flow">
           <div class="flow-step"><strong>1. User / App</strong><span>Sends a question in JSON</span></div>
           <div class="flow-step"><strong>2. FastAPI Server</strong><span>Receives &amp; validates request</span></div>
           <div class="flow-step"><strong>3. AI Response</strong><span>Returns clean JSON answer</span></div>
         </div>`;
-        brief = `<strong>🎯 What You Will Learn:</strong> ${l.explain}`;
+        brief = `<strong>💡 Quick Tip:</strong> Websites and AI models talk using <strong>JSON</strong> and <strong>APIs</strong>. Test the request below to see the response!`;
       } else if (ch === "ch3") {
         html = `<div class="human-flow">
           <div class="flow-step"><strong>1. Your Notes</strong><span>PDFs, policies, or class notes</span></div>
           <div class="flow-step"><strong>2. Search First</strong><span>Finds the exact matching line</span></div>
           <div class="flow-step"><strong>3. Grounded AI</strong><span>Answers without guessing</span></div>
         </div>`;
-        brief = `<strong>🎯 What You Will Learn:</strong> ${l.explain}`;
+        brief = `<strong>💡 Quick Tip:</strong> <strong>RAG</strong> searches your own notes first so AI gives accurate answers instead of guessing!`;
       } else if (ch === "ch4") {
         html = `<div class="human-flow">
           <div class="flow-step"><strong>1. AI Agent</strong><span>Plans what action is needed</span></div>
           <div class="flow-step"><strong>2. Tools &amp; Check</strong><span>Runs DB/Email + Human approval</span></div>
           <div class="flow-step"><strong>3. Safe Result</strong><span>Completes task reliably</span></div>
         </div>`;
-        brief = `<strong>🎯 What You Will Learn:</strong> ${l.explain}`;
+        brief = `<strong>💡 Quick Tip:</strong> Agents use real tools and pause for human approval before risky actions.`;
       } else if (ch === "ch6" || ch === "ch8") {
         html = `<div class="human-flow">
           <div class="flow-step"><strong>1. Vector DB / Cache</strong><span>Fast hybrid search &amp; pgvector</span></div>
           <div class="flow-step"><strong>2. Secure Backend</strong><span>Docker, Queues, JWT &amp; Rate Limits</span></div>
           <div class="flow-step"><strong>3. Live Cloud</strong><span>CI/CD &amp; Token Cost Tracing</span></div>
         </div>`;
-        brief = `<strong>🎯 What You Will Learn:</strong> ${l.explain}`;
+        brief = `<strong>💡 Quick Tip:</strong> Production systems stay fast and affordable using Vector DBs, Queues, and Rate Limits.`;
       } else {
         html = `<div class="human-flow">
           <div class="flow-step"><strong>1. Guardrail</strong><span>Blocks sensitive IDs / Prompt Injection</span></div>
           <div class="flow-step"><strong>2. Auto Evals</strong><span>Tests accuracy &amp; system design</span></div>
           <div class="flow-step"><strong>3. Job Offer</strong><span>Live Capstone + Interview Prep</span></div>
         </div>`;
-        brief = `<strong>🎯 What You Will Learn:</strong> ${l.explain}`;
+        brief = `<strong>💡 Quick Tip:</strong> Automated Evals + Guardrails make your AI portfolio project interview-ready!`;
       }
       return { svg: html, brief };
     }
