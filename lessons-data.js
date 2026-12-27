@@ -3,36 +3,14 @@ window.AI_CHAPTERS = [
     id: "ch1",
     tab: "Ch 1: Zero Python",
     title: "01 • ZERO-TO-PYTHON BASICS",
-    subtitle: "Day 1 Career Setup + 8 easy Python building blocks",
+    subtitle: "Start from Lesson 01: 8 easy Python building blocks",
     lessons: [
       {
-        id: "00",
-        phase: "Chapter 1 • Day 1 Orientation (28 Dec 2026)",
-        title: "00. AI Engineer Future in India & Your Career Goal",
-        video: "https://ai.nextsem.online",
-        explain: "Learn how AI Engineers in India build real Python, RAG & Agent apps for ₹6–50 LPA roles. Lock in your target role below and unlock Lesson 01!",
-        inputLabel: "Your Target AI Role (e.g. AI Engineer):",
-        defaultInput: "AI Engineer",
-        starterCode: 'goal = "{INPUT}"\nprint("Day 1 Target Locked:", goal, "-> Ready for Lesson 01!")',
-        async runTest(inp) {
-          const val = (inp || "").trim();
-          if (val.length < 2) {
-            return { ok: false, output: "Please enter your target role (e.g. AI Engineer).", msg: "Enter your target role first." };
-          }
-          return {
-            ok: true,
-            output: `Welcome! Target Role '${val}' locked in.\nNext: Lesson 01 (Variables & Print) unlocked!`,
-            msg: `Day 1 Orientation Complete! Target '${val}' saved (+100 XP).`
-          };
-        },
-        quiz: { q: "Which 3 platforms must every AI Engineer job seeker in India set up from Day 1?", opts: ["GitHub (Public Repos) + LinkedIn + Naukri.com", "Only Instagram", "Only WhatsApp"], ans: 0 }
-      },
-      {
         id: "01",
-        phase: "Chapter 1 • Day 1 (Variables & Print)",
+        phase: "Chapter 1 • Lesson 01 (Variables & Print)",
         title: "01. Store a Name and Print Output",
         video: "https://ai.nextsem.online",
-        explain: "Think of a Variable like a labeled box that holds your name or a number. print() displays it on the screen. Enter your name below and click CHECK!",
+        explain: "In Lesson 01, you will learn how to create a Python Variable (a labeled box that stores your name or data) and use print() to display output on screen — your first real Python code!",
         inputLabel: "Your Name:",
         defaultInput: "Manoj",
         starterCode: 'name = "{INPUT}"\ngoal = "AI Engineer"\nprint("Hello " + name + "! Target: " + goal)',
