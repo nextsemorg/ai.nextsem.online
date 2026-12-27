@@ -735,9 +735,9 @@
           </div>
         </div>
 
-        <div class="card">
+        <div id="class-board-card" class="card" style="display:none;">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-            <span class="eyebrow">Class Progress Board</span>
+            <span class="eyebrow">Class Progress Board (Teacher Only)</span>
             <button class="btn" style="min-height:36px;padding:4px 10px;font-size:12px;" onclick="loadClassProgress()">Refresh</button>
           </div>
           <div id="class-board" style="font-size:13px;color:var(--muted);">Sign in with Google to view all students' progress.</div>
@@ -820,9 +820,14 @@
       } catch (e) { console.warn("Sync skipped:", e.message); }
     };
 
+    const TEACHER_EMAIL = "nextsem.academy@gmail.com";
+
     window.loadClassProgress = async () => {
+      const card = document.getElementById("class-board-card");
       const board = document.getElementById("class-board");
-      if (!currentUser) { board.textContent = "Sign in with Google to view all students' progress."; return; }
+      const isTeacher = currentUser && (currentUser.email || "").toLowerCase() === TEACHER_EMAIL;
+      if (card) card.style.display = isTeacher ? "block" : "none";
+      if (!isTeacher) return;
       board.textContent = "Loading class progress...";
       try {
         const snap = await getDocs(collection(db, "students"));

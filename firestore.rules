@@ -24,10 +24,10 @@ service cloud.firestore {
     //   - updatedAt: string (required, size 1..50) - Last sync timestamp string
     //
     // Access Model Note:
-    //   - Read access to `students` is granted to all authenticated users
-    //     so teachers (nextsem.academy@gmail.com, nextsemorg@gmail.com) and
-    //     signed-in classmates can view the classroom progress board/leaderboard.
-    //   - Write access (create/update) is restricted strictly to the document owner.
+    //   - Read (get/list) access to all `students` documents is restricted to
+    //     the verified teacher/admin account (nextsem.academy@gmail.com).
+    //   - Students can read and write (create/update) ONLY their own document.
+    //   - Other students cannot read or list other students' documents.
     //   - Delete access is denied for all clients.
     //
     // ===============================================================
@@ -44,6 +44,13 @@ service cloud.firestore {
     // Check if user owns the resource (for user-owned documents)
     function isOwner(userId) {
       return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    // Check if user is the verified teacher/admin account
+    function isTeacher() {
+      return isAuthenticated() &&
+             request.auth.token.email == 'nextsem.academy@gmail.com' &&
+             request.auth.token.email_verified == true;
     }
 
     // Check if user is owner based on document's uid field
@@ -130,8 +137,8 @@ service cloud.firestore {
     // ===============================================================
 
     match /students/{uid} {
-      // Any authenticated user (teachers & classmates) can view the leaderboard/progress board
-      allow read: if isAuthenticated();
+      // Only the document owner or the verified teacher/admin can read/list
+      allow read: if isOwner(uid) || isTeacher();
 
       // Only the authenticated owner can create their own student document with valid schema
       allow create: if isOwner(uid) &&
