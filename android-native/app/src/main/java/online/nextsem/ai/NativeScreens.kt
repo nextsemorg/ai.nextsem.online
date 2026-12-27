@@ -39,13 +39,18 @@ val EmeraldOk = Color(0xFF10B981)
 
 @Composable
 fun LandingHeroScreen(
+    jobs: List<JobItem> = emptyList(),
+    videos: List<VideoItem> = emptyList(),
     onSignIn: () -> Unit,
     onCycleTheme: () -> Unit,
     themeIcon: String,
     authError: String = "",
     isSigningIn: Boolean = false
 ) {
+    val ctx = LocalContext.current
     val scroll = rememberScrollState()
+    var jobList by remember(jobs) { mutableStateOf(jobs.shuffled()) }
+    var videoList by remember(videos) { mutableStateOf(videos.shuffled()) }
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -116,12 +121,97 @@ fun LandingHeroScreen(
 
         Card(shape = RoundedCornerShape(16.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
             Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text("WHAT YOU BUILD", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = IndigoAccent)
+                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    StatChip("1. Python & APIs", "FastAPI & SQL", Modifier.weight(1f))
+                    StatChip("2. Smart RAG", "Company PDFs + AI", Modifier.weight(1f))
+                }
+                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    StatChip("3. AI Agents", "Auto Workflows", Modifier.weight(1f))
+                    StatChip("4. Production", "Evals & Security", Modifier.weight(1f))
+                }
+            }
+        }
+
+        Card(shape = RoundedCornerShape(16.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
+            Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text("INDIA FRESHER SALARIES (NOIDA • GURUGRAM • BLR)", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = IndigoAccent)
                 SalaryRow("IT & Service (Noida, Gurugram, Pune)", "Junior AI Engineer", "₹6–12 LPA")
                 HorizontalDivider()
                 SalaryRow("Tech Startups (Gurugram, Noida, BLR)", "RAG & Agent Engineer", "₹12–20 LPA")
                 HorizontalDivider()
                 SalaryRow("Top AI Teams (Bengaluru, Remote)", "Production AI Engineer", "₹25–50 LPA")
+            }
+        }
+
+        if (jobList.isNotEmpty()) {
+            Card(shape = RoundedCornerShape(16.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
+                Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                        Text("LIVE AI JOBS (${jobList.size}+)", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = IndigoAccent)
+                        OutlinedButton(onClick = { jobList = jobs.shuffled() }, contentPadding = PaddingValues(horizontal = 10.dp, vertical = 2.dp)) {
+                            Text("↻ Refresh", fontSize = 11.sp)
+                        }
+                    }
+                    LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        items(jobList.take(40)) { j ->
+                            Card(
+                                shape = RoundedCornerShape(12.dp),
+                                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.background),
+                                modifier = Modifier
+                                    .width(235.dp)
+                                    .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(12.dp))
+                                    .clickable { ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(j.url))) }
+                            ) {
+                                Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                    Text(j.source, fontSize = 10.5.sp, fontWeight = FontWeight.Bold, color = IndigoAccent)
+                                    Text(j.title, fontWeight = FontWeight.Bold, fontSize = 13.5.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                                    Text(j.company, fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                    Text(j.loc, fontSize = 11.5.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                    Text("Apply on Site →", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = EmeraldOk)
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        if (videoList.isNotEmpty()) {
+            Card(shape = RoundedCornerShape(16.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
+                Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                        Text("AI ENGINEER SCOPE 2027 & AHEAD (${videoList.size} VIDEOS)", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = IndigoAccent)
+                        OutlinedButton(onClick = { videoList = videos.shuffled() }, contentPadding = PaddingValues(horizontal = 10.dp, vertical = 2.dp)) {
+                            Text("↻ Shuffle", fontSize = 11.sp)
+                        }
+                    }
+                    LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        items(videoList.take(40)) { v ->
+                            Card(
+                                shape = RoundedCornerShape(12.dp),
+                                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.background),
+                                modifier = Modifier
+                                    .width(235.dp)
+                                    .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(12.dp))
+                                    .clickable { ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://www.youtube.com/watch?v=${v.id}"))) }
+                            ) {
+                                Column {
+                                    AsyncImage(
+                                        model = "https://i.ytimg.com/vi/${v.id}/hqdefault.jpg",
+                                        contentDescription = v.title,
+                                        contentScale = ContentScale.Crop,
+                                        modifier = Modifier.fillMaxWidth().height(125.dp)
+                                    )
+                                    Column(modifier = Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                        Text(v.title, fontWeight = FontWeight.Bold, fontSize = 13.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                                        Text("${v.ch} • Watch on YouTube →", fontSize = 11.5.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
             }
         }
 
@@ -134,11 +224,28 @@ fun LandingHeroScreen(
                 Text("• Sem 6: Live Capstone & Placements")
                 Button(
                     onClick = onSignIn,
+                    enabled = !isSigningIn,
                     modifier = Modifier.fillMaxWidth().height(48.dp),
                     colors = ButtonDefaults.buttonColors(containerColor = EmeraldOk)
                 ) {
-                    Text("Start Your Career Now →", fontWeight = FontWeight.Bold)
+                    Text(if (isSigningIn) "Signing In..." else "Start Your Career Now →", fontWeight = FontWeight.Bold)
                 }
+            }
+        }
+
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp),
+            horizontalArrangement = Arrangement.SpaceEvenly
+        ) {
+            listOf("About" to "about", "Contact" to "contact", "Privacy" to "privacy", "Terms" to "terms").forEach { (label, slug) ->
+                Text(
+                    text = label,
+                    fontSize = 12.sp,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.clickable {
+                        ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://ai.nextsem.online/$slug/")))
+                    }
+                )
             }
         }
     }
@@ -174,6 +281,9 @@ fun OnboardingScreen(
     draft: OnboardingDraft,
     statusMsg: String,
     isError: Boolean,
+    themeIcon: String = "☀️",
+    onCycleTheme: () -> Unit = {},
+    onConnectGitHub: () -> Unit = {},
     onSaveGitHub: (String) -> Unit,
     onSaveLinkedIn: (String) -> Unit,
     onSaveNaukri: (String) -> Unit,
@@ -200,11 +310,25 @@ fun OnboardingScreen(
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-            Column(modifier = Modifier.weight(1f)) {
-                Text("Day 1 Career Setup", fontWeight = FontWeight.ExtraBold, fontSize = 20.sp)
-                Text(userEmail, fontSize = 12.sp, color = IndigoAccent, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Row(modifier = Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Image(
+                    painter = painterResource(id = R.drawable.app_logo),
+                    contentDescription = "AI by NS",
+                    modifier = Modifier.size(36.dp).clip(RoundedCornerShape(9.dp))
+                )
+                Column {
+                    Text("Become AI Engineer", fontWeight = FontWeight.ExtraBold, fontSize = 17.sp)
+                    Text("One-Time Day 1 Career Setup", fontSize = 11.5.sp, color = IndigoAccent, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
             }
-            OutlinedButton(onClick = onSignOut) { Text("Sign Out") }
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+                OutlinedButton(onClick = onCycleTheme, contentPadding = PaddingValues(horizontal = 8.dp)) {
+                    Text(themeIcon, fontSize = 14.sp)
+                }
+                OutlinedButton(onClick = onSignOut, contentPadding = PaddingValues(horizontal = 10.dp)) {
+                    Text("Sign Out", fontSize = 12.sp)
+                }
+            }
         }
 
         Card(colors = CardDefaults.cardColors(containerColor = IndigoAccent.copy(alpha = 0.12f)), shape = RoundedCornerShape(12.dp)) {
@@ -218,13 +342,24 @@ fun OnboardingScreen(
 
         // Step 1: GitHub
         StepCard("1. GitHub Account + Public Repo", draft.ghOk) {
-            OutlinedButton(
-                onClick = { ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/new"))) },
-                modifier = Modifier.fillMaxWidth()
-            ) { Text("Open GitHub (Create Public Repo) →") }
+            Button(
+                onClick = onConnectGitHub,
+                modifier = Modifier.fillMaxWidth(),
+                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF24292F))
+            ) { Text("Connect Your GitHub Account →", color = Color.White, fontWeight = FontWeight.Bold) }
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text(
+                    "Create Account →", color = IndigoAccent, fontSize = 12.sp, fontWeight = FontWeight.SemiBold,
+                    modifier = Modifier.clickable { ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/signup"))) }
+                )
+                Text(
+                    "Create 1 Public Repo →", color = IndigoAccent, fontSize = 12.sp, fontWeight = FontWeight.SemiBold,
+                    modifier = Modifier.clickable { ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/new"))) }
+                )
+            }
             OutlinedTextField(
                 value = ghInput, onValueChange = { ghInput = it },
-                label = { Text("GitHub Username") }, singleLine = true, modifier = Modifier.fillMaxWidth()
+                label = { Text("Your GitHub Username (e.g. manoj-bca)") }, singleLine = true, modifier = Modifier.fillMaxWidth()
             )
             Button(onClick = { onSaveGitHub(ghInput.trim()) }, colors = ButtonDefaults.buttonColors(containerColor = IndigoAccent)) {
                 Text("Verify & Save GitHub Step")
@@ -233,10 +368,15 @@ fun OnboardingScreen(
 
         // Step 2: LinkedIn
         StepCard("2. LinkedIn Profile", draft.liOk) {
-            OutlinedButton(
+            Button(
                 onClick = { ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://www.linkedin.com/in/me"))) },
-                modifier = Modifier.fillMaxWidth()
-            ) { Text("Open LinkedIn Profile →") }
+                modifier = Modifier.fillMaxWidth(),
+                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF0A66C2))
+            ) { Text("Connect Your LinkedIn Account →", color = Color.White, fontWeight = FontWeight.Bold) }
+            Text(
+                "Don't have one yet? Create LinkedIn Profile →", color = IndigoAccent, fontSize = 12.sp, fontWeight = FontWeight.SemiBold,
+                modifier = Modifier.clickable { ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://www.linkedin.com/signup"))) }
+            )
             OutlinedTextField(
                 value = liInput, onValueChange = { liInput = it },
                 label = { Text("https://www.linkedin.com/in/your-name") }, singleLine = true, modifier = Modifier.fillMaxWidth()
@@ -248,10 +388,15 @@ fun OnboardingScreen(
 
         // Step 3: Naukri
         StepCard("3. Naukri.com Profile", draft.nkOk) {
-            OutlinedButton(
+            Button(
                 onClick = { ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://www.naukri.com/mnjuser/profile"))) },
-                modifier = Modifier.fillMaxWidth()
-            ) { Text("Open Naukri.com Profile →") }
+                modifier = Modifier.fillMaxWidth(),
+                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF275DF5))
+            ) { Text("Open Naukri.com Profile →", color = Color.White, fontWeight = FontWeight.Bold) }
+            Text(
+                "New to Naukri? Create Account →", color = IndigoAccent, fontSize = 12.sp, fontWeight = FontWeight.SemiBold,
+                modifier = Modifier.clickable { ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://www.naukri.com/registration/createAccount"))) }
+            )
             OutlinedTextField(
                 value = nkInput, onValueChange = { nkInput = it },
                 label = { Text("Naukri URL or Registered Email") }, singleLine = true, modifier = Modifier.fillMaxWidth()
@@ -262,12 +407,24 @@ fun OnboardingScreen(
         }
 
         // Step 4: Resume
-        StepCard("4. AI Resume: Build & Upload", draft.cvOk) {
+        StepCard("4. AI Engineer Resume: Build, Upload & Verify", draft.cvOk) {
             Button(
                 onClick = { ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://ai.nextsem.online/resume/"))) },
                 modifier = Modifier.fillMaxWidth(),
                 colors = ButtonDefaults.buttonColors(containerColor = EmeraldOk)
-            ) { Text("Build / Download A4 Resume PDF →") }
+            ) { Text("Start / Build A4 Resume PDF →", fontWeight = FontWeight.Bold) }
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Button(
+                    onClick = { ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://www.linkedin.com/in/me"))) },
+                    modifier = Modifier.weight(1f),
+                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF0A66C2))
+                ) { Text("Upload on LinkedIn →", fontSize = 11.5.sp, color = Color.White) }
+                Button(
+                    onClick = { ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://www.naukri.com/mnjuser/profile"))) },
+                    modifier = Modifier.weight(1f),
+                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF275DF5))
+                ) { Text("Upload on Naukri →", fontSize = 11.5.sp, color = Color.White) }
+            }
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.clickable { chkLi = !chkLi }) {
                 Checkbox(checked = chkLi, onCheckedChange = { chkLi = it })
                 Text("Uploaded Resume PDF to LinkedIn", fontSize = 13.sp)

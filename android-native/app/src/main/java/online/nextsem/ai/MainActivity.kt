@@ -153,6 +153,7 @@ class MainActivity : ComponentActivity() {
         } catch (_: Exception) {}
 
         val chapters = LessonRepository.loadChapters(this)
+        val (jobsFeed, videosFeed) = FeedRepository.loadFeeds(this)
 
         setContent {
             val prefs = remember { getSharedPreferences("nextsem_native", Context.MODE_PRIVATE) }
@@ -196,6 +197,8 @@ class MainActivity : ComponentActivity() {
                 val user = currentUserState
                 if (user == null) {
                     LandingHeroScreen(
+                        jobs = jobsFeed,
+                        videos = videosFeed,
                         onSignIn = {
                             authErrorState = ""
                             isSigningIn = true
@@ -319,10 +322,38 @@ class MainActivity : ComponentActivity() {
                         }
                     } else if (forceOnboarding) {
                         OnboardingScreen(
-                            userEmail = user.email ?: "",
+                            userEmail = user.displayName ?: user.email ?: "",
                             draft = draft,
                             statusMsg = onbMsg,
                             isError = onbErr,
+                            themeIcon = themeIcon,
+                            onCycleTheme = { cycleTheme() },
+                            onConnectGitHub = {
+                                onbErr = false; onbMsg = "Connecting GitHub..."
+                                val ghProvider = OAuthProvider.newBuilder("github.com").build()
+                                val pendingTask = user.startActivityForLinkWithProvider(this@MainActivity, ghProvider)
+                                pendingTask.addOnSuccessListener { res ->
+                                    val profile = res.additionalUserInfo?.profile
+                                    val login = profile?.get("login")?.toString() ?: res.additionalUserInfo?.username ?: ""
+                                    if (login.isNotEmpty()) {
+                                        scope.launch {
+                                            val err = checkGitHubPublicRepos(login)
+                                            if (err != null) {
+                                                draft = draft.copy(gh = login, ghOk = false)
+                                                onbErr = true; onbMsg = "Connected @$login! $err"
+                                            } else {
+                                                draft = draft.copy(gh = login, ghOk = true)
+                                                syncCloud(passedSet, quizSet, draft)
+                                                onbErr = false; onbMsg = "✓ GitHub @$login connected & verified!"
+                                            }
+                                        }
+                                    } else {
+                                        onbErr = true; onbMsg = "GitHub connected — enter your username below to verify."
+                                    }
+                                }.addOnFailureListener { e ->
+                                    onbErr = true; onbMsg = "GitHub OAuth: ${e.localizedMessage ?: "Enter username below."}"
+                                }
+                            },
                             onSaveGitHub = { gh ->
                                 scope.launch {
                                     onbErr = false; onbMsg = "Checking GitHub public repos..."

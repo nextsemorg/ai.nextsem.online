@@ -2,6 +2,55 @@ package online.nextsem.ai
 
 import android.content.Context
 import org.json.JSONArray
+import org.json.JSONObject
+
+data class JobItem(
+    val source: String,
+    val title: String,
+    val company: String,
+    val loc: String,
+    val url: String
+)
+
+data class VideoItem(
+    val id: String,
+    val title: String,
+    val ch: String
+)
+
+object FeedRepository {
+    fun loadFeeds(context: Context): Pair<List<JobItem>, List<VideoItem>> {
+        return try {
+            val text = context.assets.open("feeds.json").bufferedReader().use { it.readText() }
+            val root = JSONObject(text)
+            val jArr = root.optJSONArray("jobs") ?: JSONArray()
+            val vArr = root.optJSONArray("videos") ?: JSONArray()
+            val jobs = (0 until jArr.length()).mapNotNull { i ->
+                val o = jArr.optJSONObject(i) ?: return@mapNotNull null
+                val url = o.optString("url", "")
+                if (url.isEmpty()) null else JobItem(
+                    source = o.optString("source", "AI Job"),
+                    title = o.optString("title", "AI Engineer"),
+                    company = o.optString("company", "Tech Company"),
+                    loc = o.optString("loc", "India / Remote"),
+                    url = url
+                )
+            }
+            val videos = (0 until vArr.length()).mapNotNull { i ->
+                val o = vArr.optJSONObject(i) ?: return@mapNotNull null
+                val id = o.optString("id", "")
+                if (id.isEmpty()) null else VideoItem(
+                    id = id,
+                    title = o.optString("title", "AI Career Video"),
+                    ch = o.optString("ch", "YouTube")
+                )
+            }
+            jobs to videos
+        } catch (_: Exception) {
+            emptyList<JobItem>() to emptyList()
+        }
+    }
+}
 
 data class QuizItem(
     val prompt: String,
