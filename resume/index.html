@@ -21,7 +21,7 @@
       --bg: #17110d; --surface: #211813; --card: #281e17; --ink: #f3e7d9;
       --muted: #c2b09c; --border: #3f3025; --input-bg: #17110d;
     }
-    @page { size: A4 portrait; margin: 9mm 11mm; }
+    @page { size: A4 portrait; margin: 0; }
     * { box-sizing: border-box; }
     body {
       margin: 0; font-family: "Plus Jakarta Sans", system-ui, sans-serif;
@@ -143,16 +143,16 @@
         --bg: #ffffff; --surface: #f8fafc; --card: #ffffff; --ink: #111827; --muted: #374151; --border: #111827;
       }
       .no-print { display: none !important; }
-      body { background: #fff; color: #111827; }
+      body { background: #fff; color: #111827; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
       .wrap { display: block; padding: 0; max-width: 100%; }
       .sheet {
-        border: none; box-shadow: none; margin: 0; padding: 4mm 6mm;
-        min-height: 277mm; height: 277mm;
+        border: none; box-shadow: none; margin: 0; padding: 11mm 13mm;
+        min-height: 297mm; height: 297mm;
         display: flex; flex-direction: column; justify-content: space-between;
       }
-      .tpl-4.sheet { display: grid; height: 277mm; min-height: 277mm; }
+      .tpl-4.sheet { display: grid; height: 297mm; min-height: 297mm; padding: 0; }
       .tpl-4 .side, .tpl-4 .main-col {
-        height: 100%; display: flex; flex-direction: column; justify-content: space-between;
+        height: 100%; padding: 11mm 10mm; display: flex; flex-direction: column; justify-content: space-between;
       }
       .tpl-5 .cols-deedy { flex: 1; }
       .tpl-5 .cols-deedy > div { display: flex; flex-direction: column; justify-content: space-between; }
