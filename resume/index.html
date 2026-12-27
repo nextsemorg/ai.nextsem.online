@@ -56,56 +56,53 @@
     }
     .tpl-btn.active { background: #6366f1; color: #fff; border-color: #6366f1; }
 
-    /* Resume Sheet Preview */
+    /* Resume Sheet Preview — Real Industry A4 Standards */
     .sheet {
-      background: #fff; border: 1px solid #cbd5e1; border-radius: 12px;
-      padding: 28px 32px; min-height: 260mm; box-shadow: 0 8px 30px rgba(15,23,42,0.08);
+      background: #fff; border: 1px solid #cbd5e1; border-radius: 8px;
+      padding: 26px 32px; min-height: 260mm; box-shadow: 0 8px 30px rgba(15,23,42,0.08);
+      color: #111827;
     }
-    .r-name { font-family: "Outfit", sans-serif; font-size: 26px; font-weight: 800; margin: 0; }
-    .r-role { font-size: 14px; font-weight: 600; color: #6366f1; margin: 2px 0 8px; }
-    .r-contact { font-size: 12px; color: #475569; display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
-    .r-sec { margin-top: 14px; }
+    .r-name { font-size: 24px; font-weight: 800; margin: 0; color: #111827; letter-spacing: -0.01em; }
+    .r-role { font-size: 13px; font-weight: 600; color: #374151; margin: 2px 0 6px; }
+    .r-contact { font-size: 11.5px; color: #374151; display: flex; flex-wrap: wrap; gap: 6px 12px; margin-bottom: 12px; }
+    .r-sec { margin-top: 12px; }
     .r-sec-title {
-      font-family: "Outfit", sans-serif; font-size: 13px; font-weight: 800;
-      text-transform: uppercase; letter-spacing: 0.06em; color: #0f172a;
-      border-bottom: 2px solid #e2e8f0; padding-bottom: 4px; margin-bottom: 8px;
+      font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em;
+      color: #111827; border-bottom: 1.5px solid #111827; padding-bottom: 2px; margin-bottom: 7px;
     }
-    .r-p { font-size: 13px; line-height: 1.55; margin: 0 0 6px; }
-    .skill-wrap { display: flex; flex-wrap: wrap; gap: 6px; }
-    .skill-pill {
-      padding: 4px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 600;
-      background: #eef2ff; color: #4338ca;
-    }
+    .r-p { font-size: 12.2px; line-height: 1.5; margin: 0 0 4px; color: #1f2937; }
+    .r-ul { margin: 3px 0 8px 16px; padding: 0; font-size: 12.2px; line-height: 1.48; color: #1f2937; }
+    .r-ul li { margin-bottom: 3px; }
+    .skill-line { font-size: 12.2px; line-height: 1.55; color: #1f2937; }
 
-    /* Template 2: Split Sidebar */
-    .tpl-2.sheet { padding: 0; display: grid; grid-template-columns: 230px 1fr; overflow: hidden; }
-    .tpl-2 .side { background: #1e1b4b; color: #f8fafc; padding: 24px 18px; }
-    .tpl-2 .side .r-name { font-size: 21px; color: #fff; }
-    .tpl-2 .side .r-role { color: #a5b4fc; font-size: 12.5px; }
-    .tpl-2 .side .r-sec-title { color: #c7d2fe; border-color: #3730a3; }
-    .tpl-2 .side .skill-pill { background: #312e81; color: #e0e7ff; }
-    .tpl-2 .main-col { padding: 24px 26px; }
+    /* 1. Jake's Resume (FAANG ATS) */
+    .tpl-1 .r-head-center { text-align: center; border-bottom: none; margin-bottom: 8px; }
+    .tpl-1 .r-name { font-family: Georgia, "Times New Roman", serif; font-size: 25px; letter-spacing: 0.02em; }
+    .tpl-1 .r-contact { justify-content: center; font-size: 11.5px; }
 
-    /* Template 3: Tech Dark Portfolio */
-    .tpl-3.sheet { background: #0f172a; color: #f1f5f9; border-color: #334155; }
-    .tpl-3 .r-role { color: #34d399; }
-    .tpl-3 .r-contact { color: #94a3b8; }
-    .tpl-3 .r-sec-title { color: #38bdf8; border-color: #334155; }
-    .tpl-3 .skill-pill { background: #1e293b; color: #34d399; border: 1px solid #334155; }
+    /* 2. Harvard Classic (Academic) */
+    .tpl-2.sheet { font-family: Georgia, "Times New Roman", serif; }
+    .tpl-2 .r-sec-title { font-family: Georgia, "Times New Roman", serif; border-bottom: 1px solid #000; }
 
-    /* Template 4: Compact 2-Column Startup */
-    .tpl-4 .cols-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
-    .tpl-4 .r-sec-title { border-color: #6366f1; color: #4f46e5; }
+    /* 3. Modern Tech (Single-Col) */
+    .tpl-3 .r-role { color: #1e40af; }
+    .tpl-3 .r-sec-title { color: #1e3a8a; border-bottom: 1.5px solid #1e40af; }
 
-    /* Template 5: Classic Academic Emerald */
-    .tpl-5.sheet { border-top: 8px solid #04aa6d; }
-    .tpl-5 .r-role { color: #047857; }
-    .tpl-5 .r-sec-title { color: #047857; border-color: #a7f3d0; }
-    .tpl-5 .skill-pill { background: #ecfdf5; color: #047857; }
+    /* 4. Executive 2-Col (Naukri Pro) */
+    .tpl-4.sheet { padding: 0; display: grid; grid-template-columns: 225px 1fr; overflow: hidden; }
+    .tpl-4 .side { background: #f8fafc; border-right: 1px solid #e2e8f0; padding: 24px 18px; }
+    .tpl-4 .side .r-name { font-size: 20px; }
+    .tpl-4 .side .r-sec-title { border-color: #cbd5e1; color: #1e293b; }
+    .tpl-4 .main-col { padding: 24px 26px; }
+
+    /* 5. Deedy Tech (IIT / BCA 2-Col) */
+    .tpl-5 .r-head-center { text-align: center; padding-bottom: 10px; border-bottom: 1.5px solid #111827; margin-bottom: 14px; }
+    .tpl-5 .cols-deedy { display: grid; grid-template-columns: 0.36fr 0.64fr; gap: 20px; }
+    .tpl-5 .r-sec-title { border-bottom: 1px solid #9ca3af; color: #111827; }
 
     @media (max-width: 960px) {
       .wrap { grid-template-columns: 1fr; }
-      .tpl-2.sheet, .tpl-4 .cols-2 { grid-template-columns: 1fr; }
+      .tpl-4.sheet, .tpl-5 .cols-deedy { grid-template-columns: 1fr; }
       .sheet { padding: 18px 16px; min-height: auto; }
     }
     @media print {
@@ -172,11 +169,11 @@
 
     <div>
       <div class="tpl-bar no-print">
-        <button class="tpl-btn active" onclick="setTpl(1, this)">1. Minimal ATS</button>
-        <button class="tpl-btn" onclick="setTpl(2, this)">2. Split Sidebar</button>
-        <button class="tpl-btn" onclick="setTpl(3, this)">3. Tech Dark</button>
-        <button class="tpl-btn" onclick="setTpl(4, this)">4. Startup 2-Col</button>
-        <button class="tpl-btn" onclick="setTpl(5, this)">5. Emerald Fresher</button>
+        <button class="tpl-btn active" onclick="setTpl(1, this)">1. Jake's Resume (FAANG ATS)</button>
+        <button class="tpl-btn" onclick="setTpl(2, this)">2. Harvard Classic</button>
+        <button class="tpl-btn" onclick="setTpl(3, this)">3. Modern Tech</button>
+        <button class="tpl-btn" onclick="setTpl(4, this)">4. Executive 2-Col (Naukri)</button>
+        <button class="tpl-btn" onclick="setTpl(5, this)">5. Deedy Engineering</button>
       </div>
       <div id="resume-sheet" class="sheet tpl-1"></div>
     </div>
@@ -271,35 +268,72 @@
         ? `<img src="${d.photo}" alt="Photo" style="width:74px;height:74px;border-radius:14px;object-fit:cover;border:2px solid #cbd5e1;flex-shrink:0;" />`
         : "";
 
-      const skillsHtml = d.skills.split(",").map((s) => s.trim()).filter(Boolean)
-        .map((s) => `<span class="skill-pill">${s}</span>`).join("");
+      const skillsList = d.skills.split(",").map((s) => s.trim()).filter(Boolean);
+      const skillsText = skillsList.join(" • ");
 
       const projHtml = d.projects.split("\n").map((ln) => ln.trim()).filter(Boolean).map((ln) => {
         const [title, desc, link] = ln.split("|").map((x) => (x || "").trim());
         return `<div style="margin-bottom:8px;">
-          <div style="font-weight:700;font-size:13.5px;">${title}${link ? ` — <span style="font-weight:500;font-size:11.5px;">${link}</span>` : ""}</div>
-          ${desc ? `<p class="r-p">${desc}</p>` : ""}
+          <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap;">
+            <strong style="font-size:12.8px;color:#111827;">${title}</strong>
+            ${link ? `<span style="font-size:11px;color:#4b5563;">${link}</span>` : ""}
+          </div>
+          ${desc ? `<ul class="r-ul"><li>${desc}</li></ul>` : ""}
         </div>`;
       }).join("");
 
-      if (activeTpl === 2) {
+      const contactPipe = [d.email, d.phone, d.github, d.linkedin].filter(Boolean).join(" &nbsp;|&nbsp; ");
+
+      if (activeTpl === 4) {
         sheet.innerHTML = `
           <div class="side">
             ${snapSide}
             <h1 class="r-name">${d.name}</h1>
             <div class="r-role">${d.role}</div>
             <div class="r-sec"><div class="r-sec-title">Contact</div><p class="r-p">${d.email}</p><p class="r-p">${d.phone}</p><p class="r-p" style="word-break:break-all;">${d.github}</p><p class="r-p" style="word-break:break-all;">${d.linkedin}</p></div>
-            <div class="r-sec"><div class="r-sec-title">Skills</div><div class="skill-wrap">${skillsHtml}</div></div>
+            <div class="r-sec"><div class="r-sec-title">Skills</div><p class="skill-line">${skillsText}</p></div>
+            <div class="r-sec"><div class="r-sec-title">Education</div><p class="r-p">${d.edu}</p></div>
           </div>
           <div class="main-col">
-            <div class="r-sec" style="margin-top:0;"><div class="r-sec-title">Summary</div><p class="r-p">${d.summary}</p></div>
-            <div class="r-sec"><div class="r-sec-title">AI Engineering Projects</div>${projHtml}</div>
-            <div class="r-sec"><div class="r-sec-title">Education</div><p class="r-p">${d.edu}</p></div>
+            <div class="r-sec" style="margin-top:0;"><div class="r-sec-title">Professional Summary</div><p class="r-p">${d.summary}</p></div>
+            <div class="r-sec"><div class="r-sec-title">Projects</div>${projHtml}</div>
           </div>`;
         return;
       }
 
-      const headerBlock = `
+      if (activeTpl === 5) {
+        sheet.innerHTML = `
+          <div class="r-head-center">
+            <div style="display:flex;align-items:center;justify-content:center;gap:14px;">
+              <div>
+                <h1 class="r-name">${d.name}</h1>
+                <div class="r-role">${d.role}</div>
+              </div>
+              ${snapHead}
+            </div>
+            <div class="r-contact" style="justify-content:center;margin-bottom:0;">${contactPipe}</div>
+          </div>
+          <div class="cols-deedy">
+            <div>
+              <div class="r-sec" style="margin-top:0;"><div class="r-sec-title">Education</div><p class="r-p">${d.edu}</p></div>
+              <div class="r-sec"><div class="r-sec-title">Technical Skills</div><p class="skill-line">${skillsText}</p></div>
+            </div>
+            <div>
+              <div class="r-sec" style="margin-top:0;"><div class="r-sec-title">Summary</div><p class="r-p">${d.summary}</p></div>
+              <div class="r-sec"><div class="r-sec-title">Projects</div>${projHtml}</div>
+            </div>
+          </div>`;
+        return;
+      }
+
+      const centered = activeTpl === 1;
+      const headerBlock = centered ? `
+        <div class="r-head-center">
+          ${showSnap ? `<img src="${d.photo}" alt="Photo" style="width:62px;height:62px;border-radius:50%;object-fit:cover;border:1px solid #cbd5e1;margin-bottom:6px;" />` : ""}
+          <h1 class="r-name">${d.name}</h1>
+          <div class="r-role">${d.role}</div>
+          <div class="r-contact">${contactPipe}</div>
+        </div>` : `
         <div style="display:flex;align-items:center;justify-content:space-between;gap:14px;">
           <div>
             <h1 class="r-name">${d.name}</h1>
@@ -307,28 +341,14 @@
           </div>
           ${snapHead}
         </div>
-        <div class="r-contact"><span>${d.email}</span><span>${d.phone}</span><span>${d.github}</span><span>${d.linkedin}</span></div>`;
-
-      if (activeTpl === 4) {
-        sheet.innerHTML = `
-          ${headerBlock}
-          <div class="r-sec"><div class="r-sec-title">Summary</div><p class="r-p">${d.summary}</p></div>
-          <div class="cols-2">
-            <div><div class="r-sec"><div class="r-sec-title">Projects</div>${projHtml}</div></div>
-            <div>
-              <div class="r-sec"><div class="r-sec-title">Skills</div><div class="skill-wrap">${skillsHtml}</div></div>
-              <div class="r-sec"><div class="r-sec-title">Education</div><p class="r-p">${d.edu}</p></div>
-            </div>
-          </div>`;
-        return;
-      }
+        <div class="r-contact">${contactPipe}</div>`;
 
       sheet.innerHTML = `
         ${headerBlock}
-        <div class="r-sec"><div class="r-sec-title">Professional Summary</div><p class="r-p">${d.summary}</p></div>
-        <div class="r-sec"><div class="r-sec-title">Technical Skills</div><div class="skill-wrap">${skillsHtml}</div></div>
-        <div class="r-sec"><div class="r-sec-title">AI Engineering Projects</div>${projHtml}</div>
-        <div class="r-sec"><div class="r-sec-title">Education</div><p class="r-p">${d.edu}</p></div>`;
+        <div class="r-sec"><div class="r-sec-title">Education</div><p class="r-p"><strong>${d.edu}</strong></p></div>
+        <div class="r-sec"><div class="r-sec-title">Technical Skills</div><p class="skill-line"><strong>Core Stack:</strong> ${skillsText}</p></div>
+        <div class="r-sec"><div class="r-sec-title">Projects</div>${projHtml}</div>
+        <div class="r-sec"><div class="r-sec-title">Summary</div><p class="r-p">${d.summary}</p></div>`;
     }
 
     const saved = JSON.parse(localStorage.getItem(resumeKey()) || "null");
