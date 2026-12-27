@@ -1,7 +1,12 @@
 package online.nextsem.ai
 
+import android.content.ClipboardManager
+import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -36,6 +41,21 @@ import coil.compose.AsyncImage
 
 val IndigoAccent = Color(0xFF6366F1)
 val EmeraldOk = Color(0xFF10B981)
+
+private fun openAppOrUrl(ctx: Context, appPkg: String, url: String) {
+    val pkgIntent = ctx.packageManager.getLaunchIntentForPackage(appPkg)
+    if (pkgIntent != null) {
+        try {
+            ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)).apply { setPackage(appPkg) })
+            return
+        } catch (_: Exception) {}
+        try {
+            ctx.startActivity(pkgIntent)
+            return
+        } catch (_: Exception) {}
+    }
+    ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+}
 
 @Composable
 fun LandingHeroScreen(
@@ -300,6 +320,28 @@ fun OnboardingScreen(
 
     val doneCount = listOf(draft.ghOk, draft.liOk, draft.nkOk, draft.cvOk).count { it }
 
+    val lifecycleOwner = LocalLifecycleOwner.current
+    DisposableEffect(lifecycleOwner) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) {
+                try {
+                    val cb = ctx.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
+                    val clip = cb?.primaryClip?.getItemAt(0)?.coerceToText(ctx)?.toString()?.trim() ?: ""
+                    if (clip.contains("github.com/", ignoreCase = true) && !draft.ghOk) {
+                        val u = clip.substringAfter("github.com/").substringBefore("/").substringBefore("?").trim()
+                        if (u.length >= 2) { ghInput = u; onSaveGitHub(u) }
+                    } else if (clip.contains("linkedin.com/in/", ignoreCase = true) && !draft.liOk) {
+                        liInput = clip; onSaveLinkedIn(clip)
+                    } else if (clip.contains("naukri.com/", ignoreCase = true) && !draft.nkOk) {
+                        nkInput = clip; onSaveNaukri(clip)
+                    }
+                } catch (_: Exception) {}
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
+
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -347,6 +389,10 @@ fun OnboardingScreen(
                 modifier = Modifier.fillMaxWidth(),
                 colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF24292F))
             ) { Text("Connect Your GitHub Account →", color = Color.White, fontWeight = FontWeight.Bold) }
+            OutlinedButton(
+                onClick = { openAppOrUrl(ctx, "com.github.android", "https://github.com") },
+                modifier = Modifier.fillMaxWidth()
+            ) { Text("Open GitHub App →") }
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(
                     "Create Account →", color = IndigoAccent, fontSize = 12.sp, fontWeight = FontWeight.SemiBold,
@@ -369,10 +415,10 @@ fun OnboardingScreen(
         // Step 2: LinkedIn
         StepCard("2. LinkedIn Profile", draft.liOk) {
             Button(
-                onClick = { ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://www.linkedin.com/in/me"))) },
+                onClick = { openAppOrUrl(ctx, "com.linkedin.android", "https://www.linkedin.com/in/me") },
                 modifier = Modifier.fillMaxWidth(),
                 colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF0A66C2))
-            ) { Text("Connect Your LinkedIn Account →", color = Color.White, fontWeight = FontWeight.Bold) }
+            ) { Text("Open LinkedIn App & Connect →", color = Color.White, fontWeight = FontWeight.Bold) }
             Text(
                 "Don't have one yet? Create LinkedIn Profile →", color = IndigoAccent, fontSize = 12.sp, fontWeight = FontWeight.SemiBold,
                 modifier = Modifier.clickable { ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://www.linkedin.com/signup"))) }
@@ -389,10 +435,10 @@ fun OnboardingScreen(
         // Step 3: Naukri
         StepCard("3. Naukri.com Profile", draft.nkOk) {
             Button(
-                onClick = { ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://www.naukri.com/mnjuser/profile"))) },
+                onClick = { openAppOrUrl(ctx, "naukriApp.appModules.login", "https://www.naukri.com/mnjuser/profile") },
                 modifier = Modifier.fillMaxWidth(),
                 colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF275DF5))
-            ) { Text("Open Naukri.com Profile →", color = Color.White, fontWeight = FontWeight.Bold) }
+            ) { Text("Open Naukri App & Connect →", color = Color.White, fontWeight = FontWeight.Bold) }
             Text(
                 "New to Naukri? Create Account →", color = IndigoAccent, fontSize = 12.sp, fontWeight = FontWeight.SemiBold,
                 modifier = Modifier.clickable { ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://www.naukri.com/registration/createAccount"))) }
