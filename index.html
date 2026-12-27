@@ -907,9 +907,10 @@
       body.appendChild(proj);
     }
 
-    function runLessonTest() {
+    async function runLessonTest() {
       const l = ALL_LESSONS.find((x) => x.id === activeId);
-      const res = l.runTest(document.getElementById("user-input").value, document.getElementById("code-box").value);
+      document.getElementById("output-box").textContent = "Checking...";
+      const res = await l.runTest(document.getElementById("user-input").value, document.getElementById("code-box").value);
       document.getElementById("output-box").textContent = res.output;
       const ts = document.getElementById("test-status");
       if (res.ok) {

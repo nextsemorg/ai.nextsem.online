@@ -14,7 +14,7 @@ window.AI_CHAPTERS = [
         inputLabel: "Your GitHub Username (e.g. manoj-bca):",
         defaultInput: "",
         starterCode: 'profile = {\n    "github": "https://github.com/{INPUT}",\n    "linkedin": "Ready",\n    "naukri": "Created",\n    "goal": "AI Engineer (India)"\n}\nprint("Verified:", profile["github"])',
-        runTest(inp, code) {
+        async runTest(inp, code) {
           const user = (inp || "").trim();
           const naukriBox = document.getElementById("naukri-check");
           const linkedinBox = document.getElementById("linkedin-check");
@@ -29,6 +29,25 @@ window.AI_CHAPTERS = [
           if (!linkedinOk) {
             return { ok: false, output: "LinkedIn profile not checked! Create your profile at linkedin.com and check the box.", msg: "Please check your LinkedIn profile box!" };
           }
+          try {
+            const r = await fetch(`https://api.github.com/users/${encodeURIComponent(user)}/repos?type=public&per_page=5`);
+            if (r.status === 404) {
+              return { ok: false, output: `GitHub user '${user}' not found! Please create your GitHub account first.`, msg: "GitHub user not found." };
+            }
+            if (r.ok) {
+              const repos = await r.json();
+              if (!Array.isArray(repos) || repos.length === 0) {
+                return { ok: false, output: `GitHub user '${user}' has 0 public repos! Create at least 1 public repo on github.com/new.`, msg: "Create at least 1 public repo on GitHub first!" };
+              }
+              const firstRepo = repos[0].name;
+              const ok = code.includes("github") && code.includes("naukri");
+              return {
+                ok,
+                output: `Verified! GitHub: https://github.com/${user} (Public repo found: '${firstRepo}')\nLinkedIn: Verified | Naukri.com: Created`,
+                msg: `Awesome ${user}! Public GitHub repo ('${firstRepo}'), LinkedIn & Naukri.com verified (+100 XP).`
+              };
+            }
+          } catch {}
           const ok = code.includes("github") && code.includes("naukri");
           return {
             ok,
