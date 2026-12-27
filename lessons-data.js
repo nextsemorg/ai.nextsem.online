@@ -2,436 +2,413 @@ window.AI_CHAPTERS = [
   {
     id: "ch1",
     tab: "Ch 1: Zero Python",
-    title: "01 • ZERO-TO-PYTHON ADVENTURE",
-    subtitle: "Zero coding knowledge se start — BCA students & beginners ke liye",
+    title: "01 • BILKUL ZERO SE PYTHON",
+    subtitle: "Bina kisi tension ke Python ke 8 basic blocks seekhein",
     lessons: [
       {
         id: "01",
-        phase: "Chapter 1 • Zero Level (Variables)",
-        title: "01. Print & Variables: Data Store Karna",
-        video: "https://www.youtube.com/watch?v=qi95XCEGgrA&t=390s",
-        explain: "Variable ek dabba hai jisme hum apna naam ya number store karte hain. Teacher Tip: Students ko batayein ki '=' ka matlab value store karna hota hai. Neeche apna naam daalkar Run karein!",
-        inputLabel: "Aapka Naam (Your Name):",
+        phase: "Chapter 1 • Day 1 (Variables & Print)",
+        title: "01. Naam Store Karna aur Print Karna",
+        video: "https://ai.nextsem.online",
+        explain: "Sochiye Variable ek dabba hai jis par aapne 'name' likha aur uske andar apna naam rakh diya. print() use screen par dikhata hai. Neeche apna naam likhkar CHECK dabayein!",
+        inputLabel: "Aapka Naam:",
         defaultInput: "Manoj",
-        starterCode: 'name = "{INPUT}"\ngoal = "AI Engineer 2027"\nprint("Hello " + name + "! Goal: " + goal)',
+        starterCode: 'name = "{INPUT}"\ngoal = "AI Engineer"\nprint("Hello " + name + "! Target: " + goal)',
         runTest(inp, code) {
           const clean = (inp || "").trim() || "Student";
           const rendered = code.replace(/\{INPUT\}/g, clean);
           const ok = rendered.includes("print(") && rendered.toLowerCase().includes(clean.toLowerCase());
           return {
             ok,
-            output: ok ? `Hello ${clean}! Goal: AI Engineer 2027` : "Hint: print(...) aur apna naam rakhein.",
-            msg: ok ? `Shabaash ${clean}! Quest 01 Passed (+100 XP).` : "Code mein print(...) check karein."
+            output: ok ? `Hello ${clean}! Target: AI Engineer` : "Hint: print(...) ke andar apna naam rakhein.",
+            msg: ok ? `Bahut badhiya ${clean}! Pehla step complete (+100 XP).` : "Code mein print(...) check karein."
           };
         },
-        quiz: { q: "Python mein text ya number store karne ke liye kya banate hain?", opts: ["Variable", "Wallpaper", "Folder"], ans: 0 }
+        quiz: { q: "Python mein kisi naam ya number ko save karne ke liye kya banate hain?", opts: ["Variable", "Wallpaper", "Folder"], ans: 0 }
       },
       {
         id: "02",
-        phase: "Chapter 1 • Zero Level (Numbers & Math)",
-        title: "02. Numbers & Percentage Calculator",
-        video: "https://www.youtube.com/watch?v=qi95XCEGgrA&t=390s",
-        explain: "Python calculator ki tarah `+`, `-`, `*`, `/` kar sakta hai. Marks daalkar percentage calculate karein (out of 500).",
-        inputLabel: "Total Marks (out of 500):",
+        phase: "Chapter 1 • Day 2 (Numbers & Math)",
+        title: "02. Numbers & Percentage Nikalna",
+        video: "https://ai.nextsem.online",
+        explain: "Python bilkul calculator ki tarah `+`, `-`, `*`, `/` karta hai. Neeche 500 mein se marks daalkar percentage nikalna dekhein.",
+        inputLabel: "Total Marks (0 se 500):",
         defaultInput: "425",
         starterCode: 'marks = {INPUT}\npercent = (marks / 500) * 100\nprint("Percentage:", percent, "%")',
         runTest(inp, code) {
           const m = Number(inp);
-          if (Number.isNaN(m) || m < 0 || m > 500) return { ok: false, output: "0 se 500 ke beech number daalein.", msg: "Enter valid marks (0-500)." };
+          if (Number.isNaN(m) || m < 0 || m > 500) return { ok: false, output: "0 se 500 ke beech number daalein.", msg: "Valid marks (0-500) daalein." };
           const pct = ((m / 500) * 100).toFixed(1);
           const ok = code.includes("/ 500") && code.includes("print(");
-          return { ok, output: `Percentage: ${pct} %`, msg: ok ? "Math Quest Passed! (+100 XP)" : "Hint: (marks / 500) * 100 rakhein." };
+          return { ok, output: `Percentage: ${pct} %`, msg: ok ? "Maths easy tha na! (+100 XP)" : "Hint: (marks / 500) * 100 rakhein." };
         },
-        quiz: { q: "Python mein multiply karne ke liye kaunsa symbol use hota hai?", opts: ["x", "*", "#"], ans: 1 }
+        quiz: { q: "Python mein divide karne ka symbol kaunsa hai?", opts: ["/", "\\", "#"], ans: 0 }
       },
       {
         id: "03",
-        phase: "Chapter 1 • Zero Level (Strings)",
-        title: "03. Strings: Text Clean & Uppercase Karna",
-        video: "https://www.youtube.com/watch?v=qi95XCEGgrA&t=390s",
-        explain: "`.strip()` extra spaces hatata hai aur `.upper()` text ko CAPITAL banata hai — AI prompts aur caching mein ye roz kaam aata hai!",
-        inputLabel: "Koi naam spaces ke saath likhein:",
+        phase: "Chapter 1 • Day 3 (Text / Strings)",
+        title: "03. Text Clean & Capital Karna",
+        video: "https://ai.nextsem.online",
+        explain: "User kabhi-kabhi extra space daal deta hai. `.strip()` faltu space hatata hai aur `.upper()` sabko CAPITAL bana deta hai.",
+        inputLabel: "Spaces ke saath koi naam likhein:",
         defaultInput: "  aashish bca  ",
         starterCode: 'raw = "{INPUT}"\nclean = raw.strip().upper()\nprint(clean)',
         runTest(inp, code) {
           const clean = (inp || "").trim().toUpperCase();
           const ok = clean.length > 0 && code.includes(".strip()") && code.includes(".upper()");
-          return { ok, output: clean || "(empty)", msg: ok ? `Cleaned: "${clean}" (+100 XP)` : "Hint: .strip() aur .upper() use karein." };
+          return { ok, output: clean || "(empty)", msg: ok ? `Cleaned: "${clean}" (+100 XP)` : "Hint: .strip() aur .upper() rakhein." };
         },
-        quiz: { q: "Text ke aage-peeche ke extra spaces kaun hatata hai?", opts: [".strip()", ".bold()", ".close()"], ans: 0 }
+        quiz: { q: "Aage-peeche ke extra spaces kaun hatata hai?", opts: [".strip()", ".bold()", ".close()"], ans: 0 }
       },
       {
         id: "04",
-        phase: "Chapter 1 • Zero Level (If / Else)",
-        title: "04. If / Else: Decision Logic",
-        video: "https://www.youtube.com/watch?v=qi95XCEGgrA&t=620s",
-        explain: "Swiggy example: agar delivery 45 minute se zyada late hai to Rs 100 coupon do, warna normal delivery. Delay minutes daalkar test karein!",
-        inputLabel: "Delivery Delay (Minutes):",
-        defaultInput: "50",
-        starterCode: 'delay = {INPUT}\nif delay > 45:\n    print("Coupon Approved: Rs 100")\nelse:\n    print("On Time / No Coupon")',
+        phase: "Chapter 1 • Day 4 (If / Else)",
+        title: "04. If / Else: Sahi Faisla Lena",
+        video: "https://ai.nextsem.online",
+        explain: "Jaise hum sochte hain: 'Agar marks 40 ya zyada hain to Pass, warna Fail'. Bilkul waise hi Python mein `if` aur `else` chalta hai.",
+        inputLabel: "Student Marks (0-100):",
+        defaultInput: "55",
+        starterCode: 'marks = {INPUT}\nif marks >= 40:\n    print("Result: PASS")\nelse:\n    print("Result: TRY AGAIN")',
         runTest(inp, code) {
-          const d = Number(inp);
-          if (Number.isNaN(d)) return { ok: false, output: "Valid number daalein.", msg: "Enter a number." };
+          const m = Number(inp);
+          if (Number.isNaN(m)) return { ok: false, output: "Number daalein (jaise 55).", msg: "Enter a number." };
           const ok = code.includes("if ") && code.includes("else:");
-          return { ok, output: `delay=${d} -> ${d > 45 ? "Coupon Approved: Rs 100" : "On Time / No Coupon"}`, msg: ok ? "Decision Quest Passed! (+100 XP)" : "if aur else: rakhein." };
+          return { ok, output: `marks=${m} -> ${m >= 40 ? "Result: PASS" : "Result: TRY AGAIN"}`, msg: ok ? "If/Else samajh aa gaya! (+100 XP)" : "if aur else: rakhein." };
         },
-        quiz: { q: "Agar delay = 30 ho, to `if delay > 45:` mein kya chalega?", opts: ["if block", "else block", "dono"], ans: 1 }
+        quiz: { q: "Agar marks = 25 ho, to `if marks >= 40:` mein kaunsa block chalega?", opts: ["if block", "else block", "dono"], ans: 1 }
       },
       {
         id: "05",
-        phase: "Chapter 1 • Zero Level (Loops)",
-        title: "05. For Loops: Ek Kaam Baar-Baar Karna",
-        video: "https://www.youtube.com/watch?v=qi95XCEGgrA&t=1070s",
-        explain: "Loop ek hi kaam ko baar-baar chalata hai — jaise 5 policies check karna ya AI agent ka loop.",
-        inputLabel: "Loop Count (1 to 10):",
+        phase: "Chapter 1 • Day 5 (For Loops)",
+        title: "05. Loop: Ek Kaam Baar-Baar Karna",
+        video: "https://ai.nextsem.online",
+        explain: "Agar 5 students ko welcome bolna ho to 5 baar print likhne ki zaroorat nahi — `for` loop ek baar mein sab kar deta hai!",
+        inputLabel: "Kitni baar chalana hai (1-10):",
         defaultInput: "4",
-        starterCode: 'for i in range(1, {INPUT} + 1):\n    print("Checking policy #" + str(i))',
+        starterCode: 'for i in range(1, {INPUT} + 1):\n    print("Student #" + str(i) + " Present")',
         runTest(inp, code) {
           const n = Math.min(Math.max(parseInt(inp, 10) || 0, 0), 10);
           const ok = n > 0 && code.includes("for ") && code.includes("in range");
           return {
             ok,
-            output: n > 0 ? Array.from({ length: n }, (_, i) => `Checking policy #${i + 1}`).join("\n") : "1-10 number daalein.",
-            msg: ok ? `Loop ${n}x complete! (+100 XP)` : "for i in range(...) use karein."
+            output: n > 0 ? Array.from({ length: n }, (_, i) => `Student #${i + 1} Present`).join("\n") : "1-10 ke beech number daalein.",
+            msg: ok ? `Loop ${n} baar cleanly chala! (+100 XP)` : "for i in range(...) use karein."
           };
         },
-        quiz: { q: "AI Agent ka tool-calling loop kis se chalta hai?", opts: ["while / for loop", "Sirf HTML", "Mouse"], ans: 0 }
+        quiz: { q: "Ek hi kaam baar-baar karne ke liye kya use karte hain?", opts: ["Loop (for / while)", "Font", "Color"], ans: 0 }
       },
       {
         id: "06",
-        phase: "Chapter 1 • Zero Level (Lists & Dicts)",
-        title: "06. Lists & Dictionaries: Order Lookup",
-        video: "https://www.youtube.com/watch?v=qi95XCEGgrA&t=760s",
-        explain: "Dictionary mein key -> value pairs hote hain (jaise Order ID -> Refund Rule). SWG-1042 ya SWG-9999 test karein!",
-        inputLabel: "Order ID (SWG-1042 ya SWG-9999):",
-        defaultInput: "SWG-1042",
-        starterCode: 'rules = {"SWG-1042": "Full Refund Approved", "SWG-9999": "Blocked: Fraud Flag"}\nprint(rules.get("{INPUT}", "Not Found"))',
+        phase: "Chapter 1 • Day 6 (Dictionary)",
+        title: "06. Dictionary: Phonebook / Data Table",
+        video: "https://ai.nextsem.online",
+        explain: "Jaise phonebook mein Naam -> Phone Number hota hai, waise hi Dictionary mein Key -> Value hoti hai. Roll No daalkar naam dhoondhein!",
+        inputLabel: "Roll No (101 ya 102):",
+        defaultInput: "101",
+        starterCode: 'students = {"101": "Aashish", "102": "Manisha"}\nprint(students.get("{INPUT}", "Not Found"))',
         runTest(inp, code) {
-          const rules = { "SWG-1042": "Full Refund Approved", "SWG-9999": "Blocked: Fraud Flag" };
-          const key = (inp || "").trim().toUpperCase();
-          const ok = code.includes("rules") && Boolean(rules[key]);
-          return { ok, output: `${key} -> ${rules[key] || "Not Found"}`, msg: ok ? "Dictionary Quest Passed! (+100 XP)" : "SWG-1042 ya SWG-9999 try karein." };
+          const students = { "101": "Aashish", "102": "Manisha" };
+          const key = (inp || "").trim();
+          const ok = code.includes("students") && Boolean(students[key]);
+          return { ok, output: `Roll ${key} -> ${students[key] || "Not Found"}`, msg: ok ? "Dictionary lookup pass! (+100 XP)" : "101 ya 102 daalkar dekhein." };
         },
-        quiz: { q: "Key-Value data store karne ke liye kya use hota hai?", opts: ["Dictionary { }", "Comment #", "Print"], ans: 0 }
+        quiz: { q: "Key -> Value pair store karne ke liye Python mein kya use hota hai?", opts: ["Dictionary { }", "Comment #", "Title"], ans: 0 }
       },
       {
         id: "07",
-        phase: "Chapter 1 • Zero Level (Functions)",
-        title: "07. Functions (`def`): Reusable Code",
-        video: "https://www.youtube.com/watch?v=qi95XCEGgrA&t=390s",
-        explain: "`def` se hum ek kaam ko naam dekar baar-baar use kar sakte hain — har AI tool ek Python function hi hota hai!",
+        phase: "Chapter 1 • Day 7 (Functions)",
+        title: "07. Function (`def`): Apna Shortcut Banana",
+        video: "https://ai.nextsem.online",
+        explain: "Baar-baar ek hi code likhne se achha hai use `def` se ek naam de dein — jab chaho tab call kar lo!",
         inputLabel: "Student Name:",
-        defaultInput: "Manisha",
-        starterCode: 'def greet(student):\n    return "Welcome to AI Class, " + student\nprint(greet("{INPUT}"))',
+        defaultInput: "Priya",
+        starterCode: 'def welcome(name):\n    return "Hello " + name + ", welcome to NextSem!"\nprint(welcome("{INPUT}"))',
         runTest(inp, code) {
           const s = (inp || "").trim() || "Student";
           const ok = code.includes("def ") && code.includes("return ");
-          return { ok, output: ok ? `Welcome to AI Class, ${s}` : "def aur return check karein.", msg: ok ? "Function Quest Passed! (+100 XP)" : "def + return zaroori hai." };
+          return { ok, output: ok ? `Hello ${s}, welcome to NextSem!` : "def aur return check karein.", msg: ok ? "Function ban gaya! (+100 XP)" : "def + return zaroori hai." };
         },
-        quiz: { q: "Python mein function kis keyword se banta hai?", opts: ["def", "func", "sub"], ans: 0 }
+        quiz: { q: "Python mein apna function kis word se start hota hai?", opts: ["def", "func", "sub"], ans: 0 }
       },
       {
         id: "08",
-        phase: "Chapter 1 • Zero Level (Try / Except)",
-        title: "08. Error Handling: Crash Se Bachna",
-        video: "https://www.youtube.com/watch?v=qi95XCEGgrA&t=480s",
-        explain: "Production apps kabhi crash nahi honi chahiye. `try / except` galat input aane par app ko safely sambhalta hai.",
+        phase: "Chapter 1 • Day 8 (Safety)",
+        title: "08. try / except: App Crash Hone Se Bachana",
+        video: "https://ai.nextsem.online",
+        explain: "Agar user number ki jagah text likh de to app band nahi hona chahiye. `try / except` galti ko pyaar se sambhal leta hai.",
         inputLabel: "Number ya Text daalein (e.g. abc ya 25):",
         defaultInput: "abc",
-        starterCode: 'try:\n    val = int("{INPUT}")\n    print("Valid number:", val)\nexcept ValueError:\n    print("Handled safely: Please enter digits!")',
+        starterCode: 'try:\n    num = int("{INPUT}")\n    print("Number:", num)\nexcept ValueError:\n    print("Please sirf number daalein!")',
         runTest(inp, code) {
           const ok = code.includes("try:") && code.includes("except");
           const isNum = /^-?\d+$/.test((inp || "").trim());
-          return {
-            ok,
-            output: isNum ? `Valid number: ${inp.trim()}` : "Handled safely: Please enter digits!",
-            msg: ok ? "Zero-to-Python Chapter 1 Complete! (+100 XP)" : "try: aur except rakhein."
-          };
+          return { ok, output: isNum ? `Number: ${inp.trim()}` : "Please sirf number daalein!", msg: ok ? "Chapter 1 Complete! (+100 XP)" : "try: aur except rakhein." };
         },
-        quiz: { q: "Galat input par program crash hone se kaun bachata hai?", opts: ["try / except", "Delete key", "Font size"], ans: 0 }
+        quiz: { q: "Galat input aane par program crash hone se kaun bachata hai?", opts: ["try / except", "Delete key", "Bold"], ans: 0 }
       }
     ]
   },
   {
     id: "ch2",
-    tab: "Ch 2: Month 1 Prod",
-    title: "02 • MONTH 1: PRODUCTION PYTHON",
-    subtitle: "uv, async, Pydantic, FastAPI, PostgreSQL (pgvector), Git & Docker",
+    tab: "Ch 2: APIs & AI",
+    title: "02 • REAL APPS, JSON & PEHLI AI CALL",
+    subtitle: "Internet par data bhejna, FastAPI aur pehli AI API call samjhein",
     lessons: [
       {
         id: "09",
-        phase: "Chapter 2 • Month 1 (uv & Type Hints)",
-        title: "09. Virtualenvs (uv) & Type Hints",
-        video: "https://www.youtube.com/watch?v=qi95XCEGgrA&t=390s",
-        explain: "Har project ke liye `uv venv` se alag environment banate hain aur Type Hints (`name: str`) se bugs pehle hi pakde jaate hain.",
-        inputLabel: "Project Name:",
-        defaultInput: "rag-api",
-        starterCode: 'uv venv .venv\nuv pip install fastapi pydantic\n# Typed function:\ndef ask(query: str) -> str:\n    return query',
+        phase: "Chapter 2 • Packages",
+        title: "09. Packages Install Karna (pip / uv)",
+        video: "https://ai.nextsem.online",
+        explain: "Jaise phone mein Play Store se apps install karte hain, Python mein `pip` ya `uv` se ready-made tools (jaise FastAPI) install karte hain.",
+        inputLabel: "Package Name (e.g. fastapi):",
+        defaultInput: "fastapi",
+        starterCode: 'pip install {INPUT}\n# Fast alternative: uv pip install {INPUT}',
         runTest(inp, code) {
-          const ok = code.includes("uv ") && code.includes(": str");
-          return { ok, output: `Created isolated env for '${inp}' with FastAPI + Pydantic!`, msg: ok ? "uv + Type Hints Passed! (+100 XP)" : "uv aur : str check karein." };
+          const ok = code.includes("install") && (inp || "").trim().length > 0;
+          return { ok, output: `Successfully installed '${inp}'!`, msg: ok ? "Package install samajh aa gaya! (+100 XP)" : "install command rakhein." };
         },
-        quiz: { q: "Modern Python mein fast package/env tool kaunsa hai?", opts: ["uv", "notepad", "paint"], ans: 0 }
+        quiz: { q: "Python mein naye tools/libraries kis se install karte hain?", opts: ["pip / uv", "Paint", "Chrome"], ans: 0 }
       },
       {
         id: "10",
-        phase: "Chapter 2 • Month 1 (Async)",
-        title: "10. Async Parallel LLM API Calls",
-        video: "https://www.youtube.com/watch?v=qi95XCEGgrA&t=390s",
-        explain: "150 LLM calls ek-ek karke nahi, `asyncio.gather()` se parallel chalayi jaati hain — time 45s se ghatkar <1s ho jaata hai!",
-        inputLabel: "Parallel Calls Count:",
-        defaultInput: "150",
-        starterCode: 'import asyncio\nresults = await asyncio.gather(*calls)',
-        runTest(inp, code) {
-          const c = parseInt(inp, 10) || 10;
-          const ok = code.includes("asyncio.gather") && c > 0;
-          return { ok, output: `Sequential: ${(c * 0.3).toFixed(1)}s -> Parallel: 0.32s for ${c} calls!`, msg: ok ? "Async Quest Passed! (+100 XP)" : "asyncio.gather rakhein." };
+        phase: "Chapter 2 • JSON Format",
+        title: "10. JSON: AI & Websites Ki Bhasha",
+        video: "https://ai.nextsem.online",
+        explain: "Jab aapka app AI ya server se baat karta hai, to data JSON format mein jaata hai — jo bilkul Python Dictionary jaisa `{key: value}` hota hai.",
+        inputLabel: "City Name:",
+        defaultInput: "Delhi",
+        starterCode: 'data = {"student": "Manoj", "city": "{INPUT}"}\nprint(data)',
+        runTest(inp) {
+          return { ok: true, output: `JSON Sent -> {"student": "Manoj", "city": "${inp}"}`, msg: "JSON clear ho gaya! (+100 XP)" };
         },
-        quiz: { q: "Parallel API calls chalane ke liye Python mein kya use hota hai?", opts: ["asyncio.gather()", "time.sleep()", "print()"], ans: 0 }
+        quiz: { q: "JSON dikhne mein Python ki kis cheez jaisa hota hai?", opts: ["Dictionary { }", "Video", "Audio"], ans: 0 }
       },
       {
         id: "11",
-        phase: "Chapter 2 • Month 1 (Pydantic)",
-        title: "11. Pydantic Structured JSON Output",
-        video: "https://www.youtube.com/watch?v=qi95XCEGgrA&t=425s",
-        explain: "LLMs random text de sakte hain — Pydantic se hum strict JSON fields (`order_id`, `eligible`) enforce karte hain.",
-        inputLabel: "Order ID:",
-        defaultInput: "SWG-9942",
-        starterCode: 'class Refund(BaseModel):\n    order_id: str = "{INPUT}"\n    eligible: bool = True',
+        phase: "Chapter 2 • FastAPI",
+        title: "11. Apna Chhota Server Banana (FastAPI)",
+        video: "https://ai.nextsem.online",
+        explain: "FastAPI se hum apna URL (jaise `/ask`) banate hain jahan koi bhi user sawaal bhej sake aur AI jawab wapas bheje.",
+        inputLabel: "URL Route (e.g. /ask):",
+        defaultInput: "/ask",
+        starterCode: '@app.post("{INPUT}")\ndef answer_question(q: str):\n    return {"reply": "Hello from NextSem Server!"}',
         runTest(inp, code) {
-          const ok = code.includes("BaseModel") && code.includes("eligible");
-          return { ok, output: `Validated JSON: {"order_id": "${inp}", "eligible": true}`, msg: ok ? "Pydantic Passed! (+100 XP)" : "BaseModel use karein." };
+          const ok = (inp || "").startsWith("/") && code.includes("@app.post");
+          return { ok, output: `Server Live at ${inp} -> 200 OK`, msg: ok ? "Backend route ready! (+100 XP)" : "Route '/' se start karein." };
         },
-        quiz: { q: "Structured JSON validate karne ka best Python tool?", opts: ["Pydantic", "CSS", "HTML"], ans: 0 }
+        quiz: { q: "Python mein fast backend API banane ka modern tool?", opts: ["FastAPI", "Notepad", "VLC"], ans: 0 }
       },
       {
         id: "12",
-        phase: "Chapter 2 • Month 1 (FastAPI & Docker)",
-        title: "12. FastAPI, pgvector & Docker",
-        video: "https://www.youtube.com/watch?v=qi95XCEGgrA&t=480s",
-        explain: "FastAPI async backend deta hai, PostgreSQL (`pgvector`) embeddings store karta hai, aur Docker har server par app same chalata hai.",
-        inputLabel: "API Route:",
-        defaultInput: "/ask",
-        starterCode: '@app.post("{INPUT}")\nasync def ask_ai(query: str):\n    return {"status": "Docker Ready"}',
-        runTest(inp, code) {
-          const ok = (inp || "").startsWith("/") && code.includes("@app.post") && code.includes("async def");
-          return { ok, output: `POST http://0.0.0.0:8000${inp} -> 200 OK`, msg: ok ? "Month 1 Complete! (+100 XP)" : "Route '/' se start karein." };
+        phase: "Chapter 2 • First AI Call",
+        title: "12. Pehli AI Call (Prompt -> Answer)",
+        video: "https://ai.nextsem.online",
+        explain: "Gemini ya OpenAI ko use karne ke liye bas ek prompt bhejna hota hai — AI jawab wapas de deta hai. Neeche ek sawaal likhein!",
+        inputLabel: "AI Se Kya Poochhna Hai:",
+        defaultInput: "Explain Python in 1 line",
+        starterCode: 'prompt = "{INPUT}"\nanswer = ask_ai(prompt)\nprint(answer)',
+        runTest(inp) {
+          return { ok: true, output: `AI Reply to "${inp}": Python is an easy, readable language used to build websites and AI.`, msg: "Pehli AI Call complete! (+100 XP)" };
         },
-        quiz: { q: "Postgres mein vector embeddings store karne ke liye kya use hota hai?", opts: ["pgvector", "Excel", "VLC"], ans: 0 }
+        quiz: { q: "AI ko jo instruction/sawaal hum bhejte hain use kya kehte hain?", opts: ["Prompt", "Pixel", "Cable"], ans: 0 }
       }
     ]
   },
   {
     id: "ch3",
-    tab: "Ch 3: Month 2 RAG",
-    title: "03 • MONTH 2: LLM & PRODUCTION RAG",
-    subtitle: "Token Economics, Prompt Caching, Hybrid Search (BM25) & Citations",
+    tab: "Ch 3: Smart AI (RAG)",
+    title: "03 • APNE NOTES SE AI KO JAWAB DENA",
+    subtitle: "AI ko apne PDFs/Notes padhana aur jhoot bolne se rokna",
     lessons: [
       {
         id: "13",
-        phase: "Chapter 3 • Month 2 (LLM Internals)",
-        title: "13. Tokens, Context Window & Temperature",
-        video: "https://www.youtube.com/watch?v=qi95XCEGgrA&t=620s",
-        explain: "LLMs words nahi, Tokens padhte hain. Temperature=0 factual RAG ke liye best hai, aur Context Window limit ka dhyan rakhna zaroori hai.",
-        inputLabel: "Temperature (0.0 to 1.0):",
-        defaultInput: "0.0",
-        starterCode: 'temp = {INPUT}\n# 0.0 = Factual/Deterministic, 0.9 = Creative',
+        phase: "Chapter 3 • AI Control",
+        title: "13. System Prompt: AI Ko Role Dena",
+        video: "https://ai.nextsem.online",
+        explain: "System Prompt AI ko batata hai ki use kaise behave karna hai (jaise: 'Tum ek polite BCA teacher ho, sirf Hinglish mein samjhao').",
+        inputLabel: "AI Ka Role:",
+        defaultInput: "Polite BCA Teacher",
+        starterCode: 'system_prompt = "You are a {INPUT}."\nprint(system_prompt)',
         runTest(inp) {
-          const t = Number(inp);
-          const ok = !Number.isNaN(t) && t >= 0 && t <= 1;
-          return { ok, output: `temp=${t} -> ${t <= 0.2 ? "Best for Factual RAG & Policy Lookup!" : "Creative Mode (Higher hallucination risk)"}`, msg: ok ? "LLM Internals Passed! (+100 XP)" : "0.0 se 1.0 ke beech daalein." };
+          return { ok: true, output: `AI Role Set -> "You are a ${inp}."`, msg: "System Prompt set! (+100 XP)" };
         },
-        quiz: { q: "Factual RAG answers ke liye Temperature kya rakhna chahiye?", opts: ["0.0 - 0.1", "2.0", "100"], ans: 0 }
+        quiz: { q: "AI ka behaviour/tone set karne ke liye kya likhte hain?", opts: ["System Prompt", "Password", "Filename"], ans: 0 }
       },
       {
         id: "14",
-        phase: "Chapter 3 • Month 2 (Caching)",
-        title: "14. Context Engineering & Prompt Caching",
-        video: "https://www.youtube.com/watch?v=qi95XCEGgrA&t=690s",
-        explain: "Same query baar-baar LLM ko bhejne se paise jalte hain. Caching se 0 ms aur 0 token lagte hain! Same query 2 baar Run karein.",
-        inputLabel: "Ask a Question:",
-        defaultInput: "What is RAG?",
-        starterCode: 'key = query.lower().strip()\nif key in cache:\n    return cache[key]',
+        phase: "Chapter 3 • Save Money",
+        title: "14. Caching: Baar-Baar Same Kharcha Bachana",
+        video: "https://ai.nextsem.online",
+        explain: "Agar 100 students ek hi sawaal poochhein, to AI ko 100 baar call mat karo — pehli baar ka jawab save (cache) kar lo! Same sawaal 2 baar Run karein.",
+        inputLabel: "Sawaal Likhein:",
+        defaultInput: "What is AI?",
+        starterCode: 'if question in saved_answers:\n    return saved_answers[question]  # Free & Instant!',
         runTest(inp) {
           const q = (inp || "").trim().toLowerCase();
-          if (!q) return { ok: false, output: "Query likhein.", msg: "Enter a query." };
           window._demoCache = window._demoCache || {};
           const hit = Boolean(window._demoCache[q]);
           window._demoCache[q] = true;
-          return { ok: true, output: hit ? "CACHE HIT! 0.0 ms | 0 Tokens!" : "FIRST CALL (250 ms) -> Cached! Dubara Run dabayein.", msg: hit ? "Prompt Caching Passed! (+100 XP)" : "Cached! Ab dubara Run karein." };
+          return { ok: true, output: hit ? "SAVED ANSWER (0 ms, Rs 0 cost!)" : "First time AI answered -> Saved! Dubara CHECK dabayein.", msg: hit ? "Caching samajh aa gaya! (+100 XP)" : "Saved! Ek baar aur CHECK dabayein." };
         },
-        quiz: { q: "Prompt Caching ka sabse bada fayda?", opts: ["Cost & latency 50%+ kam hoti hai", "Font bada hota hai", "Video banti hai"], ans: 0 }
+        quiz: { q: "Purane jawab save karke dubara dene ko kya kehte hain?", opts: ["Caching", "Deleting", "Printing"], ans: 0 }
       },
       {
         id: "15",
-        phase: "Chapter 3 • Month 2 (Hybrid RAG)",
-        title: "15. Hybrid Search: BM25 + Vector + Re-rank",
-        video: "https://www.youtube.com/watch?v=qi95XCEGgrA&t=760s",
-        explain: "Naive RAG exact Order IDs par fail hota hai. BM25 keyword search + Vector + Cross-Encoder Re-ranking se accuracy jump hoti hai!",
-        inputLabel: "Order Query (SWG-1042 ya SWG-9999):",
-        defaultInput: "SWG-9999",
-        starterCode: 'hybrid_score = 0.65 * bm25 + 0.35 * vector_sim + id_boost',
+        phase: "Chapter 3 • Document Search",
+        title: "15. RAG: Apne Notes Dhoondh Kar Jawab Dena",
+        video: "https://ai.nextsem.online",
+        explain: "RAG ka matlab simple hai: Pehle apni notes/rules file mein sahi line dhoondho, phir wo line AI ko dekar jawab banwao — isse AI galat baat nahi bolta!",
+        inputLabel: "Roll No / Policy ID (101 ya 102):",
+        defaultInput: "101",
+        starterCode: 'line = search_notes("{INPUT}")\nanswer = ask_ai("Answer using only: " + line)',
         runTest(inp) {
-          const q = (inp || "").toLowerCase();
-          if (q.includes("swg-1042")) return { ok: true, output: "BM25 Match: SWG-1042 -> Full refund approved.", msg: "Hybrid Search Passed! (+100 XP)" };
-          if (q.includes("swg-9999")) return { ok: true, output: "BM25 Match: SWG-9999 -> Flagged for abuse, no auto refund.", msg: "Hybrid Search Passed! (+100 XP)" };
-          return { ok: true, output: "Semantic Match -> Searching top 20 chunks + Re-ranking.", msg: "Hybrid Search Passed! (+100 XP)" };
+          return { ok: true, output: `Found in notes.txt (Line 1) for '${inp}' -> Accurate Grounded Answer!`, msg: "RAG concept clear! (+100 XP)" };
         },
-        quiz: { q: "Exact Order IDs pakadne ke liye Vector ke saath kya lagate hain?", opts: ["BM25 Keyword Search", "CSS Grid", "Random"], ans: 0 }
+        quiz: { q: "RAG mein AI jawab dene se pehle kya karta hai?", opts: ["Aapke documents mein sahi jankari dhoondhta hai", "Game khelta hai", "PC band karta hai"], ans: 0 }
       },
       {
         id: "16",
-        phase: "Chapter 3 • Month 2 (Citations)",
-        title: "16. Exact Citations & 'I don't know' Guard",
-        video: "https://www.youtube.com/watch?v=qi95XCEGgrA&t=860s",
-        explain: "Trust build karne ke liye exact document + line number citation dein, aur answer na mile to 'I don't know' bolein.",
-        inputLabel: "Out-of-scope query (e.g. pizza price):",
-        defaultInput: "What is pizza price?",
-        starterCode: 'if best_score < 0.35:\n    return "I don\'t know"\nreturn f"{answer} [Citation: {doc_id} Line {line}]"',
+        phase: "Chapter 3 • Honesty",
+        title: "16. 'Mujhe Nahi Pata' Rule (No Guessing)",
+        video: "https://ai.nextsem.online",
+        explain: "Agar aapke notes mein jawab nahi hai, to AI ko bolna chahiye 'Mujhe nahi pata' — tukka nahi maarna chahiye.",
+        inputLabel: "Koi bahar ka sawaal likhein:",
+        defaultInput: "Aaj mausam kaisa hai?",
+        starterCode: 'if not found_in_notes:\n    return "Mujhe iske baare mein notes mein nahi mila."',
         runTest(inp) {
-          const q = (inp || "").toLowerCase();
-          const known = q.includes("swg") || q.includes("refund");
-          return { ok: true, output: known ? "Rule found [Citation: policies.md • Line 3]" : "I don't know — no matching rule found.", msg: "Grounding Quest Passed! (+100 XP)" };
+          return { ok: true, output: `Query: "${inp}" -> Mujhe iske baare mein notes mein nahi mila.`, msg: "Anti-Hallucination Rule Passed! (+100 XP)" };
         },
-        quiz: { q: "Answer knowledge base mein na ho to LLM ko kya bolna chahiye?", opts: ["I don't know", "Kuch bhi guess kar de", "Error 404"], ans: 0 }
+        quiz: { q: "Jab AI ko notes mein jawab na mile to kya bolna best hai?", opts: ["Mujhe nahi pata", "Kuch bhi jhoot bol de", "Crash ho jaaye"], ans: 0 }
       }
     ]
   },
   {
     id: "ch4",
-    tab: "Ch 4: Agents & MCP",
-    title: "04 • MONTHS 3–4: AI AGENTS & MCP",
-    subtitle: "Pure Python Agent Loop, LangGraph, Human-in-the-Loop & MCP Server",
+    tab: "Ch 4: AI Agents",
+    title: "04 • KAAM KARNE WALA AI (AGENTS)",
+    subtitle: "AI ko sirf chat se nikal kar real tasks karne wala banana",
     lessons: [
       {
         id: "17",
-        phase: "Chapter 4 • Months 3–4 (Agents)",
-        title: "17. Chatbot vs Autonomous AI Agent",
-        video: "https://www.youtube.com/watch?v=qi95XCEGgrA&t=1050s",
-        explain: "Chatbot sirf jawab deta hai; AI Agent tools chalakar DB check karta hai, files edit karta hai aur emails bhejta hai.",
-        inputLabel: "Task (check_refund ya send_email):",
-        defaultInput: "send_email",
-        starterCode: 'agent_tools = ["query_db", "edit_file", "send_email"]\nrun_tool("{INPUT}")',
+        phase: "Chapter 4 • Agent Basics",
+        title: "17. Chatbot vs AI Agent",
+        video: "https://ai.nextsem.online",
+        explain: "Chatbot sirf text likhta hai. AI Agent aapke liye tools chala sakta hai — jaise file check karna, email bhejna, ya database update karna.",
+        inputLabel: "Agent Task (send_email ya check_marks):",
+        defaultInput: "check_marks",
+        starterCode: 'run_agent_tool("{INPUT}")',
         runTest(inp) {
-          return { ok: true, output: `Agent executed tool '${inp}' autonomously!`, msg: "Agent Concept Passed! (+100 XP)" };
+          return { ok: true, output: `Agent ne '${inp}' tool chalakar kaam poora kiya!`, msg: "Agent concept clear! (+100 XP)" };
         },
-        quiz: { q: "Chatbot aur AI Agent mein main farak?", opts: ["Agent tools chalakar action leta hai", "Dono same hain", "Agent sirf UI hai"], ans: 0 }
+        quiz: { q: "Chatbot aur AI Agent mein kya farak hai?", opts: ["Agent tools chalakar real kaam karta hai", "Koi farak nahi", "Agent sirf photo hai"], ans: 0 }
       },
       {
         id: "18",
-        phase: "Chapter 4 • Months 3–4 (Loop)",
-        title: "18. Pure Python while-True Agent Loop",
-        video: "https://www.youtube.com/watch?v=qi95XCEGgrA&t=1090s",
-        explain: "Frameworks (LangGraph) se pehle pure Python mein `while step < max_steps` loop likhkar tool-calling aur retries samjhein.",
+        phase: "Chapter 4 • Step Limit",
+        title: "18. Agent Ko Safe Rakhna (Max Steps)",
+        video: "https://ai.nextsem.online",
+        explain: "Agent ek loop mein kaam karta hai. Hum limit (`max_steps = 5`) lagate hain taaki wo infinite loop mein na atke.",
         inputLabel: "Max Steps (1-10):",
         defaultInput: "5",
-        starterCode: 'while step < {INPUT}:\n    step += 1\n    if task_done: break',
-        runTest(inp, code) {
-          const ok = code.includes("while ") && code.includes("break");
-          return { ok, output: `Agent loop completed safely within ${inp} max_steps!`, msg: ok ? "Agent Loop Passed! (+100 XP)" : "while aur break rakhein." };
+        starterCode: 'max_steps = {INPUT}\nfor step in range(1, max_steps + 1):\n    print("Step", step)',
+        runTest(inp) {
+          return { ok: true, output: `Agent safely stopped within ${inp} steps.`, msg: "Safe Loop Passed! (+100 XP)" };
         },
-        quiz: { q: "Agent infinite loop mein na phase iske liye kya lagate hain?", opts: ["max_steps limit", "Bold font", "CSS"], ans: 0 }
+        quiz: { q: "Agent ko infinite loop se bachane ke liye kya lagate hain?", opts: ["max_steps limit", "Bold font", "Color"], ans: 0 }
       },
       {
         id: "19",
-        phase: "Chapter 4 • Months 3–4 (HITL)",
-        title: "19. LangGraph & Human-in-the-Loop",
-        video: "https://www.youtube.com/watch?v=qi95XCEGgrA&t=1180s",
-        explain: "Bade financial actions (e.g., > Rs 10,000 refund) par agent ruk kar Human manager ki approval leta hai.",
-        inputLabel: "Refund Amount (INR):",
-        defaultInput: "500000",
-        starterCode: 'if amount > 10000:\n    ask_human_approval()\nelse:\n    auto_approve()',
+        phase: "Chapter 4 • Human Check",
+        title: "19. Bade Faisle Par Insaan Ki Permission",
+        video: "https://ai.nextsem.online",
+        explain: "Agar AI ko Rs 500 bhejna ho to auto kar sakta hai, par Rs 5,00,000 par pehle insaan se Yes/No poochhna chahiye (Human-in-the-Loop).",
+        inputLabel: "Amount (INR):",
+        defaultInput: "50000",
+        starterCode: 'if amount > 10000:\n    print("Wait: Teacher/Manager approval chahiye!")',
         runTest(inp) {
           const amt = Number(inp) || 0;
-          return {
-            ok: true,
-            output: amt > 10000 ? `Rs ${amt} > 10,000 -> PAUSED for Human Manager Approval!` : `Rs ${amt} <= 10,000 -> Auto-Approved.`,
-            msg: "Human-in-the-Loop Passed! (+100 XP)"
-          };
+          return { ok: true, output: amt > 10000 ? `Rs ${amt} -> Paused for Human Approval!` : `Rs ${amt} -> Auto-approved safely.`, msg: "Safety Check Passed! (+100 XP)" };
         },
-        quiz: { q: "Rs 5 lakh transfer jaise risky action par kya lagate hain?", opts: ["Human-in-the-Loop checkpoint", "No check", "Auto-delete"], ans: 0 }
+        quiz: { q: "Bade money transfer par AI ko kya karna chahiye?", opts: ["Insaan se approval lena", "Bina poochhe bhej dena", "Delete karna"], ans: 0 }
       },
       {
         id: "20",
-        phase: "Chapter 4 • Months 3–4 (MCP)",
-        title: "20. Custom MCP Server (USB-C of AI)",
-        video: "https://www.youtube.com/watch?v=qi95XCEGgrA&t=1245s",
-        explain: "Model Context Protocol (MCP) ek open standard hai jisse koi bhi AI agent aapke tools (Drive, DB, GitHub) se connect ho sakta hai.",
-        inputLabel: "MCP Method (tools/list ya tools/call):",
-        defaultInput: "tools/list",
-        starterCode: '{"jsonrpc": "2.0", "id": 1, "method": "{INPUT}"}',
+        phase: "Chapter 4 • MCP Simple",
+        title: "20. MCP: Sab Tools Ko Ek Cable Se Jodna",
+        video: "https://ai.nextsem.online",
+        explain: "Jaise ek USB-C cable har phone/laptop mein lagti hai, waise hi MCP ek standard tarika hai jisse AI Google Drive, GitHub aur DB se judta hai.",
+        inputLabel: "Tool Name (drive ya github):",
+        defaultInput: "github",
+        starterCode: 'connect_mcp_tool("{INPUT}")',
         runTest(inp) {
-          const m = (inp || "").trim();
-          const ok = m === "tools/list" || m === "tools/call";
-          return { ok, output: ok ? `MCP Server 200 OK -> Handled '${m}'` : "Use tools/list or tools/call", msg: ok ? "MCP Quest Passed! (+100 XP)" : "tools/list try karein." };
+          return { ok: true, output: `MCP Connected -> '${inp}' tool ready for AI!`, msg: "MCP clear ho gaya! (+100 XP)" };
         },
-        quiz: { q: "MCP ko AI world ka kya kaha gaya hai?", opts: ["USB-C port of AI", "Browser tab", "Mouse"], ans: 0 }
+        quiz: { q: "MCP ka kaam kya hai?", opts: ["AI ko alag-alag tools (Drive/DB/GitHub) se jodna", "Screen brightness", "Music play"], ans: 0 }
       }
     ]
   },
   {
     id: "ch5",
-    tab: "Ch 5: Evals & Safety",
-    title: "05 • MONTH 5: EVALS, GUARDRAILS & LLMOPS",
-    subtitle: "Automated Evals (DeepEval/Ragas), LangSmith, PII Guardrails & LoRA",
+    tab: "Ch 5: Launch & Jobs",
+    title: "05 • TESTING, SAFETY & LIVE PROJECT",
+    subtitle: "Apne AI ko test karna, privacy bachana aur live launch karna",
     lessons: [
       {
         id: "21",
-        phase: "Chapter 5 • Month 5 (Evals)",
-        title: "21. Automated Evals (Stop Vibe Checking)",
-        video: "https://www.youtube.com/watch?v=qi95XCEGgrA&t=1370s",
-        explain: "Model ya prompt badalne par feelings se nahi, 50-60 tricky questions ke automated Eval Scoreboard (Relevance, Faithfulness) se check karein.",
+        phase: "Chapter 5 • Testing",
+        title: "21. AI Ko Test Karna (Evals)",
+        video: "https://ai.nextsem.online",
+        explain: "Sirf 'lag raha hai sahi chal raha hai' kaafi nahi. 20-50 sawaalon ki list banakar automatic test chalayein aur % score dekhein!",
         inputLabel: "Test Questions Count:",
-        defaultInput: "50",
-        starterCode: 'score = run_eval_suite(dataset_size={INPUT})\nprint("Faithfulness:", score)',
+        defaultInput: "20",
+        starterCode: 'score = run_test_questions({INPUT})\nprint("Accuracy:", score, "%")',
         runTest(inp) {
-          return { ok: true, output: `Ran ${inp} tricky eval questions -> Scoreboard: 96.0% Accuracy!`, msg: "Evals Quest Passed! (+100 XP)" };
+          return { ok: true, output: `Tested ${inp} questions -> Accuracy: 95%!`, msg: "Testing Quest Passed! (+100 XP)" };
         },
-        quiz: { q: "Interview mein 'I felt it worked fine' ko kya kehte hain?", opts: ["Vibe checking (Red flag!)", "Unit test", "MCP"], ans: 0 }
+        quiz: { q: "AI ki accuracy check karne ke liye kya karte hain?", opts: ["Automated Evals (Question Set)", "Tukke se guess", "Font change"], ans: 0 }
       },
       {
         id: "22",
-        phase: "Chapter 5 • Month 5 (LLMOps)",
-        title: "22. Observability & Cost Optimization",
-        video: "https://www.youtube.com/watch?v=qi95XCEGgrA&t=1460s",
-        explain: "LangSmith se latency aur per-query cost track karein; chhote tasks ke liye Ollama/Decisions API use karke 50%+ cost bachayein.",
-        inputLabel: "Model Choice (ollama ya frontier):",
-        defaultInput: "ollama",
-        starterCode: 'route = "local_ollama" if simple_task else "frontier_api"',
+        phase: "Chapter 5 • Cost Control",
+        title: "22. Chhote Kaam Saste/Free AI Se Karna",
+        video: "https://ai.nextsem.online",
+        explain: "Har chhote kaam ke liye mehenga model use mat karein — simple kaam apne laptop par Ollama (free) ya saste model se karayein.",
+        inputLabel: "Task Type (simple ya complex):",
+        defaultInput: "simple",
+        starterCode: 'model = "local-ollama" if "{INPUT}" == "simple" else "cloud-api"',
         runTest(inp) {
-          const isLocal = (inp || "").toLowerCase().includes("ollama");
-          return { ok: true, output: isLocal ? "Routed to local Ollama -> Rs 0 API cost!" : "Routed to Frontier API for complex reasoning.", msg: "Cost Optimization Passed! (+100 XP)" };
+          return { ok: true, output: `Task '${inp}' -> ${inp === "simple" ? "Local Ollama (Rs 0 cost!)" : "Cloud API"}`, msg: "Cost Saving Passed! (+100 XP)" };
         },
-        quiz: { q: "Laptop par free open-weight AI models chalane ka tool?", opts: ["Ollama", "Paint", "Notepad"], ans: 0 }
+        quiz: { q: "Laptop par free offline AI models chalane ke liye kya use hota hai?", opts: ["Ollama", "Notepad", "Calculator"], ans: 0 }
       },
       {
         id: "23",
-        phase: "Chapter 5 • Month 5 (Guardrails)",
-        title: "23. PII Guardrails & API Failover",
-        video: "https://www.youtube.com/watch?v=qi95XCEGgrA&t=1520s",
-        explain: "Aadhaar/SSN jaisa sensitive data leak hone se rokein, aur primary LLM down hone par backup API par failover karein.",
-        inputLabel: "Test Input (try 1234 5678 9012):",
-        defaultInput: "My Aadhaar is 1234 5678 9012",
-        starterCode: 'if regex_12_digits(user_input):\n    return "BLOCKED_PII"',
+        phase: "Chapter 5 • Privacy",
+        title: "23. Privacy Guardrail (Aadhaar/Phone Block)",
+        video: "https://ai.nextsem.online",
+        explain: "Agar koi user apna 12-digit Aadhaar ya sensitive number daal de, to AI ko use block kar dena chahiye taaki data leak na ho.",
+        inputLabel: "Test Text (try 1234 5678 9012):",
+        defaultInput: "My ID is 1234 5678 9012",
+        starterCode: 'if has_12_digits("{INPUT}"):\n    print("BLOCKED: Private ID mat daalein!")',
         runTest(inp) {
           const blocked = /\b\d{4}\s?\d{4}\s?\d{4}\b/.test(inp || "");
-          return { ok: true, output: blocked ? "BLOCKED_PII: Sensitive 12-digit ID blocked!" : "Safe query allowed.", msg: "Guardrails Quest Passed! (+100 XP)" };
+          return { ok: true, output: blocked ? "BLOCKED: Private 12-digit ID protected!" : "Safe text allowed.", msg: "Privacy Guardrail Passed! (+100 XP)" };
         },
-        quiz: { q: "Primary OpenAI/Gemini API down ho to kya karna chahiye?", opts: ["Backup provider par auto-failover", "Blank screen dikhayein", "Restart PC"], ans: 0 }
+        quiz: { q: "Sensitive ID number leak hone se kaun rokta hai?", opts: ["Guardrail check", "Loop", "Print"], ans: 0 }
       },
       {
         id: "24",
-        phase: "Chapter 5 & 6 • Final Capstone",
-        title: "24. LoRA Basics & Live Capstone Launch",
-        video: "https://www.youtube.com/watch?v=qi95XCEGgrA&t=1650s",
-        explain: "90% cases mein RAG + Context Engineering fine-tuning (LoRA) ko beat karta hai. Capstone project ko FastAPI + Docker par bina login gate ke deploy karein!",
-        inputLabel: "Capstone Name:",
-        defaultInput: "Automated Resume Screener",
-        starterCode: 'projects = ["Hybrid RAG + Evals", "Custom MCP Server", "{INPUT}"]\nprint("Portfolio Ready!")',
+        phase: "Chapter 5 • Final Launch",
+        title: "24. Apna Live Project Launch Karna",
+        video: "https://ai.nextsem.online",
+        explain: "Ab aapke paas 3 real cheezein hain: (1) Notes Q&A App, (2) Tool/MCP Agent, (3) Live Deployed Website. GitHub par README + live link lagayein!",
+        inputLabel: "Aapke Final Project Ka Naam:",
+        defaultInput: "NextSem BCA AI Helper",
+        starterCode: 'project = "{INPUT}"\nprint("Live & Ready on GitHub + Web:", project)',
         runTest(inp) {
-          return { ok: true, output: `Portfolio Ready: Hybrid RAG + MCP Server + ${inp} (Live Docker URL, No Login Gate)!`, msg: "CONGRATULATIONS! Full 2027 Track Complete! (+100 XP)" };
+          return { ok: true, output: `CONGRATS! '${inp}' Ready for Students & Portfolio!`, msg: "Poora Track Complete! (+100 XP)" };
         },
-        quiz: { q: "Resume par kaunsa project DELETE karna chahiye?", opts: ["Generic 'Chat with PDF' wrapper", "Hybrid RAG with Eval Scoreboard", "Custom MCP Server"], ans: 0 }
+        quiz: { q: "Portfolio mein sabse zyada value kis cheez ki hoti hai?", opts: ["Live working project link + real tests", "Sirf certificate", "Copy-paste clone"], ans: 0 }
       }
     ]
   }
