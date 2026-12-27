@@ -171,7 +171,7 @@
           <option value="+61">+61 (AU)</option>
           <option value="+49">+49 (DE)</option>
         </select>
-        <input id="f-phone-num" type="tel" required placeholder="Required: 10-digit phone number" oninput="render()" />
+        <input id="f-phone-num" type="tel" required autocomplete="off" placeholder="Required: 10-digit phone number" oninput="render()" />
       </div>
       <input id="f-city" type="text" placeholder="City, Country (e.g. Noida, India)" oninput="render()" />
       <div id="phone-err" style="display:none;color:#dc2626;font-size:12px;font-weight:700;margin-top:4px;">Please enter a valid phone number (at least 7 digits) before downloading.</div>
@@ -494,7 +494,8 @@
     const saved = JSON.parse(localStorage.getItem(resumeKey()) || "null");
     if (saved) {
       FIELDS.forEach((f) => {
-        document.getElementById("f-" + f).value = f === "phone-num" ? (saved[f] || "") : (saved[f] || SAMPLE[f]);
+        const v = saved[f] || "";
+        document.getElementById("f-" + f).value = f === "phone-num" ? (v === "9876543210" ? "" : v) : (v || SAMPLE[f]);
       });
       if (saved.photo) setPhotoPreview(saved.photo);
       if (typeof saved.showPhoto === "boolean") document.getElementById("f-show-photo").checked = saved.showPhoto;
@@ -538,7 +539,8 @@
 
       if (uidSaved) {
         FIELDS.forEach((f) => {
-          document.getElementById("f-" + f).value = f === "phone-num" ? (uidSaved[f] || "") : (uidSaved[f] || SAMPLE[f]);
+          const v = uidSaved[f] || "";
+          document.getElementById("f-" + f).value = f === "phone-num" ? (v === "9876543210" ? "" : v) : (v || SAMPLE[f]);
         });
         if (uidSaved.photo) setPhotoPreview(uidSaved.photo);
         if (typeof uidSaved.showPhoto === "boolean") document.getElementById("f-show-photo").checked = uidSaved.showPhoto;
