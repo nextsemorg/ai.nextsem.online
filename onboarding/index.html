@@ -483,12 +483,12 @@
         draft.nk = nk; draft.nkOk = true;
         draft.cvOk = true;
         localStorage.setItem(draftKey(), JSON.stringify(draft));
-        const passed = new Set(JSON.parse(localStorage.getItem("ai_nextsem_passed") || "[]"));
-        const quizzes = new Set(JSON.parse(localStorage.getItem("ai_nextsem_quiz") || "[]"));
+        const passed = new Set(JSON.parse(localStorage.getItem("ai_nextsem_passed_" + currentUser.uid) || "[]"));
+        const quizzes = new Set(JSON.parse(localStorage.getItem("ai_nextsem_quiz_" + currentUser.uid) || "[]"));
         passed.add("00");
         quizzes.add("00");
-        localStorage.setItem("ai_nextsem_passed", JSON.stringify([...passed]));
-        localStorage.setItem("ai_nextsem_quiz", JSON.stringify([...quizzes]));
+        localStorage.setItem("ai_nextsem_passed_" + currentUser.uid, JSON.stringify([...passed]));
+        localStorage.setItem("ai_nextsem_quiz_" + currentUser.uid, JSON.stringify([...quizzes]));
         localStorage.setItem("ai_nextsem_onboarded_" + currentUser.uid, "1");
         try {
           await setDoc(doc(db, "students", currentUser.uid), {
