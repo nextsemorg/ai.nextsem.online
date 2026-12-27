@@ -617,16 +617,26 @@
     <div id="app-main-area" class="view-area" style="display:none;">
       <!-- TAB 1: LEARNING PATH -->
       <section id="pane-map" class="view-pane active">
+        <div id="home-progress-hero" class="card" style="border-left:4px solid var(--ok);">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+            <span class="eyebrow" id="hp-rank">YOUR LIVE PROGRESS • NOVICE</span>
+            <span class="hud-pill" id="hp-streak" style="background:var(--ok-soft);color:var(--ok-ink);">🔥 1 Day Streak</span>
+          </div>
+          <div style="display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:6px;">
+            <strong id="hp-summary" style="font-size:16px;">0/25 Quests Completed (0%)</strong>
+            <span id="hp-next-rank" style="font-size:12px;color:var(--muted);">400 XP to Python Explorer</span>
+          </div>
+          <div class="class-bar" style="height:9px;margin:0 0 10px;"><div id="hp-bar-fill" class="class-bar-fill" style="width:0%;"></div></div>
+          <div id="hp-badges" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px;"></div>
+          <button id="hp-continue-btn" class="btn btn-primary" style="width:100%;font-size:14.5px;" onclick="continueNextQuest()">Continue Next Quest →</button>
+        </div>
+
         <div class="card">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;">
             <span class="eyebrow">BCA Sem 1 to Sem 6 Career Guide</span>
             <button class="btn" style="min-height:32px;padding:4px 10px;font-size:11.5px;" onclick="const el=document.getElementById('hero-details'); el.style.display=el.style.display==='none'?'block':'none';">Show / Hide</button>
           </div>
-          <h1 style="font-size:19px;margin:0 0 6px;">What is an AI Engineer?</h1>
-          <p class="lead" style="font-size:13.5px;color:var(--muted);margin-bottom:10px;">
-            An <strong>AI Engineer</strong> builds practical software, APIs, and tools powered by AI models (like Gemini, Claude, and GPT). Unlike ML Researchers, you focus on building real products — with India salaries starting at <strong>6–12 LPA</strong> for freshers and reaching <strong>20–50 LPA</strong> at product startups.
-          </p>
-          <div id="hero-details">
+          <div id="hero-details" style="display:none;">
             <div class="visual-stage">
               <div class="human-flow">
                 <div class="flow-step" style="border-color:var(--ok);background:var(--ok-soft);"><strong>Sem 1: Completed ✓</strong><span>Basic Computer Knowledge (Already Done)</span></div>
@@ -1026,6 +1036,46 @@
       localStorage.setItem("ai_nextsem_last_day", today);
       localStorage.setItem("ai_nextsem_streak", String(streak));
       document.getElementById("hud-streak").textContent = `${streak}D`;
+
+      const doneTotal = ALL_LESSONS.filter((l) => isQuestComplete(l.id)).length;
+      const pctTotal = Math.round((doneTotal / ALL_LESSONS.length) * 100);
+      const nextRankTxt = xp < 400 ? `${400 - xp} XP to Python Explorer`
+        : xp < 1200 ? `${1200 - xp} XP to RAG Builder`
+        : xp < 2000 ? `${2000 - xp} XP to Agent Architect`
+        : xp < 2800 ? `${2800 - xp} XP to AI Engineer 2027` : "Max Rank Unlocked!";
+      const hpRank = document.getElementById("hp-rank");
+      const hpStreak = document.getElementById("hp-streak");
+      const hpSum = document.getElementById("hp-summary");
+      const hpNext = document.getElementById("hp-next-rank");
+      const hpFill = document.getElementById("hp-bar-fill");
+      const hpBadges = document.getElementById("hp-badges");
+      const hpBtn = document.getElementById("hp-continue-btn");
+      if (hpRank) hpRank.textContent = `YOUR LIVE PROGRESS • ${rank.toUpperCase()}`;
+      if (hpStreak) hpStreak.textContent = `🔥 ${streak} Day Streak`;
+      if (hpSum) hpSum.textContent = `${doneTotal}/${ALL_LESSONS.length} Quests Completed (${pctTotal}%)`;
+      if (hpNext) hpNext.textContent = nextRankTxt;
+      if (hpFill) hpFill.style.width = `${pctTotal}%`;
+      if (hpBadges) {
+        const badges = [
+          { lbl: "Day 1 Ready", ok: isQuestComplete("00") },
+          { lbl: "Python Starter", ok: doneTotal >= 5 },
+          { lbl: "RAG Builder", ok: doneTotal >= 13 },
+          { lbl: "AI Engineer 2027", ok: doneTotal >= ALL_LESSONS.length }
+        ];
+        hpBadges.innerHTML = badges.map((b) =>
+          `<span class="hud-pill" style="${b.ok ? "background:var(--ok-soft);color:var(--ok-ink);border:1px solid var(--ok);" : "background:var(--outer-bg);color:var(--muted);border:1px solid var(--border);opacity:0.65;"}">${b.ok ? "✓" : "○"} ${b.lbl}</span>`
+        ).join("");
+      }
+      if (hpBtn) {
+        const nextQ = ALL_LESSONS.find((l) => !isQuestComplete(l.id)) || ALL_LESSONS[0];
+        hpBtn.textContent = `Continue Quest ${nextQ.id}: ${nextQ.title.replace(/^\d+\.\s*/, "")} →`;
+      }
+    }
+
+    function continueNextQuest() {
+      const nextQ = ALL_LESSONS.find((l) => !isQuestComplete(l.id)) || ALL_LESSONS[0];
+      if (window._selectQuestById) window._selectQuestById(nextQ.id);
+      switchTab("practice");
     }
 
     function isQuestComplete(id) {
