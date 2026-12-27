@@ -245,6 +245,25 @@
       <textarea id="f-projects" oninput="render()"></textarea>
       <label>Education</label>
       <input id="f-edu" type="text" oninput="render()" />
+
+      <div style="margin-top:14px;padding:12px;border-radius:10px;border:1px solid #10b981;background:rgba(16,185,129,0.08);">
+        <div style="font-size:12.5px;font-weight:800;margin-bottom:6px;color:#10b981;">STEP 2: UPLOAD RESUME DIRECTLY</div>
+        <p style="font-size:11.5px;color:var(--muted);margin:0 0 8px;line-height:1.45;">
+          Click <strong>PDF</strong> above to save your Resume, then open LinkedIn &amp; Naukri below to upload it:
+        </p>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px;">
+          <a class="btn" style="min-height:36px;padding:5px 8px;font-size:11.5px;background:#0a66c2;color:#fff;border:none;" href="https://www.linkedin.com/in/me/edit/featured/" target="_blank" rel="noopener">Upload on LinkedIn →</a>
+          <a class="btn" style="min-height:36px;padding:5px 8px;font-size:11.5px;background:#275df5;color:#fff;border:none;" href="https://www.naukri.com/mnjuser/profile" target="_blank" rel="noopener">Upload on Naukri →</a>
+        </div>
+        <label style="margin:4px 0;display:flex;align-items:center;gap:6px;font-size:11.5px;cursor:pointer;color:var(--ink);">
+          <input id="res-chk-li" type="checkbox" style="width:auto;" /> Uploaded PDF to LinkedIn
+        </label>
+        <label style="margin:4px 0 8px;display:flex;align-items:center;gap:6px;font-size:11.5px;cursor:pointer;color:var(--ink);">
+          <input id="res-chk-nk" type="checkbox" style="width:auto;" /> Uploaded PDF to Naukri.com
+        </label>
+        <button type="button" class="btn btn-ok" style="width:100%;min-height:40px;font-size:12.5px;" onclick="finishResumeAndStart()">✓ Save &amp; Continue to Lesson 01 →</button>
+        <div id="res-pub-msg" style="font-size:11.5px;font-weight:700;margin-top:6px;display:none;"></div>
+      </div>
     </div>
 
     <div>
@@ -704,6 +723,37 @@
       }
       refreshAllPills();
       render();
+      window.finishResumeAndStart = async () => {
+        const msg = document.getElementById("res-pub-msg");
+        const liOk = document.getElementById("res-chk-li").checked;
+        const nkOk = document.getElementById("res-chk-nk").checked;
+        const digits = (document.getElementById("f-phone-num").value || "").replace(/\D/g, "");
+        if (digits.length < 7) {
+          msg.style.display = "block"; msg.style.color = "#dc2626";
+          msg.textContent = "Please enter your phone number first.";
+          document.getElementById("f-phone-num").focus();
+          return;
+        }
+        if (!liOk || !nkOk) {
+          msg.style.display = "block"; msg.style.color = "#dc2626";
+          msg.textContent = "Please upload your Resume PDF to both LinkedIn & Naukri and check both boxes.";
+          return;
+        }
+        const k = "ai_nextsem_onb_draft_" + user.uid;
+        let dr = {};
+        try { dr = JSON.parse(localStorage.getItem(k) || "{}"); } catch {}
+        dr.cvOk = true; dr.cvLiOk = true; dr.cvNkOk = true;
+        localStorage.setItem(k, JSON.stringify(dr));
+        try {
+          await setDoc(doc(db, "students", user.uid), {
+            onboardingDraft: dr,
+            updatedAt: new Date().toISOString()
+          }, { merge: true });
+        } catch {}
+        msg.style.display = "block"; msg.style.color = "#10b981";
+        msg.textContent = "Saved! Redirecting...";
+        setTimeout(() => { window.location.href = (dr.ghOk && dr.liOk && dr.nkOk) ? "/" : "/onboarding/"; }, 600);
+      };
     });
     (function () {
       let lastY = window.scrollY;
