@@ -42,6 +42,13 @@ import com.google.firebase.auth.OAuthProvider
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.SetOptions
 import com.google.firebase.messaging.FirebaseMessaging
+import androidx.work.Constraints
+import androidx.work.ExistingPeriodicWorkPolicy
+import androidx.work.NetworkType
+import androidx.work.OneTimeWorkRequestBuilder
+import androidx.work.PeriodicWorkRequestBuilder
+import androidx.work.WorkManager
+import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.tasks.await
@@ -150,6 +157,13 @@ class MainActivity : ComponentActivity() {
             ) {
                 notifPermLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
             }
+            val wm = WorkManager.getInstance(this)
+            val constraints = Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build()
+            val periodic = PeriodicWorkRequestBuilder<UpdateCheckWorker>(6, TimeUnit.HOURS)
+                .setConstraints(constraints)
+                .build()
+            wm.enqueueUniquePeriodicWork("nextsem_update_check", ExistingPeriodicWorkPolicy.KEEP, periodic)
+            wm.enqueue(OneTimeWorkRequestBuilder<UpdateCheckWorker>().setConstraints(constraints).build())
         } catch (_: Exception) {}
 
         val chapters = LessonRepository.loadChapters(this)

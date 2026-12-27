@@ -13,8 +13,8 @@ android {
         applicationId = "online.nextsem.ai"
         minSdk = 24
         targetSdk = 36
-        versionCode = 13
-        versionName = "2.2.1"
+        versionCode = 14
+        versionName = "2.2.2"
     }
 
     signingConfigs {
@@ -60,6 +60,7 @@ dependencies {
     implementation("com.google.firebase:firebase-auth-ktx")
     implementation("com.google.firebase:firebase-firestore-ktx")
     implementation("com.google.firebase:firebase-messaging-ktx")
+    implementation("androidx.work:work-runtime-ktx:2.10.0")
     implementation("com.google.android.gms:play-services-auth:21.3.0")
     implementation("com.google.android.play:app-update-ktx:2.1.0")
 
