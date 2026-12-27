@@ -29,12 +29,14 @@
     }
     .topbar {
       background: var(--surface); border-bottom: 1px solid var(--border);
-      padding: 10px 16px; display: flex; align-items: center; justify-content: space-between;
-      gap: 10px; flex-wrap: wrap; position: sticky; top: 0; z-index: 20;
+      padding: 8px 12px; display: flex; align-items: center; justify-content: space-between;
+      gap: 8px; flex-wrap: nowrap; position: sticky; top: 0; z-index: 20;
     }
-    .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--ink); }
-    .brand img { width: 34px; height: 34px; border-radius: 8px; }
-    .brand-title { font-family: "Outfit", sans-serif; font-weight: 800; font-size: 16px; }
+    .brand { display: flex; align-items: center; gap: 8px; text-decoration: none; color: var(--ink); min-width: 0; flex: 1; }
+    .brand img { width: 32px; height: 32px; border-radius: 8px; flex-shrink: 0; }
+    .brand-title { font-family: "Outfit", sans-serif; font-weight: 800; font-size: 14.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .top-actions { display: flex; gap: 6px; align-items: center; flex-shrink: 0; }
+    .top-actions .btn { min-height: 36px; padding: 5px 10px; font-size: 12px; border-radius: 8px; white-space: nowrap; }
     .btn {
       min-height: 44px; padding: 8px 14px; border-radius: 10px;
       border: 1px solid var(--border); background: var(--card); color: var(--ink);
