@@ -30,6 +30,26 @@ service cloud.firestore {
     //   - Other students cannot read or list other students' documents.
     //   - Delete access is denied for all clients.
     //
+    // Collection: learners
+    // Document ID: {uid} (Firebase Auth UID from Google Sign-In)
+    // Fields (public-safe profile strip, NO PII / NO email):
+    //   - uid: string (required, immutable, must equal {uid})
+    //   - name: string (required, size 1..100) - Learner display name
+    //   - photoURL: string (required, size 0..500) - Profile photo URL or empty string
+    //   - xp: int (required, 0..10000) - Total experience points
+    //   - streak: int (required, 0..3650) - Active learning streak in days
+    //   - doneCount: int (required, 0..100) - Completed lessons/items count
+    //   - rank: string (required, size 1..60) - Current learner rank label
+    //   - day1Ready: bool (required) - Day 1 readiness flag
+    //   - updatedAt: string (required, size 0..40) - Last sync timestamp string
+    //
+    // Access Model Note:
+    //   - Any authenticated user can read `learners` documents (for Active
+    //     Learners strip and tap-to-view status).
+    //   - Only the authenticated owner can create/update their own `learners/{uid}`
+    //     document with valid schema.
+    //   - Delete access is denied for all clients.
+    //
     // ===============================================================
 
     // ===============================================================
@@ -132,6 +152,37 @@ service cloud.firestore {
              data.updatedAt.size() <= 50;
     }
 
+    function isValidLearner(data, uid) {
+      let allowedFields = [
+        'uid', 'name', 'photoURL', 'xp', 'streak',
+        'doneCount', 'rank', 'day1Ready', 'updatedAt'
+      ];
+      return data.keys().hasOnly(allowedFields) &&
+             data.keys().hasAll(allowedFields) &&
+             data.uid is string &&
+             data.uid == uid &&
+             data.name is string &&
+             data.name.size() >= 1 &&
+             data.name.size() <= 100 &&
+             data.photoURL is string &&
+             data.photoURL.size() <= 500 &&
+             data.xp is int &&
+             data.xp >= 0 &&
+             data.xp <= 10000 &&
+             data.streak is int &&
+             data.streak >= 0 &&
+             data.streak <= 3650 &&
+             data.doneCount is int &&
+             data.doneCount >= 0 &&
+             data.doneCount <= 100 &&
+             data.rank is string &&
+             data.rank.size() >= 1 &&
+             data.rank.size() <= 60 &&
+             data.day1Ready is bool &&
+             data.updatedAt is string &&
+             data.updatedAt.size() <= 40;
+    }
+
     // ===============================================================
     // Collection Rules
     // ===============================================================
@@ -152,6 +203,18 @@ service cloud.firestore {
                        uidNotModified() &&
                        areImmutableFieldsUnchanged(['uid', 'email']) &&
                        isValidStudent(request.resource.data, uid);
+
+      // Client-side deletion is denied
+      allow delete: if false;
+    }
+
+    match /learners/{uid} {
+      // Any signed-in learner can view the Active Learners profile strip and status
+      allow read: if isAuthenticated();
+
+      // Only the authenticated owner can create or update their own public-safe learner profile
+      allow create, update: if isOwner(uid) &&
+                               isValidLearner(request.resource.data, uid);
 
       // Client-side deletion is denied
       allow delete: if false;

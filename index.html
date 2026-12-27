@@ -330,6 +330,28 @@
     .class-sub { font-family: "JetBrains Mono", monospace; font-size: 11px; color: var(--muted); }
     .class-bar { height: 6px; border-radius: 999px; background: var(--border); margin-top: 5px; overflow: hidden; }
     .class-bar-fill { height: 100%; background: var(--ok); border-radius: 999px; }
+    .learner-strip {
+      display: flex; align-items: center; gap: 10px; overflow-x: auto;
+      padding: 4px 2px 6px; -webkit-overflow-scrolling: touch; scrollbar-width: none;
+    }
+    .learner-strip::-webkit-scrollbar { display: none; }
+    .learner-avatar-btn {
+      flex-shrink: 0; border: 2px solid var(--border); border-radius: 50%; padding: 2px;
+      background: var(--surface); cursor: pointer; width: 48px; height: 48px;
+      display: inline-flex; align-items: center; justify-content: center;
+      transition: transform 0.14s ease, border-color 0.14s ease;
+    }
+    .learner-avatar-btn:hover, .learner-avatar-btn.active { border-color: var(--accent); transform: scale(1.06); }
+    .learner-avatar-btn img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; display: block; }
+    .learner-initial {
+      width: 100%; height: 100%; border-radius: 50%; background: var(--accent); color: #fff;
+      font-weight: 800; font-size: 16px; display: flex; align-items: center; justify-content: center;
+    }
+    .learner-status-card {
+      margin-top: 10px; padding: 12px; border-radius: 12px;
+      background: var(--outer-bg); border: 1px solid var(--border); display: none;
+    }
+    .learner-status-card.open { display: block; animation: fadeUp 0.15s ease; }
     /* Modern Bottom Nav */
     .bottom-nav {
       position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
@@ -631,6 +653,15 @@
           <button id="hp-continue-btn" class="btn btn-primary" style="width:100%;font-size:14.5px;" onclick="continueNextQuest()">Continue Next Quest →</button>
         </div>
 
+        <div id="active-learners-card" class="card">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;">
+            <span class="eyebrow">Active Learners (Tap Photo for Status)</span>
+            <span id="learners-count" style="font-size:11.5px;color:var(--muted);font-weight:600;">0 joined</span>
+          </div>
+          <div id="learners-strip" class="learner-strip">Loading learners...</div>
+          <div id="learner-status-box" class="learner-status-card"></div>
+        </div>
+
         <div class="card">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;">
             <span class="eyebrow">BCA Sem 1 to Sem 6 Career Guide</span>
@@ -833,7 +864,60 @@
           lastLessonId: localStorage.getItem("ai_nextsem_last_lesson") || "01",
           updatedAt: new Date().toISOString()
         }, { merge: true });
+        await setDoc(doc(db, "learners", currentUser.uid), {
+          uid: currentUser.uid,
+          name: currentUser.displayName || currentUser.email.split("@")[0],
+          photoURL: currentUser.photoURL || "",
+          xp,
+          streak,
+          doneCount: passed.length,
+          rank,
+          day1Ready: passed.includes("00"),
+          updatedAt: new Date().toISOString()
+        }, { merge: true });
       } catch (e) { console.warn("Sync skipped:", e.message); }
+    };
+
+    let _learnersCache = [];
+    window.showLearnerStatus = (idx) => {
+      const box = document.getElementById("learner-status-box");
+      const r = _learnersCache[idx];
+      if (!box || !r) return;
+      document.querySelectorAll(".learner-avatar-btn").forEach((b, i) => b.classList.toggle("active", i === idx));
+      const totalQ = (window.AI_CHAPTERS || []).reduce((s, c) => s + c.lessons.length, 0) || 25;
+      const pct = Math.round(((r.doneCount || 0) / totalQ) * 100);
+      box.className = "learner-status-card open";
+      box.innerHTML = `
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+          <div>
+            <strong style="font-size:15px;">${r.name || "Learner"}</strong>
+            <div style="font-size:12px;color:var(--accent);font-weight:700;">${r.rank || "Novice"} • 🔥 ${r.streak || 1}D Streak</div>
+          </div>
+          <span class="hud-pill" style="${r.day1Ready ? "background:var(--ok-soft);color:var(--ok-ink);" : ""}">${r.day1Ready ? "Day 1 Ready ✓" : "Setup In Progress"}</span>
+        </div>
+        <div style="font-size:12.5px;color:var(--muted);margin-top:6px;">XP: <strong>${r.xp || 0}</strong> • Quests: <strong>${r.doneCount || 0}/${totalQ} (${pct}%)</strong></div>
+        <div class="class-bar" style="margin-top:6px;"><div class="class-bar-fill" style="width:${pct}%"></div></div>`;
+    };
+
+    window.loadActiveLearners = async () => {
+      const strip = document.getElementById("learners-strip");
+      const cnt = document.getElementById("learners-count");
+      if (!strip || !currentUser) return;
+      try {
+        const snap = await getDocs(collection(db, "learners"));
+        const list = [];
+        snap.forEach((d) => list.push(d.data()));
+        list.sort((a, b) => (b.xp || 0) - (a.xp || 0));
+        _learnersCache = list;
+        if (cnt) cnt.textContent = `${list.length} active`;
+        if (!list.length) { strip.textContent = "Be the first learner today!"; return; }
+        strip.innerHTML = list.map((r, i) => {
+          const inner = r.photoURL
+            ? `<img src="${r.photoURL}" alt="${r.name || "Learner"}" title="${r.name || "Learner"}" />`
+            : `<span class="learner-initial" title="${r.name || "Learner"}">${(r.name || "L")[0].toUpperCase()}</span>`;
+          return `<button class="learner-avatar-btn" onclick="showLearnerStatus(${i})" aria-label="View ${r.name || "Learner"} status">${inner}</button>`;
+        }).join("");
+      } catch (e) { strip.textContent = "Learners loading..."; }
     };
 
     const TEACHER_EMAIL = "nextsem.academy@gmail.com";
@@ -925,6 +1009,7 @@
         const nextPending = (window.AI_CHAPTERS || []).flatMap((c) => c.lessons).find((l) => !(window._passedSet.has(l.id) && window._quizSet.has(l.id)));
         if (nextPending && window._selectQuestById) window._selectQuestById(nextPending.id);
         await window.syncProgressToCloud();
+        await window.loadActiveLearners();
         await window.loadClassProgress();
       } else {
         if (landing) landing.style.display = "block";
