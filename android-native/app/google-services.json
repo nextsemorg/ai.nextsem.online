@@ -1,0 +1,47 @@
+{
+  "project_info": {
+    "project_number": "454349991008",
+    "project_id": "ai-nextsem-online",
+    "storage_bucket": "ai-nextsem-online.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:454349991008:android:cc834d0a84fcd61f922705",
+        "android_client_info": {
+          "package_name": "online.nextsem.ai"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "454349991008-sl2fggg35hpi7bu01nb08ivul0cn7vh4.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "online.nextsem.ai",
+            "certificate_hash": "aff8a1ac0c886d20d4910faba0a2668189ffbe1e"
+          }
+        },
+        {
+          "client_id": "454349991008-92mdsqhf4sfog109tu6n6l0pgtmqb7e5.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDTQ5Z5_6MOWv5AOO_MZmVuHhcqI4rRBkA"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "454349991008-92mdsqhf4sfog109tu6n6l0pgtmqb7e5.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

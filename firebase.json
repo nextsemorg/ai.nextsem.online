@@ -13,6 +13,7 @@
       ".firebase/**",
       ".gitignore",
       "android-app/**",
+      "android-native/**",
       "**/node_modules/**"
     ]
   }

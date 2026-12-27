@@ -1,0 +1,391 @@
+package online.nextsem.ai
+
+import android.content.Context
+import android.os.Bundle
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.google.android.gms.auth.api.signin.GoogleSignIn
+import com.google.android.gms.auth.api.signin.GoogleSignInClient
+import com.google.android.gms.auth.api.signin.GoogleSignInOptions
+import com.google.android.gms.common.api.ApiException
+import com.google.android.play.core.appupdate.AppUpdateManagerFactory
+import com.google.android.play.core.install.model.AppUpdateType
+import com.google.android.play.core.install.model.UpdateAvailability
+import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.auth.FirebaseUser
+import com.google.firebase.auth.GoogleAuthProvider
+import com.google.firebase.firestore.FirebaseFirestore
+import com.google.firebase.firestore.SetOptions
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.tasks.await
+import kotlinx.coroutines.withContext
+import org.json.JSONArray
+import java.net.HttpURLConnection
+import java.net.URL
+import java.time.Instant
+
+class MainActivity : ComponentActivity() {
+    private val auth by lazy { FirebaseAuth.getInstance() }
+    private val db by lazy { FirebaseFirestore.getInstance() }
+    private lateinit var googleSignInClient: GoogleSignInClient
+
+    private var currentUserState by mutableStateOf<FirebaseUser?>(null)
+
+    private val signInLauncher = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { res ->
+        val task = GoogleSignIn.getSignedInAccountFromIntent(res.data)
+        try {
+            val account = task.getResult(ApiException::class.java)
+            val idToken = account.idToken ?: return@registerForActivityResult
+            auth.signInWithCredential(GoogleAuthProvider.getCredential(idToken, null))
+                .addOnSuccessListener { currentUserState = auth.currentUser }
+        } catch (_: Exception) {}
+    }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+
+        val gso = GoogleSignInOptions.Builder(GoogleSignInOptions.DEFAULT_SIGN_IN)
+            .requestIdToken("454349991008-92mdsqhf4sfog109tu6n6l0pgtmqb7e5.apps.googleusercontent.com")
+            .requestEmail()
+            .build()
+        googleSignInClient = GoogleSignIn.getClient(this, gso)
+        currentUserState = auth.currentUser
+
+        // Native Google Play In-App Update check
+        try {
+            val appUpdateManager = AppUpdateManagerFactory.create(this)
+            appUpdateManager.appUpdateInfo.addOnSuccessListener { info ->
+                if (info.updateAvailability() == UpdateAvailability.UPDATE_AVAILABLE &&
+                    info.isUpdateTypeAllowed(AppUpdateType.IMMEDIATE)
+                ) {
+                    @Suppress("DEPRECATION")
+                    appUpdateManager.startUpdateFlowForResult(info, AppUpdateType.IMMEDIATE, this, 9001)
+                }
+            }
+        } catch (_: Exception) {}
+
+        val chapters = LessonRepository.loadChapters(this)
+
+        setContent {
+            val prefs = remember { getSharedPreferences("nextsem_native", Context.MODE_PRIVATE) }
+            var themeMode by remember { mutableStateOf(prefs.getString("theme", "light") ?: "light") }
+            val scope = rememberCoroutineScope()
+
+            val colors = when (themeMode) {
+                "dark" -> darkColorScheme(
+                    primary = Color(0xFF818CF8),
+                    background = Color(0xFF0B1120),
+                    surface = Color(0xFF1E293B)
+                )
+                "coffee" -> darkColorScheme(
+                    primary = Color(0xFFD97706),
+                    background = Color(0xFF17110D),
+                    surface = Color(0xFF281E17)
+                )
+                else -> lightColorScheme(
+                    primary = Color(0xFF6366F1),
+                    background = Color(0xFFF8FAFC),
+                    surface = Color(0xFFFFFFFF)
+                )
+            }
+            val themeIcon = when (themeMode) { "dark" -> "🌙"; "coffee" -> "☕"; else -> "☀️" }
+            fun cycleTheme() {
+                themeMode = when (themeMode) { "light" -> "dark"; "dark" -> "coffee"; else -> "light" }
+                prefs.edit().putString("theme", themeMode).apply()
+            }
+
+            MaterialTheme(colorScheme = colors) {
+                val user = currentUserState
+                if (user == null) {
+                    LandingHeroScreen(
+                        onSignIn = { signInLauncher.launch(googleSignInClient.signInIntent) },
+                        onCycleTheme = { cycleTheme() },
+                        themeIcon = themeIcon
+                    )
+                } else {
+                    var loaded by remember(user.uid) { mutableStateOf(false) }
+                    var forceOnboarding by remember(user.uid) { mutableStateOf(false) }
+                    var draft by remember(user.uid) { mutableStateOf(OnboardingDraft()) }
+                    var passedSet by remember(user.uid) { mutableStateOf(setOf<String>()) }
+                    var quizSet by remember(user.uid) { mutableStateOf(setOf<String>()) }
+                    var streak by remember(user.uid) { mutableStateOf(1) }
+                    var learners by remember { mutableStateOf<List<LearnerPublic>>(emptyList()) }
+                    var onbMsg by remember { mutableStateOf("") }
+                    var onbErr by remember { mutableStateOf(false) }
+
+                    var tab by remember { mutableStateOf(0) }
+                    var chapIdx by remember { mutableStateOf(0) }
+                    val allLessons = remember(chapters) { chapters.flatMap { it.lessons } }
+                    var activeId by remember { mutableStateOf(allLessons.firstOrNull()?.id ?: "01") }
+
+                    suspend fun syncCloud(pSet: Set<String>, qSet: Set<String>, dr: OnboardingDraft) {
+                        val xp = pSet.size * 100 + qSet.size * 50
+                        val rank = when {
+                            xp >= 2800 -> "AI Engineer 2027"
+                            xp >= 2000 -> "Agent Architect"
+                            xp >= 1200 -> "RAG Builder"
+                            xp >= 400 -> "Python Explorer"
+                            else -> "Novice"
+                        }
+                        val draftMap = mapOf(
+                            "gh" to dr.gh, "ghOk" to dr.ghOk,
+                            "li" to dr.li, "liOk" to dr.liOk,
+                            "nk" to dr.nk, "nkOk" to dr.nkOk,
+                            "cvOk" to dr.cvOk, "cvLiOk" to dr.cvLiOk, "cvNkOk" to dr.cvNkOk
+                        )
+                        val studentData = mapOf(
+                            "uid" to user.uid,
+                            "name" to (user.displayName ?: user.email?.substringBefore("@") ?: "Student"),
+                            "email" to (user.email ?: ""),
+                            "photoURL" to (user.photoUrl?.toString() ?: ""),
+                            "xp" to xp,
+                            "streak" to streak,
+                            "passedIds" to pSet.toList(),
+                            "quizIds" to qSet.toList(),
+                            "rank" to rank,
+                            "onboardingDraft" to draftMap,
+                            "updatedAt" to Instant.now().toString()
+                        )
+                        val learnerData = mapOf(
+                            "uid" to user.uid,
+                            "name" to (user.displayName ?: user.email?.substringBefore("@") ?: "Learner"),
+                            "photoURL" to (user.photoUrl?.toString() ?: ""),
+                            "xp" to xp,
+                            "streak" to streak,
+                            "doneCount" to pSet.size,
+                            "rank" to rank,
+                            "day1Ready" to pSet.contains("00"),
+                            "updatedAt" to Instant.now().toString()
+                        )
+                        try {
+                            db.collection("students").document(user.uid).set(studentData, SetOptions.merge()).await()
+                            db.collection("learners").document(user.uid).set(learnerData, SetOptions.merge()).await()
+                        } catch (_: Exception) {}
+                    }
+
+                    LaunchedEffect(user.uid) {
+                        try {
+                            val snap = db.collection("students").document(user.uid).get().await()
+                            if (snap.exists()) {
+                                val p = (snap.get("passedIds") as? List<*>)?.mapNotNull { it?.toString() }?.toSet() ?: emptySet()
+                                val q = (snap.get("quizIds") as? List<*>)?.mapNotNull { it?.toString() }?.toSet() ?: emptySet()
+                                val dMap = snap.get("onboardingDraft") as? Map<*, *>
+                                val dr = OnboardingDraft(
+                                    gh = dMap?.get("gh")?.toString() ?: "",
+                                    ghOk = dMap?.get("ghOk") as? Boolean ?: false,
+                                    li = dMap?.get("li")?.toString() ?: "",
+                                    liOk = dMap?.get("liOk") as? Boolean ?: false,
+                                    nk = dMap?.get("nk")?.toString() ?: "",
+                                    nkOk = dMap?.get("nkOk") as? Boolean ?: false,
+                                    cvOk = dMap?.get("cvOk") as? Boolean ?: false,
+                                    cvLiOk = dMap?.get("cvLiOk") as? Boolean ?: false,
+                                    cvNkOk = dMap?.get("cvNkOk") as? Boolean ?: false
+                                )
+                                passedSet = p; quizSet = q; draft = dr
+                                streak = (snap.getLong("streak") ?: 1L).toInt()
+                                forceOnboarding = !(p.contains("00") && dr.cvOk)
+                            } else {
+                                forceOnboarding = true
+                            }
+                            val lSnap = db.collection("learners").get().await()
+                            learners = lSnap.documents.map { d ->
+                                LearnerPublic(
+                                    uid = d.getString("uid") ?: "",
+                                    name = d.getString("name") ?: "Learner",
+                                    photoURL = d.getString("photoURL") ?: "",
+                                    xp = (d.getLong("xp") ?: 0L).toInt(),
+                                    streak = (d.getLong("streak") ?: 1L).toInt(),
+                                    doneCount = (d.getLong("doneCount") ?: 0L).toInt(),
+                                    rank = d.getString("rank") ?: "Novice",
+                                    day1Ready = d.getBoolean("day1Ready") ?: false
+                                )
+                            }.sortedByDescending { it.xp }
+                        } catch (_: Exception) {}
+                        loaded = true
+                    }
+
+                    if (!loaded) {
+                        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                            CircularProgressIndicator()
+                        }
+                    } else if (forceOnboarding) {
+                        OnboardingScreen(
+                            userEmail = user.email ?: "",
+                            draft = draft,
+                            statusMsg = onbMsg,
+                            isError = onbErr,
+                            onSaveGitHub = { gh ->
+                                scope.launch {
+                                    onbErr = false; onbMsg = "Checking GitHub public repos..."
+                                    val err = checkGitHubPublicRepos(gh)
+                                    if (err != null) {
+                                        onbErr = true; onbMsg = err
+                                    } else {
+                                        draft = draft.copy(gh = gh, ghOk = true)
+                                        syncCloud(passedSet, quizSet, draft)
+                                        onbErr = false; onbMsg = "✓ GitHub saved!"
+                                    }
+                                }
+                            },
+                            onSaveLinkedIn = { li ->
+                                if (li.contains("linkedin.com/in/", ignoreCase = true)) {
+                                    draft = draft.copy(li = li, liOk = true)
+                                    onbErr = false; onbMsg = "✓ LinkedIn saved!"
+                                    scope.launch { syncCloud(passedSet, quizSet, draft) }
+                                } else {
+                                    onbErr = true; onbMsg = "Enter valid LinkedIn URL (linkedin.com/in/your-name)."
+                                }
+                            },
+                            onSaveNaukri = { nk ->
+                                if (nk.length >= 4) {
+                                    draft = draft.copy(nk = nk, nkOk = true)
+                                    onbErr = false; onbMsg = "✓ Naukri saved!"
+                                    scope.launch { syncCloud(passedSet, quizSet, draft) }
+                                } else {
+                                    onbErr = true; onbMsg = "Enter your Naukri profile URL or registered email."
+                                }
+                            },
+                            onSaveResume = { liChk, nkChk ->
+                                if (liChk && nkChk) {
+                                    draft = draft.copy(cvOk = true, cvLiOk = true, cvNkOk = true)
+                                    onbErr = false; onbMsg = "✓ Resume upload verified!"
+                                    scope.launch { syncCloud(passedSet, quizSet, draft) }
+                                } else {
+                                    onbErr = true; onbMsg = "Upload Resume PDF to both LinkedIn & Naukri and check both boxes."
+                                }
+                            },
+                            onFinishAll = {
+                                if (draft.ghOk && draft.liOk && draft.nkOk && draft.cvOk) {
+                                    val p = passedSet + "00"; val q = quizSet + "00"
+                                    passedSet = p; quizSet = q
+                                    scope.launch { syncCloud(p, q, draft) }
+                                    forceOnboarding = false
+                                    activeId = "01"
+                                } else {
+                                    onbErr = true; onbMsg = "Please save all 4 steps before starting Lesson 01."
+                                }
+                            },
+                            onSignOut = {
+                                auth.signOut()
+                                googleSignInClient.signOut()
+                                currentUserState = null
+                            }
+                        )
+                    } else {
+                        val xp = passedSet.size * 100 + quizSet.size * 50
+                        val activeLesson = allLessons.find { it.id == activeId } ?: allLessons.first()
+                        Scaffold(
+                            topBar = {
+                                @OptIn(ExperimentalMaterial3Api::class)
+                                TopAppBar(
+                                    title = {
+                                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                            Image(painterResource(R.mipmap.ic_launcher), "Logo", Modifier.size(32.dp).clip(RoundedCornerShape(8.dp)))
+                                            Text("Become AI Engineer", fontWeight = FontWeight.ExtraBold, fontSize = 16.sp)
+                                        }
+                                    },
+                                    actions = {
+                                        Text("$xp XP", fontWeight = FontWeight.Bold, color = IndigoAccent, fontSize = 13.sp)
+                                        IconButton(onClick = { cycleTheme() }) { Text(themeIcon, fontSize = 16.sp) }
+                                    }
+                                )
+                            },
+                            bottomBar = {
+                                NavigationBar {
+                                    NavigationBarItem(selected = tab == 0, onClick = { tab = 0 }, icon = { Icon(Icons.Default.Map, "Path") }, label = { Text("Path") })
+                                    NavigationBarItem(selected = tab == 1, onClick = { tab = 1 }, icon = { Icon(Icons.Default.Code, "Practice") }, label = { Text("Practice") })
+                                    NavigationBarItem(selected = tab == 2, onClick = { tab = 2 }, icon = { Icon(Icons.Default.List, "Roadmap") }, label = { Text("Roadmap") })
+                                    NavigationBarItem(selected = tab == 3, onClick = { tab = 3 }, icon = { Icon(Icons.Default.Person, "Dashboard") }, label = { Text("Dashboard") })
+                                }
+                            }
+                        ) { pad ->
+                            Box(modifier = Modifier.fillMaxSize().padding(pad)) {
+                                when (tab) {
+                                    0 -> PathTab(
+                                        chapters = chapters, chapIdx = chapIdx, activeId = activeId,
+                                        passedSet = passedSet, quizSet = quizSet, streak = streak, learners = learners,
+                                        onShiftChapter = { delta -> chapIdx = (chapIdx + delta + chapters.size) % chapters.size },
+                                        onSelectLesson = { id -> activeId = id; tab = 1 },
+                                        onContinueNext = {
+                                            val nxt = allLessons.find { !(passedSet.contains(it.id) && quizSet.contains(it.id)) } ?: allLessons.first()
+                                            activeId = nxt.id; tab = 1
+                                        }
+                                    )
+                                    1 -> PracticeTab(
+                                        lesson = activeLesson,
+                                        isCodePassed = passedSet.contains(activeLesson.id),
+                                        isQuizPassed = quizSet.contains(activeLesson.id),
+                                        onCodePass = { id ->
+                                            val p = passedSet + id; passedSet = p
+                                            scope.launch { syncCloud(p, quizSet, draft) }
+                                        },
+                                        onQuizPass = { id ->
+                                            val q = quizSet + id; quizSet = q
+                                            scope.launch { syncCloud(passedSet, q, draft) }
+                                        },
+                                        onNextQuest = {
+                                            val idx = allLessons.indexOfFirst { it.id == activeId }
+                                            if (idx >= 0 && idx + 1 < allLessons.size) {
+                                                val nxt = allLessons[idx + 1]
+                                                activeId = nxt.id
+                                            }
+                                        }
+                                    )
+                                    2 -> RoadmapTab(chapters = chapters, passedSet = passedSet, quizSet = quizSet)
+                                    3 -> DashboardTab(
+                                        name = user.displayName ?: "Student",
+                                        email = user.email ?: "",
+                                        photoUrl = user.photoUrl?.toString() ?: "",
+                                        xp = xp,
+                                        doneCount = allLessons.count { passedSet.contains(it.id) && quizSet.contains(it.id) },
+                                        totalCount = allLessons.size,
+                                        draft = draft,
+                                        onOpenOnboarding = { forceOnboarding = true },
+                                        onSignOut = {
+                                            auth.signOut()
+                                            googleSignInClient.signOut()
+                                            currentUserState = null
+                                        }
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    private suspend fun checkGitHubPublicRepos(username: String): String? = withContext(Dispatchers.IO) {
+        if (username.length < 2) return@withContext "Enter a valid GitHub username."
+        try {
+            val conn = URL("https://api.github.com/users/$username/repos?type=public&per_page=5").openConnection() as HttpURLConnection
+            conn.setRequestProperty("User-Agent", "NextSem-Android")
+            conn.connectTimeout = 8000
+            conn.readTimeout = 8000
+            if (conn.responseCode == 404) return@withContext "GitHub user '$username' not found!"
+            if (conn.responseCode == 200) {
+                val body = conn.inputStream.bufferedReader().readText()
+                if (JSONArray(body).length() == 0) return@withContext "User '$username' has 0 public repos. Create 1 public repo first!"
+            }
+            null
+        } catch (_: Exception) { null }
+    }
+}

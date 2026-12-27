@@ -1047,6 +1047,7 @@
     });
   </script>
   <script src="/lessons-data.js"></script>
+  <script src="/feeds-data.js"></script>
   <script>
     const CHAPTERS = window.AI_CHAPTERS || [];
     const ALL_LESSONS = CHAPTERS.flatMap((c) => c.lessons);
@@ -1500,7 +1501,13 @@
           });
         }
       } catch (e) {}
-      const combined = shuffleArr([...INDIA_PORTAL_JOBS, ...live]);
+      const seenUrls = new Set();
+      const combined = shuffleArr([...INDIA_PORTAL_JOBS, ...(window.AI_JOBS_FEED || []), ...live]).filter((j) => {
+        if (!j || !j.url || seenUrls.has(j.url)) return false;
+        seenUrls.add(j.url);
+        return true;
+      });
+      track.style.animationDuration = Math.max(90, combined.length * 2.2) + "s";
       const html = [...combined, ...combined].map((j) => `
         <a class="job-card" href="${j.url}" target="_blank" rel="noopener noreferrer">
           <span class="source-badge ${j.cls}">${j.source}</span>
@@ -1526,7 +1533,13 @@
     function loadScopeVideosCarousel() {
       const track = document.getElementById("yt-marquee-track");
       if (!track) return;
-      const vids = shuffleArr(SCOPE_2027_VIDEOS);
+      const seenIds = new Set();
+      const vids = shuffleArr([...(window.AI_VIDEOS_FEED || []), ...SCOPE_2027_VIDEOS]).filter((v) => {
+        if (!v || !v.id || seenIds.has(v.id)) return false;
+        seenIds.add(v.id);
+        return true;
+      });
+      track.style.animationDuration = Math.max(100, vids.length * 2.5) + "s";
       track.innerHTML = [...vids, ...vids].map((v) => `
         <a class="yt-card" href="https://www.youtube.com/watch?v=${v.id}" target="_blank" rel="noopener noreferrer">
           <img class="yt-thumb" src="https://i.ytimg.com/vi/${v.id}/hqdefault.jpg" alt="${v.title}" loading="lazy" />

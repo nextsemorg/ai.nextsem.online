@@ -4,3 +4,8 @@ android-app/app/build/
 android-app/.gradle/
 android-app/build/
 android-app/android.keystore
+android-native/app/build/
+android-native/.gradle/
+android-native/build/
+android-native/android.keystore
+android-native/local.properties
